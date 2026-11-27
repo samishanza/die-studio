@@ -21,11 +21,13 @@ class Stage:
     needs_gb: float = 5.0
     timeout_s: float = 3600
     verified: bool = False  # True once the target has been checked against the pinned image
+    host: bool = False  # runs on the host (the GitHub runner), not in the ORFS image: simulation
 
 
 # The probe found make targets synth, finish, gds, drc and lvs in the pinned image; `verified` means the stage has
 # also run successfully on mac8.
 ORFS_STAGES = [
+    Stage("sim", "sim", host=True, timeout_s=600),  # cocotb + Icarus on the runner; writes the VCD for Waves
     Stage("synth", "synth", verified=True),
     Stage("floorplan", "floorplan", verified=True),
     Stage("place", "place", verified=True),
@@ -34,14 +36,21 @@ ORFS_STAGES = [
     Stage("finish", "finish", verified=True),
     Stage("drc", "drc", verified=True),
     Stage("lvs", "lvs", verified=True),
+    Stage("extract", "run", needs_gb=5.0, timeout_s=1800),  # our script; see backend/flow/tcl/extract.tcl
 ]
 
 Parser = Callable[[Path, Run], list[Metric]]
 
 
+EXTRACT_SCRIPT = "/work/backend/flow/tcl/extract.tcl"
+
+
 def orfs_command(stage: Stage, design_config: str, work_home: str, flow_dir: str = ORFS_FLOW_DIR) -> list[str]:
     """ORFS writes results, reports and logs under WORK_HOME, which we point into the run folder."""
-    return ["make", "-C", flow_dir, f"DESIGN_CONFIG={design_config}", f"WORK_HOME={work_home}", stage.target]
+    cmd = ["make", "-C", flow_dir, f"DESIGN_CONFIG={design_config}", f"WORK_HOME={work_home}", stage.target]
+    if stage.name == "extract":
+        cmd += [f"RUN_SCRIPT={EXTRACT_SCRIPT}", "RUN_LOG_NAME_STEM=die_extract"]
+    return cmd
 
 
 def run_stage(run: Run, stage: Stage, command: list[str], executor: Executor, workdir: Path,
@@ -66,3 +75,9 @@ def run_stage(run: Run, stage: Stage, command: list[str], executor: Executor, wo
                       exit_code=res.exit_code, wall_s=round(res.wall_s, 3), log=log_rel, metrics=metrics, note=note)
     run.add_stage(rec)
     return rec
+
+
+def sim_command(design_dir: str, top: str, run_dir: str) -> list[str]:
+    """Run the design's cocotb testbench and copy its results and VCD into the run folder."""
+    test = f"{design_dir}/test"
+    return ["bash", "-c", f"make -C {test} && mkdir -p {run_dir}/sim && cp {test}/results.xml {test}/{top}.vcd {run_dir}/sim/"]

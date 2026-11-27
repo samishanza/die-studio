@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       design: {description: "design folder", default: "designs/mac8", required: true}
-      until: {description: "last stage", default: "synth", required: true}
+      until: {description: "last stage", default: "extract", required: true}
 env:
   IMAGE: openroad/orfs@sha256:b7be8a1b7be792eface91b4df4a737bee93ec15136a77a03ed0bdf1416905510
 jobs:
@@ -20,7 +20,8 @@ jobs:
           df -h /
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
-      - run: pip install -e .
+      - run: pip install -e . "cocotb>=1.9,<2"
+      - run: sudo apt-get update && sudo apt-get install -y iverilog
       - run: docker pull "$IMAGE"
       - name: Probe the image (paths, tools, versions)
         run: |

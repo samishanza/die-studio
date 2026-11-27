@@ -29,6 +29,11 @@ def check(manifest: Manifest, *, budget_s: float | None = None) -> Refusal | Non
         return m
 
     try:
+        if any(st.name == "sim" for st in manifest.stages):  # runs from before the sim stage have none
+            if need("sim", "tests").value < 1:
+                return Refusal(code="sim_failed", reason="no cocotb testcases ran")
+            if (failed := need("sim", "tests_failed").value) > 0:
+                return Refusal(code="sim_failed", reason=f"{failed:.0f} cocotb testcases failed")
         drc = need("drc", "drc_violations").value
         if drc > 0:
             return Refusal(code="drc_violations", reason=f"KLayout DRC reports {drc:.0f} violations")

@@ -152,5 +152,12 @@ def test_remote_executor_quotes_commands(tmp_path):
 
 
 def test_orfs_command_points_work_home_into_the_run():
-    cmd = orfs_command(ORFS_STAGES[0], "/work/designs/mac8/config.mk", "/work/runs/r/orfs")
+    synth = next(s for s in ORFS_STAGES if s.name == "synth")
+    cmd = orfs_command(synth, "/work/designs/mac8/config.mk", "/work/runs/r/orfs")
     assert cmd[-1] == "synth" and "WORK_HOME=/work/runs/r/orfs" in cmd
+
+
+def test_extract_stage_passes_our_script():
+    ex = next(s for s in ORFS_STAGES if s.name == "extract")
+    cmd = orfs_command(ex, "/c.mk", "/w")
+    assert "run" in cmd and "RUN_SCRIPT=/work/backend/flow/tcl/extract.tcl" in cmd

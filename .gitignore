@@ -16,3 +16,4 @@ designs/*/test/results.xml
 __pycache__/
 runs/.cache/
 *.tsbuildinfo
+designs/*/test/*.vcd

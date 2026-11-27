@@ -64,3 +64,27 @@ def test_gate_never_admits_on_missing_or_non_signoff_metrics(tmp_path):
     assert check(run.manifest).code == "incomplete"
     est = _with(real_run(tmp_path / "b"), "drc", "drc_violations", 0, Fidelity.ESTIMATE)
     assert check(est).code == "incomplete"
+
+
+def _add_sim(run, tests, failed):
+    run.manifest.stages.insert(0, StageRecord(name="sim", command=[], status="ok", metrics=[
+        Metric(name="tests", value=tests, unit="1", fidelity=Fidelity.SIGNOFF_TOOL, source="t", stage="sim"),
+        Metric(name="tests_failed", value=failed, unit="1", fidelity=Fidelity.SIGNOFF_TOOL, source="t", stage="sim")]))
+    return run.manifest
+
+
+def test_gate_checks_simulation_when_it_ran(tmp_path):
+    assert check(_add_sim(real_run(tmp_path / "a"), 1, 0)) is None
+    assert check(_add_sim(real_run(tmp_path / "b"), 1, 1)).code == "sim_failed"
+    assert check(_add_sim(real_run(tmp_path / "c"), 0, 0)).code == "sim_failed"
+
+
+def test_parse_sim_reads_cocotb_results(tmp_path):
+    from backend.flow.collect import parse_sim
+
+    run = Run.create(tmp_path, "mac8", "sky130", library="x", design_hash="x", executor="fake")
+    (run.folder / "sim").mkdir()
+    (run.folder / "sim" / "results.xml").write_text(
+        '<testsuites><testsuite><testcase name="a"/><testcase name="b"><failure/></testcase></testsuite></testsuites>')
+    ms = {m.name: m.value for m in parse_sim(Path("x"), run)}
+    assert ms == {"tests": 2, "tests_failed": 1}

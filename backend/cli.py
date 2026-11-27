@@ -16,7 +16,7 @@ from pathlib import Path
 from backend.flow.collect import parser_for
 from backend.flow.design import Design
 from backend.flow.executor import DockerExecutor, LocalExecutor, RemoteExecutor
-from backend.flow.stages import ORFS_STAGES, orfs_command, run_stage
+from backend.flow.stages import ORFS_STAGES, orfs_command, run_stage, sim_command
 from backend.gate.gate import check as gate_check
 from backend.store.diskguard import DiskSpaceError, free_gb, require_free
 from backend.store.run import Refusal, Run
@@ -52,10 +52,14 @@ def cmd_run(args) -> int:
         stages = stages[: names.index(args.until) + 1]
     ex = make_executor(args)
     cfg = f"/work/{(folder / design.orfs_config).relative_to(REPO).as_posix()}"
+    rel_design = folder.relative_to(REPO).as_posix()
 
     if args.dry_run:
         print(f"design {design.name}  hash {design.hash(folder)[:12]}  executor {ex.name}")
         for st in stages:
+            if st.host:
+                print(f"[{st.name}, on the host] {' '.join(sim_command(rel_design, design.top, 'runs/<run-id>'))}")
+                continue
             cmd = orfs_command(st, cfg, "/work/runs/<run-id>/orfs")
             print(f"[{st.name}{'' if st.verified else ', target unverified'}] {' '.join(ex.wrap(cmd, REPO))}")
         return 0
@@ -72,15 +76,20 @@ def cmd_run(args) -> int:
                      parameters={"clock_period_ns": design.clock_period_ns})
     work_home = f"/work/{(run.folder / 'orfs').relative_to(REPO).as_posix()}"
     for st in stages:
-        rec = run_stage(run, st, orfs_command(st, cfg, work_home), ex, REPO, parser_for(st.name))
+        if st.host:
+            cmd = sim_command(rel_design, design.top, run.folder.relative_to(REPO).as_posix())
+            rec = run_stage(run, st, cmd, LocalExecutor(), REPO, parser_for(st.name))
+        else:
+            rec = run_stage(run, st, orfs_command(st, cfg, work_home), ex, REPO, parser_for(st.name))
         print(f"{st.name:10} {rec.status:8} {rec.wall_s or 0:8.1f} s  {rec.log or rec.note}")
         if rec.status != "ok":
             run.finish(Refusal(code="stage_failed", reason=f"{st.name}: {rec.note or f'exit {rec.exit_code}'}"))
             return 1
 
-    refusal = gate_check(run.manifest) if stages[-1].name == "lvs" else None
+    gated = any(st.name == "lvs" for st in stages)
+    refusal = gate_check(run.manifest) if gated else None
     run.finish(refusal)
-    print(f"gate: {'REFUSED ' + refusal.code + ': ' + refusal.reason if refusal else ('admitted' if stages[-1].name == 'lvs' else 'not checked (partial run)')}")
+    print(f"gate: {'REFUSED ' + refusal.code + ': ' + refusal.reason if refusal else ('admitted' if gated else 'not checked (partial run)')}")
     print(f"run folder: {run.folder}")
     return 0
 

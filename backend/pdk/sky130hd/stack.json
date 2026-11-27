@@ -1,0 +1,21 @@
+{
+  "source": "SkyWater SKY130 PDK, docs/_static/metal_stack.ps (google/skywater-pdk, Apache-2.0): z of each conductor's bottom and its thickness, in um. Labels were paired with numbers in the figure's order; the pairing is consistent (each layer's top lies below the next layer's bottom).",
+  "note": "Contacts and vias are drawn spanning the gap between the layers they connect; that span is derived from the conductor z values, not read from the figure. The tech LEF lists slightly different thicknesses (met1 0.35, met3 0.8, met5 1.2).",
+  "layers": {
+    "65/20": {"name": "diff", "z": 0.0, "t": 0.12},
+    "65/44": {"name": "tap", "z": 0.0, "t": 0.12},
+    "66/20": {"name": "poly", "z": 0.3262, "t": 0.18},
+    "67/20": {"name": "li1", "z": 0.9361, "t": 0.1},
+    "68/20": {"name": "met1", "z": 1.3761, "t": 0.36},
+    "69/20": {"name": "met2", "z": 2.0061, "t": 0.36},
+    "70/20": {"name": "met3", "z": 2.7861, "t": 0.845},
+    "71/20": {"name": "met4", "z": 4.0211, "t": 0.845},
+    "72/20": {"name": "met5", "z": 5.3711, "t": 1.26},
+    "66/44": {"name": "licon1", "between": ["66/20", "67/20"], "z": 0.12, "t": 0.8161},
+    "67/44": {"name": "mcon", "between": ["67/20", "68/20"], "z": 1.0361, "t": 0.34},
+    "68/44": {"name": "via", "between": ["68/20", "69/20"], "z": 1.7361, "t": 0.27},
+    "69/44": {"name": "via2", "between": ["69/20", "70/20"], "z": 2.3661, "t": 0.42},
+    "70/44": {"name": "via3", "between": ["70/20", "71/20"], "z": 3.6311, "t": 0.39},
+    "71/44": {"name": "via4", "between": ["71/20", "72/20"], "z": 4.8661, "t": 0.505}
+  }
+}

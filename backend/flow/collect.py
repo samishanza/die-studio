@@ -65,7 +65,28 @@ def parse_lvs(log: Path, run: Run) -> list[Metric]:
                    source="KLayout LVS, ORFS sky130hd deck", stage="lvs")]
 
 
-_PARSERS = {"synth": parse_synth, "finish": parse_finish, "drc": parse_drc, "lvs": parse_lvs}
+def parse_extract(log: Path, run: Run) -> list[Metric]:
+    """The extract step only writes files for the views; record which of its steps this OpenROAD build supports."""
+    status = orfs_dir(run, "reports") / "die_extract" / "status.txt"
+    ok = sum(1 for line in status.read_text().splitlines() if "\tOK" in line)
+    return [Metric(name="extract_steps_ok", value=ok, unit="1", fidelity=Fidelity.SIGNOFF_TOOL,
+                   source="die extract.tcl status.txt", stage="extract")]
+
+
+def parse_sim(log: Path, run: Run) -> list[Metric]:
+    """cocotb results.xml: number of testcases and of failures."""
+    import xml.etree.ElementTree as ET
+
+    root = ET.parse(run.folder / "sim" / "results.xml").getroot()
+    cases = list(root.iter("testcase"))
+    failed = sum(1 for c in cases if c.find("failure") is not None or c.find("error") is not None)
+    src = "cocotb + Icarus Verilog"
+    return [Metric(name="tests", value=len(cases), unit="1", fidelity=Fidelity.SIGNOFF_TOOL, source=src, stage="sim"),
+            Metric(name="tests_failed", value=failed, unit="1", fidelity=Fidelity.SIGNOFF_TOOL, source=src,
+                   stage="sim")]
+
+
+_PARSERS = {"sim": parse_sim, "synth": parse_synth, "finish": parse_finish, "drc": parse_drc, "lvs": parse_lvs, "extract": parse_extract}
 
 
 def parser_for(stage: str):
