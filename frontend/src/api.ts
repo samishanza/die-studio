@@ -50,3 +50,23 @@ export function followJob(id: number, onLine: (l: string) => void, onDone: (stat
   };
   return () => ws.close();
 }
+
+export interface HeatmapData { unit: string; fidelity: Fidelity; bins: [number, number, number, number, number][]; source: string }
+export interface PathPin { pin: string; instance: string; cell: string; net: string | null; x: number; y: number; arrival_ns: number }
+export interface TimingPath { startpoint: string; endpoint: string; type: string; slack_ns: number; arrival_ns: number; required_ns: number; pins: PathPin[] }
+export interface VcdSignal { id: string; name: string; scope: string; width: number; changes: [number, string][] }
+export interface Waves { file: string; timescale_ps: number; end: number; signals: VcdSignal[] }
+export interface Floorplan { die: number[]; core: number[] | null; core_note: string; rows: { name: string; x: number; y: number; orient: string; count: number; step: number }[]; pins: { name: string; net: string; direction: string; layer: string | null; x: number | null; y: number | null }[] }
+
+const enc = encodeURIComponent;
+export const api3 = {
+  heatmaps: (id: string) => json<Record<string, HeatmapData>>(`/api/runs/${enc(id)}/heatmaps`),
+  paths: (id: string, kind = "max") => json<TimingPath[]>(`/api/runs/${enc(id)}/paths?kind=${kind}`),
+  instanceMetrics: (id: string) => json<{ slack: Record<string, [number | null, number | null]>; power_w: Record<string, number>; source: string }>(`/api/runs/${enc(id)}/instance_metrics`),
+  power: (id: string) => json<{ groups_w: Record<string, Record<string, number>>; source: string; fidelity: Fidelity }>(`/api/runs/${enc(id)}/power`),
+  waves: (id: string) => json<Waves>(`/api/runs/${enc(id)}/waves`),
+  floorplan: (id: string) => json<Floorplan>(`/api/runs/${enc(id)}/floorplan`),
+  sources: (design: string) => json<{ path: string; text: string }[]>(`/api/designs/${enc(design)}/sources`),
+  saveSource: (design: string, path: string, text: string) =>
+    json<{ saved: string }>(`/api/designs/${enc(design)}/sources/${path}`, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }) }),
+};

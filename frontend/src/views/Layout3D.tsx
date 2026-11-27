@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { api, type LayoutMeta } from "../api";
+import { api, type LayoutMeta, type TimingPath } from "../api";
 
 interface StackLayer { name: string; z: number; t: number; between?: string[] }
 interface Stack { source: string; note: string; layers: Record<string, StackLayer> }
@@ -30,7 +30,7 @@ void main() {
 
 type Measure = { mean: number; p5: number; frames: number } | null;
 
-export function Layout3D({ runId }: { runId: string | null }) {
+export function Layout3D({ runId, path }: { runId: string | null; path?: TimingPath | null }) {
   const host = useRef<HTMLDivElement>(null);
   const [meta, setMeta] = useState<LayoutMeta | null>(null);
   const [stack, setStack] = useState<Stack | null>(null);
@@ -39,7 +39,12 @@ export function Layout3D({ runId }: { runId: string | null }) {
   const [fps, setFps] = useState(0);
   const [bench, setBench] = useState<Measure>(null);
   const [error, setError] = useState("");
-  const sceneRef = useRef<{ meshes: Map<string, THREE.Mesh>; benchStart?: (done: (m: Measure) => void) => void } | null>(null);
+  const sceneRef = useRef<{
+    meshes: Map<string, THREE.Mesh>; scene?: THREE.Scene; camera?: THREE.PerspectiveCamera; controls?: OrbitControls;
+    benchStart?: (done: (m: Measure) => void) => void; fly?: (curve: THREE.CatmullRomCurve3, seconds: number, onStep: (u: number) => void, height?: number) => void;
+  } | null>(null);
+  const pathGroup = useRef<THREE.Group | null>(null);
+  const [flyInfo, setFlyInfo] = useState("");
 
   useEffect(() => {
     if (!runId) return;
@@ -96,9 +101,11 @@ export function Layout3D({ runId }: { runId: string | null }) {
       })
       .catch((e) => setError(String(e)));
 
+    let flight: { curve: THREE.CatmullRomCurve3; t0: number; seconds: number; onStep: (u: number) => void; height: number } | null = null;
     sceneRef.current = {
-      meshes,
+      meshes, scene, camera, controls,
       benchStart: (done) => { benchDone = done; benchT0 = performance.now(); benchTimes = []; },
+      fly: (curve, seconds, onStep, height = 30) => { flight = { curve, t0: performance.now(), seconds, onStep, height }; },
     };
 
     let last = performance.now(), raf = 0;
@@ -126,7 +133,17 @@ export function Layout3D({ runId }: { runId: string | null }) {
           benchDone = null;
         }
       }
-      controls.update();
+      if (flight) {  // camera rides above the metal stack, trailing the path and looking down at the point ahead
+        const u = Math.min((t - flight.t0) / (flight.seconds * 1000), 1);
+        const p = flight.curve.getPointAt(u), ahead = flight.curve.getPointAt(Math.min(u + 0.04, 1));
+        camera.position.set(p.x - (ahead.x - p.x) * 3, p.y - (ahead.y - p.y) * 3 - 6, flight.height);
+        camera.lookAt(ahead);
+        controls.target.copy(ahead);
+        flight.onStep(u);
+        if (u >= 1) flight = null;
+      } else {
+        controls.update();
+      }
       renderer.render(scene, camera);
     };
     raf = requestAnimationFrame(loop);
@@ -154,6 +171,44 @@ export function Layout3D({ runId }: { runId: string | null }) {
     });
   }, [on, zScale, meta]);
 
+  // The selected critical path: a tube through its pins, drawn just above met1 (pins are on li1/met1).
+  useEffect(() => {
+    const sc = sceneRef.current;
+    if (!sc?.scene || !meta || !path || !stack) return;
+    if (pathGroup.current) sc.scene.remove(pathGroup.current);
+    const z = (stack.layers["68/20"].z + stack.layers["68/20"].t) * zScale + 0.3;
+    const pts = path.pins.map((p) => new THREE.Vector3(p.x, p.y, z));
+    const dedup = pts.filter((p, i) => i === 0 || p.distanceTo(pts[i - 1]) > 1e-3);
+    if (dedup.length < 2) return;
+    const curve = new THREE.CatmullRomCurve3(dedup, false, "centripetal");
+    const g = new THREE.Group();
+    // drawn over the metal (no depth test) so the path stays visible inside the stack
+    const onTop = (m: THREE.Mesh) => { m.renderOrder = 10; (m.material as THREE.Material).depthTest = false; return m; };
+    g.add(onTop(new THREE.Mesh(new THREE.TubeGeometry(curve, dedup.length * 12, 0.35, 8), new THREE.MeshBasicMaterial({ color: 0xffffff }))));
+    const total = path.pins[path.pins.length - 1].arrival_ns - path.pins[0].arrival_ns || 1;
+    for (const p of path.pins) {
+      const f = (p.arrival_ns - path.pins[0].arrival_ns) / total;
+      const s = new THREE.Mesh(new THREE.SphereGeometry(0.5, 12, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color().setHSL(0.6 - 0.6 * f, 1, 0.55) }));
+      s.position.set(p.x, p.y, z);
+      g.add(onTop(s));
+    }
+    sc.scene.add(g);
+    pathGroup.current = g;
+    setFlyInfo(`${path.startpoint} → ${path.endpoint} · slack ${path.slack_ns.toFixed(4)} ns`);
+    (sc as { curve?: THREE.CatmullRomCurve3 }).curve = curve;
+  }, [path, meta, stack, zScale]);
+
+  const fly = () => {
+    const sc = sceneRef.current as { fly?: (c: THREE.CatmullRomCurve3, s: number, f: (u: number) => void, h?: number) => void; curve?: THREE.CatmullRomCurve3 } | null;
+    if (!sc?.fly || !sc.curve || !path) return;
+    const pins = path.pins;
+    const top = stack ? (stack.layers["72/20"].z + stack.layers["72/20"].t) * zScale : 30;
+    sc.fly(sc.curve, 12, (u) => {
+      const i = Math.min(Math.floor(u * (pins.length - 1)), pins.length - 1);
+      setFlyInfo(`${pins[i].pin} (${pins[i].cell.replace("sky130_fd_sc_hd__", "")}) · arrival ${pins[i].arrival_ns.toFixed(3)} ns · path slack ${path.slack_ns.toFixed(4)} ns`);
+    }, top + 14);
+  };
+
   if (!runId) return <p style={{ opacity: 0.7 }}>Pick a run with a finished layout on the Dashboard.</p>;
   const total = meta?.layers.filter((l) => on[l.key]).reduce((a, l) => a + l.count, 0) ?? 0;
 
@@ -170,6 +225,11 @@ export function Layout3D({ runId }: { runId: string | null }) {
         </label>
         <div style={{ opacity: 0.6, marginBottom: 8 }}>{zScale === 1 ? "true to scale" : `heights exaggerated ×${zScale}`}</div>
         <button disabled={!meta} onClick={() => { setBench(null); sceneRef.current?.benchStart?.(setBench); }}>Measure frame rate (6 s orbit)</button>
+        {path && <div style={{ margin: "8px 0", padding: 6, border: "1px solid #30363d", borderRadius: 4 }}>
+          <button onClick={fly}>Fly along the critical path (12 s)</button>
+          <div style={{ marginTop: 4 }}>{flyInfo}</div>
+          <div style={{ opacity: 0.5 }}>Path pins from OpenSTA; sphere colour = arrival time (blue early, red late). The tube joins pin positions; it is not the routed wire.</div>
+        </div>}
         {bench && <div style={{ margin: "6px 0" }}>mean {bench.mean.toFixed(1)} fps · 5th-percentile {bench.p5.toFixed(1)} fps · {bench.frames} frames</div>}
         <div style={{ marginTop: 10 }}>
           {meta?.layers.filter((l) => stack?.layers[l.key]).map((l) => (

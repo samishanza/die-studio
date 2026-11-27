@@ -7,7 +7,7 @@ const TAG: Record<Fidelity, { bg: string; fg: string }> = {
 };
 
 export function fmt(v: number, unit: string): string {
-  if (unit === "W") return v < 1e-3 ? `${(v * 1e6).toFixed(1)} µW` : `${(v * 1e3).toFixed(2)} mW`;
+  if (unit === "W") return v === 0 ? "0 W" : v < 1e-6 ? `${(v * 1e9).toFixed(2)} nW` : v < 1e-3 ? `${(v * 1e6).toFixed(1)} µW` : `${(v * 1e3).toFixed(2)} mW`;
   if (unit === "1" && v <= 1 && v > 0 && !Number.isInteger(v)) return `${(v * 100).toFixed(1)}%`;
   if (unit === "bool") return v === 1 ? "match" : "MISMATCH";
   const s = Math.abs(v) >= 1000 ? v.toFixed(0) : Number(v.toPrecision(4)).toString();

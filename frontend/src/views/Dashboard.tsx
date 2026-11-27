@@ -9,7 +9,7 @@ function statusColor(s: string) {
   return s === "admitted" ? "#3fb950" : s.startsWith("refused") ? "#f85149" : s === "running" ? "#d29922" : "#8b949e";
 }
 
-export function Dashboard({ onOpenLayout }: { onOpenLayout: (runId: string, view: "layout2d" | "layout3d") => void }) {
+export function Dashboard({ onOpenLayout, onSelect }: { onOpenLayout: (runId: string, view: "layout2d" | "layout3d") => void; onSelect: (runId: string) => void }) {
   const [runs, setRuns] = useState<RunSummary[]>([]);
   const [designs, setDesigns] = useState<DesignInfo[]>([]);
   const [stages, setStages] = useState<string[]>([]);
@@ -66,7 +66,7 @@ export function Dashboard({ onOpenLayout }: { onOpenLayout: (runId: string, view
         <thead><tr>{["Run", "Status", "Setup WNS", "Hold WNS", "Cell area", "Power", "DRC", "LVS", ""].map((h) => <th key={h} style={{ ...cell, opacity: 0.7 }}>{h}</th>)}</tr></thead>
         <tbody>
           {runs.map((r) => (
-            <tr key={r.run_id} style={{ cursor: "pointer" }} onClick={() => api.run(r.run_id).then(setSelected)}>
+            <tr key={r.run_id} style={{ cursor: "pointer" }} onClick={() => { onSelect(r.run_id); api.run(r.run_id).then(setSelected); }}>
               <td style={cell}><div>{r.run_id}</div><div style={{ opacity: 0.5, fontSize: 11 }}>{r.executor}{r.github_run ? ` · GitHub run ${r.github_run}` : ""}</div></td>
               <td style={{ ...cell, color: statusColor(r.status) }}>{r.status}</td>
               <td style={cell}><MetricChip m={metric(r, "timing.setup.ws")} /></td>

@@ -26,8 +26,8 @@ proc step { name body } {
 
 # Critical paths (setup and hold), JSON if this OpenSTA supports it, text otherwise.
 step paths_json {
-  report_checks -path_delay max -group_path_count 10 -format json > $out/paths_max.json
-  report_checks -path_delay min -group_path_count 10 -format json > $out/paths_min.json
+  report_checks -path_delay max -group_path_count 10 -digits 6 -format json > $out/paths_max.json
+  report_checks -path_delay min -group_path_count 10 -digits 6 -format json > $out/paths_min.json
 }
 step paths_text {
   report_checks -path_delay max -group_path_count 10 -fields {input_pins slew cap fanout} -digits 4 > $out/paths_max.txt
@@ -64,16 +64,14 @@ step irdrop_analysis {
   analyze_power_grid -net VDD
 }
 
-# OpenROAD heatmaps as CSV grids.
+# OpenROAD heatmaps as CSV grids. The IR-drop heatmap is per layer; met1 carries the standard-cell rails.
+step irdrop_layer {
+  gui::set_heatmap IRDrop Layer met1
+}
 foreach hm {Placement Routing RUDY Power IRDrop Pin} {
   step heatmap_$hm {
     gui::dump_heatmap $hm $out/heatmap_$hm.csv
   }
-}
-
-# Global-route congestion report for cross-checking the Routing heatmap.
-step congestion_report {
-  report_wire_length -net * -global_route -detailed_route > $out/wire_length.txt
 }
 
 close $status

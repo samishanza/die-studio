@@ -3,14 +3,26 @@ import { VIEWS, type ViewId } from "./views";
 import { Dashboard } from "./views/Dashboard";
 import { Layout2D } from "./views/Layout2D";
 import { Layout3D } from "./views/Layout3D";
+import { Timing } from "./views/Timing";
+import { Waves } from "./views/Waves";
+import { Power } from "./views/Power";
+import { Floorplan } from "./views/Floorplan";
+import { RtlEditor } from "./views/RtlEditor";
+import type { TimingPath } from "./api";
 
 export function App() {
   const [view, setView] = useState<ViewId>("dashboard");
   const [runId, setRunId] = useState<string | null>(null);
+  const [path, setPath] = useState<TimingPath | null>(null);
   const built: Partial<Record<ViewId, JSX.Element>> = {
-    dashboard: <Dashboard onOpenLayout={(id, v) => { setRunId(id); setView(v); }} />,
+    dashboard: <Dashboard onOpenLayout={(id, v) => { setRunId(id); setView(v); }} onSelect={setRunId} />,
     layout2d: <Layout2D runId={runId} />,
-    layout3d: <Layout3D runId={runId} />,
+    layout3d: <Layout3D runId={runId} path={path} />,
+    rtl: <RtlEditor />,
+    waves: <Waves runId={runId} />,
+    power: <Power runId={runId} />,
+    floorplan: <Floorplan runId={runId} />,
+    timing: <Timing runId={runId} onFly={(p) => { setPath(p); setView("layout3d"); }} />,
   };
   return (
     <div style={{ display: "flex", height: "100vh", background: "#0d1117", color: "#c9d1d9", fontFamily: "ui-sans-serif, system-ui" }}>
@@ -26,7 +38,7 @@ export function App() {
         ))}
       </nav>
       <main style={{ flex: 1, padding: 24, overflow: "auto", minWidth: 0 }}>
-        <h2 style={{ marginTop: 0 }}>{VIEWS.find((v) => v.id === view)!.label}{(view === "layout2d" || view === "layout3d") && runId ? ` · ${runId}` : ""}</h2>
+        <h2 style={{ marginTop: 0 }}>{VIEWS.find((v) => v.id === view)!.label}{view !== "dashboard" && runId ? ` · ${runId}` : ""}</h2>
         {built[view] ?? <p style={{ opacity: 0.7 }}>Not built yet: Phase {VIEWS.find((v) => v.id === view)!.phase}.</p>}
       </main>
     </div>

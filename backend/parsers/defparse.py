@@ -50,12 +50,35 @@ class Net:
 
 
 @dataclass
+class Row:
+    name: str
+    site: str
+    x: float
+    y: float
+    orient: str
+    count: int
+    step: float
+
+
+@dataclass
+class IoPin:
+    name: str
+    net: str
+    direction: str
+    layer: str | None = None
+    x: float | None = None
+    y: float | None = None
+
+
+@dataclass
 class Def:
     design: str = ""
     dbu: int = 1000
     die: tuple[float, float, float, float] = (0, 0, 0, 0)
     components: dict[str, Component] = field(default_factory=dict)
     nets: dict[str, Net] = field(default_factory=dict)
+    rows: list[Row] = field(default_factory=list)
+    pins: list[IoPin] = field(default_factory=list)
 
 
 class _Toks:
@@ -116,7 +139,27 @@ def parse_def(path: Path) -> Def:
             tk.next()
             tk.skip_statement()
             _nets(tk, d)
-        elif tok in ("PINS", "SPECIALNETS", "VIAS", "BLOCKAGES", "GROUPS", "REGIONS", "FILLS",
+        elif tok == "ROW":
+            tk.next()
+            name, site, x, y, orient = tk.next(), tk.next(), float(tk.next()), float(tk.next()), tk.next()
+            count, step = 1, 0.0
+            if tk.peek() == "DO":
+                tk.next()
+                nx = int(tk.next())
+                tk.next()  # BY
+                ny = int(tk.next())
+                count = nx * ny
+                if tk.peek() == "STEP":
+                    tk.next()
+                    step = float(tk.next()) / d.dbu
+                    tk.next()
+            d.rows.append(Row(name, site, x / d.dbu, y / d.dbu, orient, count, step))
+            tk.skip_statement()
+        elif tok == "PINS":
+            tk.next()
+            tk.skip_statement()
+            _pins(tk, d)
+        elif tok in ("SPECIALNETS", "VIAS", "BLOCKAGES", "GROUPS", "REGIONS", "FILLS",
                      "NONDEFAULTRULES", "PROPERTYDEFINITIONS"):
             _skip_section(tk, tok)
         else:
@@ -128,6 +171,29 @@ def _skip_section(tk: _Toks, name: str) -> None:
     while not (tk.next() == "END" and tk.peek() == name):
         pass
     tk.next()
+
+
+def _pins(tk: _Toks, d: Def) -> None:
+    s = d.dbu
+    while (tok := tk.next()) != "END":
+        if tok != "-":
+            continue
+        pin = IoPin(name=tk.next(), net="", direction="")
+        while (tok := tk.next()) != ";":
+            if tok == "+" and tk.peek() == "NET":
+                tk.next()
+                pin.net = tk.next()
+            elif tok == "+" and tk.peek() == "DIRECTION":
+                tk.next()
+                pin.direction = tk.next()
+            elif tok == "+" and tk.peek() == "LAYER":
+                tk.next()
+                pin.layer = tk.next()
+            elif tok == "+" and tk.peek() in ("PLACED", "FIXED"):
+                tk.next()
+                pin.x, pin.y = (v / s for v in tk.point(None))
+        d.pins.append(pin)
+    tk.next()  # PINS
 
 
 def _components(tk: _Toks, d: Def) -> None:

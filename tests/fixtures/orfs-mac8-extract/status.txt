@@ -1,0 +1,13 @@
+paths_json	OK
+paths_text	OK
+instance_slack	OK
+instance_power	OK
+total_power	OK
+irdrop_analysis	OK
+heatmap_Placement	OK
+heatmap_Routing	OK
+heatmap_RUDY	OK
+heatmap_Power	OK
+heatmap_IRDrop	OK
+heatmap_Pin	OK
+congestion_report	OK

@@ -77,3 +77,19 @@ def test_job_streams_output_over_websocket(repo):
         assert "'--dry-run'" in lines[4] and msgs[-1]["status"] == "ok"
         time.sleep(0.05)
         assert c.get("/api/jobs").json()[0]["status"] == "ok"
+
+
+def test_sources_only_writes_files_the_design_names(repo):
+    c = client(repo)
+    files = {f["path"] for f in c.get("/api/designs/mac8/sources").json()}
+    assert files == {"src/mac8.v", "constraint.sdc"}
+    assert c.put("/api/designs/mac8/sources/config.mk", json={"text": "x"}).status_code == 400
+    assert c.put("/api/designs/mac8/sources/../../etc/passwd", json={"text": "x"}).status_code in (400, 404)
+    assert c.get("/api/designs/..%2F..%2Fetc/sources").status_code == 404
+    r = c.put("/api/designs/mac8/sources/src/mac8.v", json={"text": "// edited\n"})
+    assert r.status_code == 200 and (repo / "designs/mac8/src/mac8.v").read_text() == "// edited\n"
+
+
+def test_runs_without_extract_say_so(repo):
+    r = client(repo).get("/api/runs/20261127T000000Z-mac8-sky130/heatmaps")
+    assert r.status_code == 404 and "extract" in r.json()["detail"]

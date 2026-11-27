@@ -16,10 +16,23 @@ from backend.api.jobs import JobPool
 from backend.flow.design import Design
 from backend.flow.stages import ORFS_STAGES
 from backend.geometry.layout import build_layout
+from backend.parsers.defparse import parse_def
+from backend.parsers.extract import (
+    parse_heatmap,
+    parse_instance_power,
+    parse_instance_slack,
+    parse_paths,
+    parse_power_groups,
+)
+from backend.parsers.vcd import parse_vcd
 from backend.store.index import find_runs, summary
 from backend.store.run import Manifest
 
 REPO = Path(__file__).resolve().parents[2]
+
+
+class SourceEdit(BaseModel):
+    text: str
 
 
 class JobRequest(BaseModel):
@@ -98,6 +111,82 @@ def create_app(repo: Path = REPO, pool: JobPool | None = None) -> FastAPI:
     @app.get("/api/runs/{run_id}/layout.bin")
     def layout_bin(run_id: str):
         return Response((layout_dir(run_id) / "layout.bin").read_bytes(), media_type="application/octet-stream")
+
+    def extract_dir(run_id: str) -> Path:
+        hits = sorted((run_folder(run_id) / "orfs" / "reports").glob("*/*/base/die_extract"))
+        if not hits:
+            raise HTTPException(404, "this run has no extract step (runs from before Phase 3 do not)")
+        return hits[0]
+
+    @app.get("/api/runs/{run_id}/heatmaps")
+    def heatmaps(run_id: str):
+        out = {}
+        for f in sorted(extract_dir(run_id).glob("heatmap_*.csv")):
+            hm = parse_heatmap(f)
+            if hm.bins:  # an empty heatmap (e.g. IR drop without a layer) is listed as missing, not as zeros
+                out[hm.name] = {"unit": hm.unit, "fidelity": hm.fidelity, "bins": hm.bins,
+                                "source": f"OpenROAD gui::dump_heatmap {hm.name}"}
+        return out
+
+    @app.get("/api/runs/{run_id}/paths")
+    def paths(run_id: str, kind: str = "max"):
+        if kind not in ("max", "min"):
+            raise HTTPException(400, "kind is max or min")
+        d = extract_dir(run_id)
+        text = d / f"paths_{kind}.txt"
+        return parse_paths(d / f"paths_{kind}.json", text if text.exists() else None)
+
+    @app.get("/api/runs/{run_id}/instance_metrics")
+    def instance_metrics(run_id: str):
+        d = extract_dir(run_id)
+        return {"slack": parse_instance_slack(d / "instance_slack.tsv"),
+                "power_w": parse_instance_power(d / "instance_power.txt"),
+                "source": "OpenSTA via extract.tcl (default switching activity for power)"}
+
+    @app.get("/api/runs/{run_id}/power")
+    def power(run_id: str):
+        return {"groups_w": parse_power_groups(extract_dir(run_id) / "power.txt"),
+                "source": "OpenSTA report_power, default switching activity", "fidelity": "signoff-tool"}
+
+    @app.get("/api/runs/{run_id}/waves")
+    def waves(run_id: str):
+        vcds = sorted((run_folder(run_id) / "sim").glob("*.vcd"))
+        if not vcds:
+            raise HTTPException(404, "this run has no simulation waveform")
+        return {"file": vcds[0].name, **parse_vcd(vcds[0])}
+
+    @app.get("/api/runs/{run_id}/floorplan")
+    def floorplan(run_id: str):
+        base = sorted((run_folder(run_id) / "orfs" / "results").glob("*/*/base"))
+        if not base or not (base[0] / "6_final.def").exists():
+            raise HTTPException(404, "this run has no final DEF")
+        d = parse_def(base[0] / "6_final.def")
+        rows = d.rows
+        core = (min(r.x for r in rows), min(r.y for r in rows),
+                max(r.x + r.count * r.step for r in rows), max(r.y for r in rows) + 2.72) if rows else None
+        return {"die": d.die, "core": core, "core_note": "core from DEF rows (row height 2.72 um, unithd)",
+                "rows": [r.__dict__ for r in rows], "pins": [p.__dict__ for p in d.pins]}
+
+    def design_folder(name: str) -> Path:
+        folder = designs_dir / name
+        if not (folder / "design.json").is_file() or folder.parent != designs_dir:
+            raise HTTPException(404, f"no design {name}")
+        return folder
+
+    @app.get("/api/designs/{name}/sources")
+    def sources(name: str):
+        folder = design_folder(name)
+        d, _ = Design.load(folder)
+        return [{"path": p, "text": (folder / p).read_text()} for p in [*d.sources, d.constraints]]
+
+    @app.put("/api/designs/{name}/sources/{path:path}")
+    def save_source(name: str, path: str, edit: SourceEdit):
+        folder = design_folder(name)
+        d, _ = Design.load(folder)
+        if path not in [*d.sources, d.constraints]:  # only files design.json names; never an arbitrary path
+            raise HTTPException(400, f"{path} is not a source of {name}")
+        (folder / path).write_text(edit.text)
+        return {"saved": path, "bytes": len(edit.text.encode())}
 
     @app.post("/api/jobs")
     async def start_job(req: JobRequest):

@@ -15,6 +15,20 @@ uniform vec4 u_color;
 out vec4 o;
 void main() { o = u_color; }`;
 
+const VS_C = `#version 300 es
+in vec2 a_corner; in vec4 a_rect; in vec4 a_color;
+uniform vec2 u_scale; uniform vec2 u_offset;
+out vec4 v_color;
+void main() {
+  vec2 p = mix(a_rect.xy, a_rect.zw, a_corner);
+  gl_Position = vec4(p * u_scale + u_offset, 0.0, 1.0);
+  v_color = a_color;
+}`;
+const FS_C = `#version 300 es
+precision mediump float;
+in vec4 v_color; out vec4 o;
+void main() { o = v_color; }`;
+
 function compile(gl: WebGL2RenderingContext, type: number, src: string) {
   const s = gl.createShader(type)!;
   gl.shaderSource(s, src);
@@ -34,6 +48,12 @@ export class LayoutRenderer {
   private overlayBuf: WebGLBuffer;
   private overlayCount = 0;
   private loc: { rect: number; scale: WebGLUniformLocation; offset: WebGLUniformLocation; color: WebGLUniformLocation };
+  private cprog: WebGLProgram;
+  private cvao: WebGLVertexArrayObject;
+  private cRect: WebGLBuffer;
+  private cColor: WebGLBuffer;
+  private cCount = 0;
+  private cloc: { rect: number; color: number; scale: WebGLUniformLocation; offset: WebGLUniformLocation };
 
   constructor(private canvas: HTMLCanvasElement) {
     const gl = canvas.getContext("webgl2", { antialias: false, alpha: false });
@@ -63,6 +83,42 @@ export class LayoutRenderer {
     gl.vertexAttribDivisor(this.loc.rect, 1);
     this.rectBuf = gl.createBuffer()!;
     this.overlayBuf = gl.createBuffer()!;
+
+    // Second program: per-rectangle colours (heatmaps).
+    const cp = gl.createProgram()!;
+    gl.attachShader(cp, compile(gl, gl.VERTEX_SHADER, VS_C));
+    gl.attachShader(cp, compile(gl, gl.FRAGMENT_SHADER, FS_C));
+    gl.linkProgram(cp);
+    this.cprog = cp;
+    this.cvao = gl.createVertexArray()!;
+    gl.bindVertexArray(this.cvao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+    const cc = gl.getAttribLocation(cp, "a_corner");
+    gl.enableVertexAttribArray(cc);
+    gl.vertexAttribPointer(cc, 2, gl.FLOAT, false, 0, 0);
+    this.cloc = { rect: gl.getAttribLocation(cp, "a_rect"), color: gl.getAttribLocation(cp, "a_color"),
+                  scale: gl.getUniformLocation(cp, "u_scale")!, offset: gl.getUniformLocation(cp, "u_offset")! };
+    this.cRect = gl.createBuffer()!;
+    this.cColor = gl.createBuffer()!;
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.cRect);
+    gl.enableVertexAttribArray(this.cloc.rect);
+    gl.vertexAttribPointer(this.cloc.rect, 4, gl.FLOAT, false, 0, 0);
+    gl.vertexAttribDivisor(this.cloc.rect, 1);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.cColor);
+    gl.enableVertexAttribArray(this.cloc.color);
+    gl.vertexAttribPointer(this.cloc.color, 4, gl.FLOAT, false, 0, 0);
+    gl.vertexAttribDivisor(this.cloc.color, 1);
+    gl.bindVertexArray(this.vao);
+  }
+
+  /** Coloured rectangles drawn over the layout (heatmap bins, slack-coloured cells). */
+  setColored(rects: Float32Array, colors: Float32Array) {
+    const gl = this.gl;
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.cRect);
+    gl.bufferData(gl.ARRAY_BUFFER, rects, gl.DYNAMIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.cColor);
+    gl.bufferData(gl.ARRAY_BUFFER, colors, gl.DYNAMIC_DRAW);
+    this.cCount = rects.length / 4;
   }
 
   setRects(rects: Float32Array) {
@@ -99,6 +155,15 @@ export class LayoutRenderer {
     };
     for (const l of layers) pass(this.rectBuf, l.offset, l.count, l.color);
     if (cells) pass(cells.buf, 0, cells.count, cells.color);
+    if (this.cCount) {
+      gl.useProgram(this.cprog);
+      gl.bindVertexArray(this.cvao);
+      gl.uniform2f(this.cloc.scale, sx, sy);
+      gl.uniform2f(this.cloc.offset, -view.cx * sx, -view.cy * sy);
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.cCount);
+      gl.useProgram(this.prog);
+      gl.bindVertexArray(this.vao);
+    }
     pass(this.overlayBuf, 0, this.overlayCount, overlayColor);
   }
 
@@ -136,4 +201,11 @@ export function distToSegment(px: number, py: number, x1: number, y1: number, x2
   const dx = x2 - x1, dy = y2 - y1, L = dx * dx + dy * dy;
   const t = L === 0 ? 0 : Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / L));
   return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+}
+
+/** Perceptually ordered colour ramp (dark blue -> teal -> yellow -> red), t in [0, 1]. */
+export function ramp(t: number): [number, number, number] {
+  const stops: [number, number, number][] = [[0.07, 0.1, 0.4], [0.0, 0.55, 0.6], [0.95, 0.85, 0.2], [0.85, 0.15, 0.1]];
+  const x = Math.max(0, Math.min(1, t)) * (stops.length - 1), i = Math.min(Math.floor(x), stops.length - 2), f = x - i;
+  return [0, 1, 2].map((k) => stops[i][k] + (stops[i + 1][k] - stops[i][k]) * f) as [number, number, number];
 }

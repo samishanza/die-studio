@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { api, type LayoutMeta } from "../api";
-import { distToSegment, hexToRgba, LayoutRenderer, outlines, segmentRects, type View } from "./layoutGl";
+import { api, api3, type HeatmapData, type LayoutMeta } from "../api";
+import { MetricChip } from "../components/MetricChip";
+import { distToSegment, hexToRgba, LayoutRenderer, outlines, ramp, segmentRects, type View } from "./layoutGl";
 
 type Pick =
   | { kind: "instance"; name: string; macro: string; x: number; y: number; w: number; h: number }
@@ -18,6 +19,10 @@ export function Layout2D({ runId }: { runId: string | null }) {
   const [view, setView] = useState<View>({ cx: 50, cy: 50, umPerPx: 0.15 });
   const [pick, setPick] = useState<Pick | null>(null);
   const [error, setError] = useState("");
+  const [heatmaps, setHeatmaps] = useState<Record<string, HeatmapData>>({});
+  const [cellMetrics, setCellMetrics] = useState<{ slack: Record<string, [number | null, number | null]>; power_w: Record<string, number> } | null>(null);
+  const [overlay, setOverlay] = useState("none");
+  const [legend, setLegend] = useState<{ min: number; max: number; unit: string; fidelity: string; source: string; reverse?: boolean } | null>(null);
 
   // Load geometry for the run.
   useEffect(() => {
@@ -32,7 +37,46 @@ export function Layout2D({ runId }: { runId: string | null }) {
       const c = canvasRef.current!, [x0, y0, x1, y1] = m.die;
       setView({ cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, umPerPx: Math.max((x1 - x0) / c.width, (y1 - y0) / c.height) * 1.08 });
     }).catch((e) => setError(String(e)));
+    setHeatmaps({}); setCellMetrics(null); setOverlay("none");
+    api3.heatmaps(runId).then(setHeatmaps).catch(() => {});  // runs before Phase 3 have none
+    api3.instanceMetrics(runId).then(setCellMetrics).catch(() => {});
   }, [runId]);
+
+  // Heatmap / per-cell overlay.
+  useEffect(() => {
+    const r = rendererRef.current;
+    if (!r || !meta) return;
+    let boxes: [number, number, number, number, number][] = [];
+    let reverse = false;
+    if (heatmaps[overlay]) {
+      const h = heatmaps[overlay];
+      boxes = h.bins;
+      setLegend({ min: 0, max: Math.max(...h.bins.map((b) => b[4])), unit: h.unit, fidelity: h.fidelity, source: h.source });
+    } else if (cellMetrics && (overlay === "cell_slack" || overlay === "cell_power")) {
+      for (const [name, , x, y, w, h] of meta.instances) {
+        const v = overlay === "cell_slack" ? cellMetrics.slack[name]?.[0] : (cellMetrics.power_w[name] ?? null) !== null ? cellMetrics.power_w[name] * 1e6 : null;
+        if (v !== null && v !== undefined) boxes.push([x, y, x + w, y + h, v]);
+      }
+      const vals = boxes.map((b) => b[4]);
+      reverse = overlay === "cell_slack";  // low slack is the hot end
+      setLegend(vals.length ? { min: Math.min(...vals), max: Math.max(...vals), unit: overlay === "cell_slack" ? "ns setup slack" : "uW",
+        fidelity: "signoff-tool", source: overlay === "cell_slack" ? "OpenSTA worst setup slack over each cell's pins" : "OpenSTA report_power -instances, default activity", reverse } : null);
+    } else {
+      setLegend(null);
+    }
+    const lo = boxes.length ? Math.min(...boxes.map((b) => b[4])) : 0, hi = boxes.length ? Math.max(...boxes.map((b) => b[4])) : 1;
+    const base = heatmaps[overlay] ? 0 : lo;
+    const rects = new Float32Array(boxes.length * 4), cols = new Float32Array(boxes.length * 4);
+    boxes.forEach(([x0, y0, x1, y1, v], i) => {
+      let t = hi > base ? (v - base) / (hi - base) : 0;
+      if (reverse) t = 1 - t;
+      const [cr, cg, cb] = ramp(t);
+      rects.set([x0, y0, x1, y1], i * 4);
+      cols.set([cr, cg, cb, 0.55], i * 4);
+    });
+    r.setColored(rects, cols);
+    setView((v) => ({ ...v }));
+  }, [overlay, heatmaps, cellMetrics, meta]);
 
   // Cell outlines are rebuilt when zoom changes enough that a 1-px line would look different.
   const pxBucket = Math.round(Math.log2(view.umPerPx) * 2);
@@ -151,6 +195,25 @@ export function Layout2D({ runId }: { runId: string | null }) {
             <div>{netInfo.n.pins.length} pins: {netInfo.n.pins.slice(0, 8).map(([i, p]) => `${i}/${p}`).join(", ")}{netInfo.n.pins.length > 8 ? " …" : ""}</div>
             <div>routed centreline (DEF): {Object.entries(netInfo.perLayer).map(([l, v]) => `${l} ${v.toFixed(2)} µm`).join(", ")}</div>
           </section>
+        )}
+        <label style={{ display: "block", marginBottom: 6 }}>overlay{" "}
+          <select value={overlay} onChange={(e) => setOverlay(e.target.value)}>
+            <option value="none">none</option>
+            {Object.keys(heatmaps).map((k) => <option key={k} value={k}>{k} heatmap</option>)}
+            {cellMetrics && <option value="cell_slack">setup slack per cell</option>}
+            {cellMetrics && <option value="cell_power">power per cell</option>}
+          </select>
+        </label>
+        {Object.keys(heatmaps).length === 0 && <div style={{ opacity: 0.5, marginBottom: 6 }}>No heatmaps: this run predates the extract step.</div>}
+        {legend && (
+          <div style={{ marginBottom: 10 }}>
+            <div style={{ height: 10, borderRadius: 2, background: `linear-gradient(to right, ${[0, 0.33, 0.66, 1].map((t) => { const [r, g, b] = ramp(legend.reverse ? 1 - t : t); return `rgb(${r * 255},${g * 255},${b * 255})`; }).join(",")})` }} />
+            <div style={{ display: "flex", justifyContent: "space-between" }}>
+              <span>{legend.min.toPrecision(3)}</span><span>{legend.unit}</span><span>{legend.max.toPrecision(3)}</span>
+            </div>
+            <MetricChip m={{ name: overlay, value: legend.reverse ? legend.min : legend.max, unit: legend.unit, fidelity: legend.fidelity as never, source: legend.source }} label={legend.reverse ? "worst" : "max"} />
+            <div style={{ opacity: 0.5 }}>{legend.source}</div>
+          </div>
         )}
         <label style={{ display: "block", marginBottom: 8 }}><input type="checkbox" checked={showCells} onChange={(e) => setShowCells(e.target.checked)} /> cell outlines (no fill/tap)</label>
         <div style={{ display: "flex", gap: 6, marginBottom: 6 }}>
