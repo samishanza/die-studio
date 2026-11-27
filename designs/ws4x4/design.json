@@ -1,0 +1,24 @@
+{
+  "name": "ws4x4",
+  "top": "ws4x4",
+  "pdk": "sky130",
+  "library": "sky130_fd_sc_hd",
+  "clock_port": "clk",
+  "clock_period_ns": 10.0,
+  "sources": [
+    "src/ws4x4.v"
+  ],
+  "constraints": "constraint.sdc",
+  "orfs_config": "config.mk",
+  "testbench": "test/test_ws4x4.py",
+  "generator": {
+    "module": "generators.systolic.ws",
+    "dataflow": "weight-stationary",
+    "rows": 4,
+    "cols": 4,
+    "width": 8,
+    "acc_width": 18,
+    "amaranth": "0.5.10",
+    "ws_py_sha256": "26c588920c0295f33b07c05b351cd24094286b7d8a6292a7ff7616bee57895ba"
+  }
+}

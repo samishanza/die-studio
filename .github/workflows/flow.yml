@@ -1,6 +1,7 @@
 # The RTL-to-GDS flow on a GitHub-hosted x86 runner (decision D3). Started with `die gh-run designs/<name>`.
 # Run folders come back as the `run` artifact; the probe records what the pinned image actually contains.
 name: flow
+run-name: flow ${{ inputs.design }} until ${{ inputs.until }}
 on:
   workflow_dispatch:
     inputs:
@@ -11,7 +12,7 @@ env:
 jobs:
   flow:
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
       - name: Free runner disk (the disk guard needs 25 GB)
@@ -20,7 +21,7 @@ jobs:
           df -h /
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
-      - run: pip install -e . "cocotb>=1.9,<2"
+      - run: pip install -e . "cocotb>=1.9,<2" "numpy>=1.26"
       - run: sudo apt-get update && sudo apt-get install -y iverilog
       - run: docker pull "$IMAGE"
       - name: Probe the image (paths, tools, versions)
@@ -40,5 +41,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: run
-          path: runs/
+          # intermediate stage databases stay on the runner; final results, reports, logs and the manifest come back
+          path: |
+            runs/
+            !runs/**/orfs/objects/**
+            !runs/**/orfs/results/**/[1-5]_*.odb
           retention-days: 30

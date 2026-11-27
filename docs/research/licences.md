@@ -18,6 +18,9 @@ Checked 2026-11-26 from each project's GitHub licence metadata and, where GitHub
 | SkyWater SKY130 PDK | Apache-2.0 | GitHub metadata (google/skywater-pdk) | PDK data |
 | volare | Apache-2.0 | GitHub metadata | Optional PDK installer |
 | Amaranth | BSD-2-Clause | GitHub metadata | Python dependency (generators) |
+| NumPy | BSD-3-Clause (LICENSE.txt: three-clause text with the non-endorsement clause; GitHub metadata says NOASSERTION because bundled components carry their own licences) | numpy/numpy LICENSE.txt | Python dependency (generators, reference models, mapping) |
+| amaranth-yosys | ISC | GitHub metadata | Python dependency: Yosys compiled to WebAssembly, used by Amaranth to emit Verilog |
+| wasmtime (Python) | Apache-2.0 | GitHub metadata (bytecodealliance/wasmtime-py) | Python dependency of amaranth-yosys |
 | gdstk | BSL-1.0 (Boost) | GitHub metadata | Python dependency (GDS reading) |
 | uvicorn | BSD-3-Clause | GitHub metadata | Python dependency (ASGI server) |
 | Starlette | BSD-3-Clause | GitHub metadata | Python dependency (via FastAPI) |

@@ -9,7 +9,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
-      - run: pip install -e ".[dev,api]"
+      - run: pip install -e ".[dev,api,flow]"
       - run: ruff check .
       - run: pytest -q
   sim:
@@ -19,7 +19,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
       - run: sudo apt-get update && sudo apt-get install -y iverilog && iverilog -V 2>&1 | head -1
-      - run: pip install "cocotb>=1.9,<2"
+      - run: pip install "cocotb>=1.9,<2" "numpy>=1.26"
       - name: Simulate every design and fail on any failed cocotb test
         run: |
           for t in designs/*/test; do

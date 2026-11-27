@@ -35,9 +35,10 @@ def dispatch_and_fetch(repo: Path, design: str, until: str, *, poll_s: float = 3
     deadline = time.monotonic() + wait_s
     while run_id is None and time.monotonic() < deadline:
         time.sleep(poll_s)
-        runs = json.loads(_gh("run", "list", "--workflow", WORKFLOW, "--branch", branch, "--limit", "5",
-                              "--json", "databaseId,createdAt,event"))
-        new = [r for r in runs if r["event"] == "workflow_dispatch"
+        runs = json.loads(_gh("run", "list", "--workflow", WORKFLOW, "--branch", branch, "--limit", "20",
+                              "--json", "databaseId,createdAt,event,displayTitle"))
+        title = f"flow {design} until {until}"  # run-name in flow.yml; keeps parallel dispatches apart
+        new = [r for r in runs if r["event"] == "workflow_dispatch" and r["displayTitle"] == title
                and datetime.fromisoformat(r["createdAt"]) >= t0]
         run_id = new[0]["databaseId"] if new else None
     if run_id is None:
