@@ -132,7 +132,7 @@ export function DesignSpace() {
       {!ss.length && <p style={{ color: MUTED }}>No studies yet. Start one with <code>die explore mac8-bo --strategy bo</code>.</p>}
       {ss.length > 0 && <>
         <p style={{ fontSize: 12, color: MUTED, margin: 0, maxWidth: 900 }}>Each point is a full RTL-to-GDS run of mac8 on GitHub with one setting of clock period, core utilisation and placement density. Objectives (clock period, total power, die area; all smaller is better) come from OpenROAD/OpenSTA's finish report (signoff-tool). A point counts only if the gate admits it (timing met, DRC clean, LVS match). Strategies only propose; the flow decides. {ss.reduce((t, s) => t + s.evaluations.length, 0)} runs, about {minutes.toFixed(0)} runner minutes.</p>
-        <Legend strategies={ss.map((s) => s.strategy)} />
+        <Legend strategies={[...new Set(ss.map((s) => s.strategy))]} />
         <div style={{ display: "flex", gap: 20, flexWrap: "wrap" }}>
           {sum && <HvBand sum={sum} />}
           <Projection studies={ss} yKey="power_w" yLabel="Total power" yFmt={(v) => `${(v * 1e6).toFixed(0)} µW`} />
