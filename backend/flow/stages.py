@@ -11,7 +11,7 @@ from backend.model.metric import Metric
 from backend.store.diskguard import DiskSpaceError, require_free
 from backend.store.run import Run, StageRecord
 
-ORFS_FLOW_DIR = "/OpenROAD-flow-scripts/flow"  # path inside the image: unverified until the first pull
+ORFS_FLOW_DIR = "/OpenROAD-flow-scripts/flow"  # verified by the image probe, GitHub run 45929082863
 
 
 @dataclass(frozen=True)
@@ -23,9 +23,10 @@ class Stage:
     verified: bool = False  # True once the target has been checked against the pinned image
 
 
-# ORFS make targets synth..finish are documented in the ORFS README; drc/lvs target names are unverified.
+# The probe found make targets synth, finish, gds, drc and lvs in the pinned image; `verified` means the stage has
+# also run successfully on mac8.
 ORFS_STAGES = [
-    Stage("synth", "synth"),
+    Stage("synth", "synth", verified=True),
     Stage("floorplan", "floorplan"),
     Stage("place", "place"),
     Stage("cts", "cts"),

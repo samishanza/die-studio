@@ -13,6 +13,7 @@ import shutil
 import sys
 from pathlib import Path
 
+from backend.flow.collect import parser_for
 from backend.flow.design import Design
 from backend.flow.executor import DockerExecutor, LocalExecutor, RemoteExecutor
 from backend.flow.stages import ORFS_STAGES, orfs_command, run_stage
@@ -70,7 +71,7 @@ def cmd_run(args) -> int:
                      parameters={"clock_period_ns": design.clock_period_ns})
     work_home = f"/work/{(run.folder / 'orfs').relative_to(REPO).as_posix()}"
     for st in stages:
-        rec = run_stage(run, st, orfs_command(st, cfg, work_home), ex, REPO)
+        rec = run_stage(run, st, orfs_command(st, cfg, work_home), ex, REPO, parser_for(st.name))
         print(f"{st.name:10} {rec.status:8} {rec.wall_s or 0:8.1f} s  {rec.log or rec.note}")
         if rec.status != "ok":
             run.finish(Refusal(code="stage_failed", reason=f"{st.name}: {rec.note or f'exit {rec.exit_code}'}"))
