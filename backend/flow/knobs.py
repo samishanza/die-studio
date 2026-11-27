@@ -56,7 +56,7 @@ def validate(settings: dict[str, float]) -> dict[str, float]:
 
 def sdc_with_period(sdc_text: str, period: float) -> str:
     """The design SDC with its clock period replaced. The SDC must set it in one recognisable place."""
-    pat = re.compile(r"^(\s*set\s+clk_period\s+)[\d.]+", re.M)
+    pat = re.compile(r"^(\s*set\s+clk_period\s+)[\d.]+", re.MULTILINE)
     if len(pat.findall(sdc_text)) != 1:
         raise ValueError("the design SDC has no single `set clk_period <ns>` line to override")
     return pat.sub(lambda m: f"{m.group(1)}{period}", sdc_text)

@@ -1,0 +1,101 @@
+import json
+
+import numpy as np
+import pytest
+
+from backend.explore.core import GP, MAC8_REF, MAC8_SPACE, grid_points, hypervolume, parego_batch, pareto_mask
+from backend.explore.study import Evaluation, Study, read_evaluation
+from backend.flow.knobs import sdc_with_period, validate
+
+
+def test_pareto_mask():
+    F = np.array([[1, 5], [2, 2], [5, 1], [3, 3], [2, 2.5]])
+    assert pareto_mask(F).tolist() == [True, True, True, False, False]
+
+
+def test_hypervolume_exact():
+    assert hypervolume(np.array([[1.0, 1.0]]), np.array([3.0, 3.0])) == pytest.approx(4.0)
+    # two boxes overlapping in [1,2]x[1,2]: 2x1 + 1x2 ... union of [1,3]x[2,3] and [2,3]x[1,3] = 3
+    assert hypervolume(np.array([[1.0, 2.0], [2.0, 1.0]]), np.array([3.0, 3.0])) == pytest.approx(3.0)
+    assert hypervolume(np.array([[1.0, 1.0, 1.0]]), np.array([2.0, 3.0, 4.0])) == pytest.approx(6.0)
+    assert hypervolume(np.array([[5.0, 1.0]]), np.array([3.0, 3.0])) == 0.0  # outside the reference box
+
+
+def test_hypervolume_matches_monte_carlo():
+    rng = np.random.default_rng(0)
+    F = rng.random((8, 3))
+    ref = np.ones(3)
+    S = rng.random((200_000, 3))
+    dominated = np.zeros(len(S), dtype=bool)
+    for f in F:
+        dominated |= np.all(S >= f, axis=1)
+    assert hypervolume(F, ref) == pytest.approx(dominated.mean(), abs=5e-3)
+
+
+def test_grid_fits_budget():
+    g = grid_points(MAC8_SPACE, 18)
+    assert len(g) == 18 and g.min() == 0 and g.max() == 1
+
+
+def test_every_point_in_the_cube_decodes_to_valid_settings():
+    rng = np.random.default_rng(1)
+    for u in rng.random((500, 3)):
+        validate(MAC8_SPACE.decode(u))  # raises if PLACE_DENSITY <= utilisation or a knob is out of range
+    s = MAC8_SPACE.decode(np.array([0.5, 0.5, 0.5]))
+    assert np.allclose(MAC8_SPACE.encode(s), [0.5, 0.5, 0.5], atol=0.02)
+
+
+def test_gp_interpolates_a_smooth_function():
+    rng = np.random.default_rng(2)
+    X = rng.random((30, 2))
+    y = np.sin(3 * X[:, 0]) + X[:, 1] ** 2
+    m, s = GP(X, y).predict(X)
+    assert np.max(np.abs(m - y)) < 0.05
+    far, sfar = GP(X, y).predict(np.array([[5.0, 5.0]]))
+    assert sfar[0] > s.max()  # uncertainty grows away from the data
+
+
+def test_parego_batch_is_in_the_cube_and_spread():
+    rng = np.random.default_rng(3)
+    X = rng.random((8, 3))
+    F = np.column_stack([X[:, 0] * 10 + 3, 1e-3 * (1 - X[:, 0]), 10_000 + 20_000 * X[:, 1]])
+    picks = parego_batch(MAC8_SPACE, X, F, np.ones(8, bool), X[:, 0] - 0.2, MAC8_REF, 4, rng, candidates=500)
+    assert picks.shape == (4, 3) and picks.min() >= 0 and picks.max() <= 1
+    assert len({tuple(np.round(p, 3)) for p in picks}) == 4
+
+
+def test_sdc_period_override():
+    sdc = "current_design x\nset clk_period 20.0\ncreate_clock -period $clk_period [get_ports clk]\n"
+    assert "set clk_period 7.5\n" in sdc_with_period(sdc, 7.5)
+    with pytest.raises(ValueError):
+        sdc_with_period("create_clock -period 10 [get_ports clk]", 5)
+
+
+def test_study_round_trip_and_hv_curve(tmp_path):
+    st = Study("t", "designs/mac8", "random", 4, 2, 0)
+    st.evaluations = [
+        Evaluation("a", 1, {}, [0, 0, 0], admitted=True,
+                   objectives={"clock_period_ns": 10, "power_w": 4e-4, "die_area_um2": 12_000}),
+        Evaluation("b", 1, {}, [1, 1, 1], admitted=False, refusal="timing_violated", setup_wns=-0.3),
+    ]
+    p = tmp_path / "s.json"
+    st.save(p)
+    back = Study.load(p)
+    assert back.evaluations[1].refusal == "timing_violated"
+    hv = back.hv_curve()
+    assert hv[0] > 0 and hv[1] == hv[0]  # a refused point never adds hypervolume
+
+
+def test_read_evaluation_uses_the_gate(tmp_path):
+    from pathlib import Path
+    full = json.loads((Path(__file__).parent / "fixtures/orfs-mac8-full/6_report.json").read_text())
+    m = {"run_id": "r", "design": "mac8", "pdk": "sky130", "library": "x", "design_hash": "x", "executor": "t",
+         "started_at": "2026-11-27T00:00:00+00:00", "finished_at": "2026-11-27T00:01:00+00:00",
+         "parameters": {"clock_period_ns": 20.0},
+         "stages": [{"name": "finish", "command": [], "status": "ok", "metrics": [
+             {"name": k, "value": full[f"finish__{k.replace('.', '__')}"], "unit": "x", "fidelity": "signoff-tool",
+              "source": "t", "stage": "finish"} for k in ("timing.setup.ws", "power.total", "design.die.area")]}]}
+    (tmp_path / "manifest.json").write_text(json.dumps(m))
+    r = read_evaluation(tmp_path / "manifest.json")
+    assert r["refusal"] == "incomplete" and not r["admitted"]  # no DRC/LVS recorded: the gate does not admit
+    assert r["objectives"]["clock_period_ns"] == 20.0

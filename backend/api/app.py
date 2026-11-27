@@ -265,6 +265,32 @@ def create_app(repo: Path = REPO, pool: JobPool | None = None) -> FastAPI:
         d, _ = Design.load(folder)
         return engine_call(engines.synth_compare, rf, folder, list(d.sources), d.top, adder, goal)
 
+    # --- design-space exploration (Phase 6) ----------------------------------------------------------------------
+    studies_dir = repo / "explore" / "studies"
+
+    def study_summary(path):
+        from backend.explore.core import MAC8_REF, OBJECTIVES
+        from backend.explore.study import Study
+        st = Study.load(path)
+        front = {e.key for e in st.front()}
+        evals = [{**e.__dict__, "on_front": e.key in front} for e in st.evaluations]
+        return {"name": st.name, "strategy": st.strategy, "design": st.design, "budget": st.budget, "batch": st.batch,
+                "seed": st.seed, "rounds": st.rounds, "evaluations": evals, "hv_curve": st.hv_curve(),
+                "objectives": list(OBJECTIVES), "reference": MAC8_REF.tolist(),
+                "fidelity": {"objectives": "signoff-tool", "hypervolume": "educational"},
+                "source": "objectives from each run's finish report (OpenROAD/OpenSTA); admitted by the gate"}
+
+    @app.get("/api/explore/studies")
+    def studies():
+        return [study_summary(p) for p in sorted(studies_dir.glob("*.json"))] if studies_dir.exists() else []
+
+    @app.get("/api/explore/ml")
+    def ml_results():
+        f = repo / "explore" / "ml" / "congestion.json"
+        if not f.exists():
+            raise HTTPException(404, "no congestion-model results yet (die ml-congestion)")
+        return json.loads(f.read_text())
+
     @app.post("/api/jobs")
     async def start_job(req: JobRequest):
         valid = {f"designs/{f.parent.name}" for f in designs_dir.glob("*/design.json")}

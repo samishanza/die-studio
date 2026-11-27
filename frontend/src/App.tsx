@@ -11,6 +11,7 @@ import { RtlEditor } from "./views/RtlEditor";
 import { Compare } from "./views/Compare";
 import { Dataflow } from "./views/Dataflow";
 import { Engines } from "./views/Engines";
+import { DesignSpace } from "./views/DesignSpace";
 import type { TimingPath } from "./api";
 
 export function App() {
@@ -25,6 +26,7 @@ export function App() {
     compare: <Compare />,
     dataflow: <Dataflow runId={runId} />,
     engines: <Engines runId={runId} />,
+    dse: <DesignSpace />,
     waves: <Waves runId={runId} />,
     power: <Power runId={runId} />,
     floorplan: <Floorplan runId={runId} />,

@@ -124,6 +124,30 @@ def cmd_gh_run(args) -> int:
     return 0
 
 
+def cmd_explore(args) -> int:
+    from backend.explore.study import STRATEGIES, Study, run_study
+
+    path = REPO / "explore" / "studies" / f"{args.name}.json"
+    if path.exists():
+        study = Study.load(path)
+        print(f"resuming {args.name}: {len(study.evaluations)}/{study.budget} evaluated")
+    else:
+        if args.strategy not in STRATEGIES:
+            sys.exit(f"--strategy must be one of {STRATEGIES}")
+        if args.design != "designs/mac8":
+            sys.exit("the explorer's search space and reference point are defined for designs/mac8 only")
+        study = Study(args.name, args.design, args.strategy, args.budget, args.batch, args.seed)
+    if study.rounds and study.rounds[-1].get("status") == "running":
+        sys.exit(f"round {study.rounds[-1]['round']} (GitHub run {study.rounds[-1]['github_run']}) did not finish "
+                 "recording; fetch it with `die gh-fetch` and finish the study file by hand")
+    try:
+        run_study(study, REPO, path)
+    except DiskSpaceError as e:
+        print(e, file=sys.stderr)
+        return 2
+    return 0
+
+
 def cmd_gh_fetch(args) -> int:
     from backend.flow.github import fetch
 
@@ -157,6 +181,14 @@ def main(argv=None) -> int:
     g.set_defaults(fn=cmd_gh_run)
     f = sub.add_parser("gh-fetch", help="download a finished GitHub flow run")
     f.add_argument("run_id", type=int)
+    x = sub.add_parser("explore", help="run a design-space study (each round is a GitHub batch run)")
+    x.add_argument("name")
+    x.add_argument("--strategy", default="bo")
+    x.add_argument("--design", default="designs/mac8")
+    x.add_argument("--budget", type=int, default=18)
+    x.add_argument("--batch", type=int, default=6)
+    x.add_argument("--seed", type=int, default=1)
+    x.set_defaults(fn=cmd_explore)
     f.set_defaults(fn=cmd_gh_fetch)
     args = p.parse_args(argv)
     return args.fn(args)
