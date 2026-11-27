@@ -53,12 +53,14 @@ function RooflineChart({ rf }: { rf: Roofline }) {
       <text x={14} y={(H - p.b) / 2} fill={MUTED} fontSize={11} transform={`rotate(-90 14 ${(H - p.b) / 2})`} textAnchor="middle">GOP/s</text>
       <polyline points={curve.map((i) => `${X(i)},${Y(roof(i))}`).join(" ")} fill="none" stroke={INK} strokeWidth={2} />
       <text x={W - p.r} y={Y(rf.peak_ops) - 6} fill={INK} fontSize={11} textAnchor="end">peak {(rf.peak_ops / 1e9).toFixed(1)} GOP/s</text>
-      {rf.points.map((q) => (
+      {rf.points.map((q, i) => (
         <g key={q.workload}>
           <title>{`${q.workload}: ${(q.achieved_ops / 1e9).toFixed(2)} GOP/s, ${q.intensity.toFixed(1)} ops/B, ${(100 * q.utilization).toFixed(0)}% of PEs busy, ${q.cycles.toLocaleString()} cycles (estimate)`}</title>
           <circle cx={X(q.intensity)} cy={Y(q.achieved_ops)} r={12} fill="transparent" />
           <circle cx={X(q.intensity)} cy={Y(q.achieved_ops)} r={5} fill={MARK} stroke="#0d1117" strokeWidth={2} />
-          <text x={X(q.intensity) + 8} y={Y(q.achieved_ops) + 4} fill={INK} fontSize={10}>{q.workload}</text>
+          {/* numbered, fanned out below-right so close points stay readable; the table below names them */}
+          <line x1={X(q.intensity)} y1={Y(q.achieved_ops)} x2={X(q.intensity) + 18 + 16 * i} y2={Y(q.achieved_ops) + 22 + 14 * i} stroke={MUTED} />
+          <text x={X(q.intensity) + 21 + 16 * i} y={Y(q.achieved_ops) + 26 + 14 * i} fill={INK} fontSize={11}>{i + 1}</text>
         </g>
       ))}
     </svg>
@@ -102,10 +104,11 @@ export function Compare() {
         {rf && <>
           <RooflineChart rf={rf} />
           <table style={{ borderCollapse: "collapse", fontSize: 12, marginTop: 8 }}>
-            <thead><tr>{["Workload", "GEMMs", "MACs", "Cycles", "PE utilisation", "ops/byte", "GOP/s"].map((h) => <th key={h} style={{ ...cell, color: MUTED }}>{h}</th>)}</tr></thead>
-            <tbody>{rf.points.map((q) => <tr key={q.workload}><td style={cell}>{q.workload}</td><td style={cell}>{q.gemms}</td><td style={cell}>{q.macs.toLocaleString()}</td>
+            <thead><tr>{["#", "Workload", "GEMMs", "MACs", "Cycles", "PE utilisation", "ops/byte", "GOP/s"].map((h) => <th key={h} style={{ ...cell, color: MUTED }}>{h}</th>)}</tr></thead>
+            <tbody>{rf.points.map((q, i) => <tr key={q.workload}><td style={cell}>{i + 1}</td><td style={cell}>{q.workload}</td><td style={cell}>{q.gemms}</td><td style={cell}>{q.macs.toLocaleString()}</td>
               <td style={cell}>{q.cycles.toLocaleString()}</td><td style={cell}>{(100 * q.utilization).toFixed(1)}%</td><td style={cell}>{q.intensity.toFixed(1)}</td><td style={cell}>{(q.achieved_ops / 1e9).toFixed(2)}</td></tr>)}</tbody>
           </table>
+          <p style={{ fontSize: 12, color: INK, maxWidth: 800 }}>Ridge at {rf.ridge_intensity.toFixed(1)} ops/byte. Because partial sums leave the array after every K tile, the traffic per MAC is set mostly by the array shape, so every workload lands near the same intensity on a given array; larger arrays move the ridge and the workloads right.</p>
           <p style={{ fontSize: 12, color: MUTED, maxWidth: 800 }}>Assumptions: {rf.assumptions}. Cycle counts come from the array's schedule, which equals the simulated schedule length (tested).</p>
         </>}
       </section>
