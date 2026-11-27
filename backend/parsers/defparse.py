@@ -6,6 +6,7 @@ data only. Unsupported sections are skipped, not guessed at.
 
 from __future__ import annotations
 
+import gzip
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -110,7 +111,10 @@ class _Toks:
 
 
 def parse_def(path: Path) -> Def:
-    text = re.sub(r"#[^\n]*", "", path.read_text(errors="replace"))
+    path = Path(path)
+    raw = gzip.decompress(path.read_bytes()).decode(errors="replace") if path.suffix == ".gz" \
+        else path.read_text(errors="replace")
+    text = re.sub(r"#[^\n]*", "", raw)
     tk, d = _Toks(text), Def()
     while (tok := tk.peek()) is not None:
         if tok == "END":  # END DESIGN (other END x lines are consumed by their sections)

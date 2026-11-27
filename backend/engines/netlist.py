@@ -46,6 +46,7 @@ def _name(tok: str) -> str:
 
 
 def parse(text: str) -> Netlist:
+    text = re.sub(r"\(\*.*?\*\)", " ", text, flags=re.DOTALL)  # Yosys attributes (* ... *)
     text = re.sub(r"//[^\n]*|/\*.*?\*/", " ", text, flags=re.DOTALL)
     toks = _TOK.findall(text)
     i = 0
@@ -98,6 +99,8 @@ def parse(text: str) -> Netlist:
         t = toks[i]
         if t in ("input", "output", "inout", "wire"):
             i += 1
+            while toks[i] in ("signed", "wire", "reg"):
+                i += 1
             r = rng()
             names = []
             while toks[i] != ";":
