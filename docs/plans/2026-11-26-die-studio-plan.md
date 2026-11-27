@@ -144,3 +144,25 @@ None open. Answered 2026-11-26: D3 delegated (GitHub-hosted runner), Python 3.11
   wire; the Schematic view is still unbuilt (not in the Phase 3 plan); no LOD was needed at these sizes, so none
   was added (revisit for 16x16).
 - 58 Python tests.
+
+### Phase 4 (2026-11-27): accelerator kit
+- Generator: `generators/systolic/` (Amaranth 0.5.10, weight-stationary `WSArray(rows, cols)`, cycle-accurate
+  `WSModel`); `python -m generators.systolic --rows N --cols N` writes `designs/wsNxN/` (Verilog without local paths,
+  SDC, ORFS config, cocotb GEMM test against NumPy). ws4x4, ws8x8, ws16x16 committed; a test fails if they drift.
+- Mapping: `backend/accel/mapping.py` tiles GEMM over the array; conv (im2col) and attention (QK^T, AV) map to GEMMs;
+  tiled results are exact against direct NumPy.
+- Views: Compare & Roofline (every number tagged; roofline and fmax are `estimate`), Dataflow (per-PE values per
+  cycle from the simulation VCD).
+- Acceptance: met. All three close timing at 10 ns (100 MHz), OpenSTA after finish:
+
+  | array | GitHub run | instances | cell area | setup / hold WNS | power | route | gate |
+  |---|---|---|---|---|---|---|---|
+  | 4x4 | 20261127T042851Z | 21,357 | 65,585 um^2 | +3.32 / +0.46 ns | 5.44 mW | - | admitted |
+  | 8x8 | 20261127T042737Z | 91,183 | 280,597 um^2 | +3.45 / +0.45 ns | 21.8 mW | 1248 s | admitted |
+  | 16x16 | 45949646942 | 388,497 | 1,187,700 um^2 | +3.59 / +0.45 ns | 85.2 mW | 4893 s | not admitted (DRC, LVS skipped) |
+
+  16x16: 0 detailed-route DRC errors; KLayout DRC and LVS were skipped (`--skip drc,lvs`).
+- Caveats: KLayout LVS scales badly on these arrays (27 s on 4x4, 1882 s on 8x8, single-threaded); 16x16 signoff
+  needs KLayout compare tuning or a Netgen cross-check (future). The first 16x16 attempt hit the 1 h route timeout
+  (now 4.5 h). Power uses default activity. fmax is an estimate from slack, not a re-run.
+- 81 Python tests.

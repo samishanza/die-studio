@@ -15,7 +15,7 @@ def metric(name, value, unit="1", stage="finish"):
     return {"name": name, "value": value, "unit": unit, "fidelity": "signoff-tool", "source": "t", "stage": stage}
 
 
-def make_run(repo, design, stamp, signed=True, ws=3.0):
+def make_run(repo, design, stamp, signed=True, ws=3.0, params=None):
     folder = repo / "runs" / f"{stamp}-{design}-sky130"
     folder.mkdir(parents=True)
     finish = [metric("timing.setup.ws", ws, "ns"), metric("timing.hold.ws", 0.4, "ns"),
@@ -29,7 +29,7 @@ def make_run(repo, design, stamp, signed=True, ws=3.0):
                    {"name": "lvs", "command": [], "status": "ok", "metrics": [metric("lvs_match", 1, "bool", "lvs")]}]
     m = Manifest(run_id=folder.name, design=design, pdk="sky130", library="x", design_hash="x", executor="t",
                  started_at=f"2026-11-27T{stamp[9:11]}:00:00+00:00", finished_at="2026-11-27T23:00:00+00:00",
-                 stages=stages)
+                 stages=stages, parameters=params or {})
     (folder / "manifest.json").write_text(m.model_dump_json())
 
 
@@ -51,6 +51,18 @@ def test_unsigned_run_is_shown_but_marked(repo):
     make_run(repo, "ws4x4", "20261127T02", signed=False)
     (row,) = compare(repo)
     assert not row["admitted"] and "not admitted" in row["status"]
+
+
+def test_status_says_which_checks_were_skipped(repo):
+    make_run(repo, "ws4x4", "20261127T02", signed=False, params={"skipped_stages": "drc,lvs"})
+    (row,) = compare(repo)
+    assert row["status"] == "timing closed; DRC and LVS not run, not admitted"
+
+
+def test_failed_timing_is_never_called_closed(repo):
+    make_run(repo, "ws4x4", "20261127T02", signed=False, ws=-0.2, params={"skipped_stages": "drc,lvs"})
+    (row,) = compare(repo)
+    assert "closed" not in row["status"] and "NOT met" in row["derived"]["clock_mhz"]["source"]
 
 
 def test_hand_written_designs_are_not_compared(repo):

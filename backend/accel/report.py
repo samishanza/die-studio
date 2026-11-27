@@ -55,18 +55,28 @@ def compare(repo: Path) -> list[dict]:
         metrics = {FINISH_KEYS[x.name]: x.model_dump() for x in finish.metrics if x.name in FINISH_KEYS}
         period = d["clock_period_ns"]
         wns = metrics["setup_wns"]["value"]
+        verdict = check(m)
+        met = wns >= 0 and metrics["hold_wns"]["value"] >= 0
+        skipped = (m.parameters or {}).get("skipped_stages", "")
+        if verdict is None:
+            status = "admitted"
+        elif met and skipped:
+            status = f"timing closed; {skipped.upper().replace(',', ' and ')} not run, not admitted"
+        else:
+            status = f"not admitted: {verdict.code}"
         derived = {
             "clock_mhz": {"value": 1000 / period, "unit": "MHz", "fidelity": "signoff-tool",
-                          "source": "constrained clock; setup and hold met (gate admitted)"},
+                          "source": "constrained clock; OpenSTA setup and hold slack >= 0 after finish"},
             "fmax_mhz": {"value": 1000 / (period - wns), "unit": "MHz", "fidelity": "estimate",
                          "source": "1 / (period - setup WNS); not re-run at that clock"},
             "peak_gops": {"value": 2 * g["rows"] * g["cols"] * 1000 / period / 1000, "unit": "GOP/s",
                           "fidelity": "estimate", "source": "2 ops per MAC x PEs x constrained clock"},
         }
-        verdict = check(m)
+        if not met:
+            derived["clock_mhz"]["source"] = "constrained clock; NOT met (negative setup or hold slack)"
         rows.append({"design": name, "run_id": m.run_id,
                      "admitted": verdict is None,
-                     "status": "admitted" if verdict is None else "timing closed; DRC and LVS not run, not admitted", "rows": g["rows"], "cols": g["cols"],
+                     "status": status, "rows": g["rows"], "cols": g["cols"],
                      "pes": g["rows"] * g["cols"], "dataflow": g["dataflow"], "metrics": metrics, "derived": derived,
                      "flow_wall_s": round(sum(s.wall_s or 0 for s in m.stages), 1)})
     return sorted(rows, key=lambda r: r["pes"])
