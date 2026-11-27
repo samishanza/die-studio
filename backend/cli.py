@@ -17,6 +17,7 @@ from backend.flow.collect import parser_for
 from backend.flow.design import Design
 from backend.flow.executor import DockerExecutor, LocalExecutor, RemoteExecutor
 from backend.flow.stages import ORFS_STAGES, orfs_command, run_stage
+from backend.gate.gate import check as gate_check
 from backend.store.diskguard import DiskSpaceError, free_gb, require_free
 from backend.store.run import Refusal, Run
 
@@ -76,7 +77,10 @@ def cmd_run(args) -> int:
         if rec.status != "ok":
             run.finish(Refusal(code="stage_failed", reason=f"{st.name}: {rec.note or f'exit {rec.exit_code}'}"))
             return 1
-    run.finish()
+
+    refusal = gate_check(run.manifest) if stages[-1].name == "lvs" else None
+    run.finish(refusal)
+    print(f"gate: {'REFUSED ' + refusal.code + ': ' + refusal.reason if refusal else ('admitted' if stages[-1].name == 'lvs' else 'not checked (partial run)')}")
     print(f"run folder: {run.folder}")
     return 0
 

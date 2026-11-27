@@ -9,6 +9,7 @@
 | D5 | Backend | Decided: Python 3.11, FastAPI, pydantic v2, local worker pool, WebSocket streaming |
 | D6 | Frontend | Decided: React + TypeScript + Vite; react-three-fiber for 3D; custom WebGL2 canvas for 2D layout (deck.gl as fallback); canvas waveform viewer; Monaco |
 | D7 | Geometry | Decided: `gdstk` for GDS; own tested LEF/DEF/Liberty parsers; KLayout only as a subprocess |
+| D9 | DRC and LVS engines | Decided: KLayout decks shipped in ORFS sky130hd (`make drc`, `make lvs`); Magic/Netgen cross-check later |
 | D8 | Python version | Decided: 3.11.18 via uv (per-user), project venv `.venv/` |
 
 ## D1. Amaranth, not Chisel
@@ -44,3 +45,11 @@ The local Docker and ssh executors stay in the code for later. Trade-offs: a run
 ## D8. Python
 System Python is 3.10.11. A 3.11 venv needs a per-user Python (uv or pyenv) or a python.org installer (system-wide,
 needs approval). Decided: uv installed per-user with pip, Python 3.11.18 managed by uv, `.venv/` in the repo (gitignored).
+
+## D9. DRC and LVS
+The pinned ORFS image runs DRC and LVS through KLayout (`flow/util/klayout_drc.py` with
+`platforms/sky130hd/drc/sky130hd_drc.py`, and KLayout LVS against `6_final.cdl`), not Magic and Netgen. On mac8 both
+ran clean (0 DRC markers; "Netlists match"). The image probe found no `magic` or `netgen` on PATH (KLayout is not on
+PATH either but is found by the Makefile), so whether Magic/Netgen are in the image is unverified. A Magic DRC +
+Netgen LVS cross-check, which is what efabless/OpenLane sign-off used for SKY130, is a later addition; until then
+the UI labels these results "KLayout DRC/LVS (ORFS deck)".

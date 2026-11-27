@@ -5,7 +5,14 @@ from __future__ import annotations
 from pathlib import Path
 
 from backend.model.metric import Fidelity, Metric
-from backend.parsers.orfs import parse_metrics_json, parse_yosys_check, parse_yosys_stat, tool_versions
+from backend.parsers.orfs import (
+    parse_drc_count,
+    parse_lvs_log,
+    parse_metrics_json,
+    parse_yosys_check,
+    parse_yosys_stat,
+    tool_versions,
+)
 from backend.store.run import Run
 
 
@@ -41,5 +48,25 @@ def generic_parser(stage: str):
     return parse
 
 
+def parse_finish(log: Path, run: Run) -> list[Metric]:
+    _note_versions(log, run)
+    return parse_metrics_json(orfs_dir(run, "logs") / "6_report.json", "finish", "ORFS 6_report.json (OpenROAD/OpenSTA)")
+
+
+def parse_drc(log: Path, run: Run) -> list[Metric]:
+    n = parse_drc_count(orfs_dir(run, "reports") / "6_drc_count.rpt")
+    return [Metric(name="drc_violations", value=n, unit="1", fidelity=Fidelity.SIGNOFF_TOOL,
+                   source="KLayout DRC, ORFS sky130hd deck", stage="drc")]
+
+
+def parse_lvs(log: Path, run: Run) -> list[Metric]:
+    ok = parse_lvs_log(orfs_dir(run, "logs") / "6_lvs.log")
+    return [Metric(name="lvs_match", value=1.0 if ok else 0.0, unit="bool", fidelity=Fidelity.SIGNOFF_TOOL,
+                   source="KLayout LVS, ORFS sky130hd deck", stage="lvs")]
+
+
+_PARSERS = {"synth": parse_synth, "finish": parse_finish, "drc": parse_drc, "lvs": parse_lvs}
+
+
 def parser_for(stage: str):
-    return parse_synth if stage == "synth" else generic_parser(stage)
+    return _PARSERS.get(stage) or generic_parser(stage)

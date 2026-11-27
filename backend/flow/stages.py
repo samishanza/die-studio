@@ -27,13 +27,13 @@ class Stage:
 # also run successfully on mac8.
 ORFS_STAGES = [
     Stage("synth", "synth", verified=True),
-    Stage("floorplan", "floorplan"),
-    Stage("place", "place"),
-    Stage("cts", "cts"),
-    Stage("route", "route"),
-    Stage("finish", "finish"),
-    Stage("drc", "drc"),
-    Stage("lvs", "lvs"),
+    Stage("floorplan", "floorplan", verified=True),
+    Stage("place", "place", verified=True),
+    Stage("cts", "cts", verified=True),
+    Stage("route", "route", verified=True),
+    Stage("finish", "finish", verified=True),
+    Stage("drc", "drc", verified=True),
+    Stage("lvs", "lvs", verified=True),
 ]
 
 Parser = Callable[[Path, Run], list[Metric]]

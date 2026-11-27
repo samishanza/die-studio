@@ -11,12 +11,17 @@ from pathlib import Path
 
 from backend.model.metric import Fidelity, Metric
 
-_UNITS = {"area": "um^2", "count": "1", "io": "1", "nets": "1", "rows": "1", "sites": "1"}
+# ORFS reports areas in um^2, times in ns, power in W, voltages in V, wirelength in um (sky130hd platform units).
+_UNITS = [("area", "um^2"), ("utilization", "1"), ("count", "1"), ("timing", "ns"), ("skew", "ns"),
+          ("power", "W"), ("voltage", "V"), ("drop", "V"), ("wirelength", "um")]
 
 
 def _unit(key: str) -> str:
-    for word, unit in _UNITS.items():
-        if word in key.split("__"):
+    parts = [p.split(":")[0] for p in key.split("__")]
+    if "count" in parts:
+        return "1"
+    for word, unit in _UNITS:
+        if word in parts:
             return unit
     return "1"
 
@@ -73,3 +78,16 @@ _VERSIONS = {"yosys": re.compile(r"^Yosys (\S+)", re.MULTILINE), "openroad": re.
 
 def tool_versions(log_text: str) -> dict[str, str]:
     return {tool: m.group(1) for tool, rx in _VERSIONS.items() if (m := rx.search(log_text))}
+
+
+def parse_drc_count(path: Path) -> int:
+    """`6_drc_count.rpt`: ORFS writes the number of KLayout DRC markers as a single integer."""
+    text = path.read_text().strip()
+    if not text.isdigit():
+        raise ValueError(f"{path.name}: expected one integer, got {text[:40]!r}")
+    return int(text)
+
+
+def parse_lvs_log(path: Path) -> bool:
+    """KLayout LVS log: True only on its explicit match line; a missing line counts as a mismatch."""
+    return "Congratulations! Netlists match." in path.read_text(errors="replace")

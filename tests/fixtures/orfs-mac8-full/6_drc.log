@@ -1,0 +1,7 @@
+Reading /work/runs/20261127T024208Z-mac8-sky130/orfs/results/sky130hd/mac8/base/6_final.gds ..
+    0.0s DRC section
+    0.0s BEOL section
+    3.8s OFFGRID-ANGLES section
+    3.9s Writing report database: /work/runs/20261127T024208Z-mac8-sky130/orfs/reports/sky130hd/mac8/base/6_drc.lyrdb ..
+    3.9s Total violations: 0
+Elapsed time: 0:04.05[h:]min:sec. CPU time: user 5.53 sys 0.07 (138%). Peak memory: 152572KB.

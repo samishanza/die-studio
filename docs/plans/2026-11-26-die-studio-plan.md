@@ -81,3 +81,16 @@ None open. Answered 2026-11-26: D3 delegated (GitHub-hosted runner), Python 3.11
 - Done: Python 3.11.18 venv via uv; `ci.yml` (ruff + pytest on push); `flow.yml` (frees runner disk, pulls the pinned
   image, probes its paths/tools/make targets into `runs/image-probe.txt`, runs `die run --executor docker`, uploads
   `runs/` as the `run` artifact); `die gh-run` dispatches it and downloads results to `runs/github/<id>/`.
+
+### Phase 1, part 3 (2026-11-26): the real flow, end to end
+- GitHub run 45929082863: image probe (ORFS at `/OpenROAD-flow-scripts/flow`; platforms include sky130hd; make
+  targets synth, finish, gds, drc, lvs) and mac8 synthesis.
+- GitHub run 45929574438: mac8 synth through lvs, every stage exit 0. 377 cells after synthesis, 1415 instances after
+  finish (with fill and tap cells), 4077.66 um^2 cell area, 44.3% utilisation, setup WNS +10.448 ns and hold WNS
+  +0.477 ns at 20 ns, TNS 0, 0 detailed-route DRC errors, 0 KLayout DRC markers, LVS match, 184.5 uW total power
+  (OpenSTA, default activity). Routing took 75 s of the 96 s total.
+- Parsers for synth, finish, DRC and LVS, each tested against these real outputs in `tests/fixtures/`. The gate
+  (`backend/gate/gate.py`) admits the real mac8 and refuses on DRC, LVS, route DRC, negative slack, budget, and on
+  any missing or non-signoff metric.
+- cocotb testbench runs in CI (`sim` job, Icarus).
+- Acceptance status: met once a run with the gate wired in finishes admitted (next GitHub run).

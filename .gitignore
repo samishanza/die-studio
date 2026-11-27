@@ -11,3 +11,6 @@ frontend/dist/
 *.vcd
 *.fst
 .DS_Store
+designs/*/test/sim_build/
+designs/*/test/results.xml
+__pycache__/
