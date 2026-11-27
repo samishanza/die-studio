@@ -166,3 +166,19 @@ None open. Answered 2026-11-26: D3 delegated (GitHub-hosted runner), Python 3.11
   needs KLayout compare tuning or a Netgen cross-check (future). The first 16x16 attempt hit the 1 h route timeout
   (now 4.5 h). Power uses default activity. fmax is an estimate from slack, not a re-run.
 - 81 Python tests.
+
+### Phase 5 (2026-11-27): educational engines
+- Library data: sky130hd tt Liberty, merged LEF and tech LEF extracted from the pinned image by
+  `.github/workflows/platform.yml`, vendored gzipped in `backend/pdk/sky130hd/` (Apache-2.0, recorded with SHA-256).
+- Engines in `backend/engines/`: Liberty/netlist/SPEF/LEF readers; STA, power, placer, global router, synthesis
+  (Yosys front end only, then our bit-blasting and cut mapping). `compare.py` runs each on a finished run and tags
+  every number; results cached in `runs/.cache/<run>/engines/`. View: Engines vs Tools (one tab per engine, ours in
+  orange beside the tool in blue, animations for placement and routing negotiation, synthesis area/slack plot).
+- Acceptance: met. STA within 5% of OpenSTA WNS: worst difference 0.25% (setup) and 0.6% (hold) over mac8,
+  array4x4, ws4x4, ws8x8, ws16x16. Power within 1.6% per group on four designs. Placer 1.21-1.23x OpenROAD HPWL,
+  legal. Router within 1.6% of detailed-route wirelength. Synthesis bit-exact against reference models; ABC remains
+  better on ws4x4. Full numbers: `docs/research/2026-11-27-engines-vs-tools.md`.
+- Found and fixed: WSModel used the new weight on cycles with both load and en (hardware uses the old one).
+- Caveats: placer limited to 20k cells and about 75 s at 5k cells; synthesis supports synchronous logic only
+  (no async reset or latches); layer adjustment 0.5 is assumed, unverified against ORFS; 16x16 DRC/LVS still not run.
+- 106 Python tests.
