@@ -69,21 +69,38 @@ def parse(text: str) -> Netlist:
         expect("]")
         return hi, lo
 
-    def net_ref() -> str:
+    vectors: dict[str, list[str]] = {}  # declared vector name -> its bits, most significant first
+
+    def net_ref() -> str | list[str]:
         nonlocal i
         t = toks[i]
         i += 1
         if t == ")":
             i -= 1
             return ""
-        if t == "{":
-            raise ValueError("netlist: concatenations are not supported")
+        if t == "{":  # concatenation: a list of bits, most significant first
+            parts = []
+            while toks[i] != "}":
+                if toks[i] == ",":
+                    i += 1
+                    continue
+                part = net_ref()
+                parts += part if isinstance(part, list) else [part]
+            i += 1
+            return parts
         if re.match(r"\d+'", t):
             return "1'b1" if t.endswith("1") else "1'b0"
         n = _name(t)
         if i < len(toks) and toks[i] == "[" and not t.startswith("\\"):
+            if toks[i + 2] == ":":  # part select [hi:lo]
+                hi, lo = int(toks[i + 1]), int(toks[i + 3])
+                i += 5
+                step = -1 if hi >= lo else 1
+                return [f"{n}[{b}]" for b in range(hi, lo + step, step)]
             n = f"{n}[{toks[i + 1]}]"
             i += 3
+        elif n in vectors:  # a whole vector
+            return list(vectors[n])
         return n
 
     expect("module")
@@ -110,6 +127,9 @@ def parse(text: str) -> Netlist:
             i += 1
             bits = [f"{n}[{b}]" for n in names for b in range(r[0], r[1] - 1 if r[0] >= r[1] else r[1] + 1,
                                                                  -1 if r[0] >= r[1] else 1)] if r else names
+            if r:
+                for n in names:
+                    vectors[n] = [b for b in bits if b.startswith(n + "[")]
             if t == "input":
                 inputs += bits
             elif t == "output":
@@ -122,7 +142,12 @@ def parse(text: str) -> Netlist:
             expect("=")
             rhs = net_ref()
             expect(";")
-            assigns.append((lhs, rhs))
+            if isinstance(lhs, list) or isinstance(rhs, list):
+                lhs_l = lhs if isinstance(lhs, list) else [lhs]
+                rhs_l = rhs if isinstance(rhs, list) else [rhs]
+                assigns += list(zip(reversed(lhs_l), reversed(rhs_l)))  # pair bits from the least significant
+            else:
+                assigns.append((lhs, rhs))
         else:
             cell = _name(t)
             name = _name(toks[i + 1])
@@ -137,7 +162,12 @@ def parse(text: str) -> Netlist:
                 pin = toks[i]
                 i += 1
                 expect("(")
-                pins[pin] = net_ref()
+                ref = net_ref()
+                if isinstance(ref, list):  # a bus pin: bit k of the pin takes the k-th bit from the right
+                    for k, bit in enumerate(reversed(ref)):
+                        pins[f"{pin}[{k}]"] = bit
+                else:
+                    pins[pin] = ref
                 expect(")")
             i += 1
             expect(";")

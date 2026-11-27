@@ -106,3 +106,11 @@ def test_zero_delay_transition_of_xor():
     # XOR flips when exactly one input flips: 2 x 0.1 x 0.9 = 0.18 with each input toggling 10% of cycles
     a = {"A": power.Activity(0.5, 0.1), "B": power.Activity(0.5, 0.1)}
     assert power.transition_prob("A^B", a) == pytest.approx(0.18)
+
+
+def test_netlist_bus_pins_concatenations_and_vectors():
+    n = netlist.parse("""module t(a, y); input [2:0] a; output [1:0] y; wire [1:0] w; wire q;
+      M u (.x({a[2], q, 1'b0}), .z(w), .o(y[1:0])); assign w = a[1:0]; endmodule""")
+    assert n.instances["u"].pins == {"x[0]": "1'b0", "x[1]": "q", "x[2]": "a[2]", "z[0]": "w[0]", "z[1]": "w[1]",
+                                     "o[0]": "y[0]", "o[1]": "y[1]"}
+    assert n.assigns == [("w[0]", "a[0]"), ("w[1]", "a[1]")]

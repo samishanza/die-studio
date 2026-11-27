@@ -59,8 +59,11 @@ class LayerInfo:
     count: int
 
 
-def build_layout(gds: Path, def_path: Path, out_dir: Path) -> dict:
-    """Write layout.bin (float32 x0,y0,x1,y1 per rect, grouped by layer) and layout.json; return the json."""
+def build_layout(gds: Path, def_path: Path, out_dir: Path,
+                 abstract_sizes: dict[str, tuple[float, float]] | None = None) -> dict:
+    """Write layout.bin (float32 x0,y0,x1,y1 per rect, grouped by layer) and layout.json; return the json.
+    `abstract_sizes` gives the LEF size of macros that have no GDS (an abstract view), so they still get an
+    outline; they are listed under "abstract_macros"."""
     lib = gdstk.read_gds(str(gds))
     top = lib.top_level()
     if len(top) != 1:
@@ -83,6 +86,8 @@ def build_layout(gds: Path, def_path: Path, out_dir: Path) -> dict:
 
     d = parse_def(def_path)
     cell_size = {c.name: size for c in lib.cells if (size := _cell_size(c))}
+    abstract = {k: v for k, v in (abstract_sizes or {}).items() if k not in cell_size}
+    cell_size.update(abstract)
     meta = {
         "design": d.design, "die": d.die, "units": "um", "rect_count": len(buf) // 4,
         "layers": [asdict(x) for x in layers],
@@ -90,6 +95,7 @@ def build_layout(gds: Path, def_path: Path, out_dir: Path) -> dict:
         "nets": {n.name: {"use": n.use, "pins": n.pins,
                           "segments": [[s.layer, s.x1, s.y1, s.x2, s.y2] for s in n.segments]}
                  for n in d.nets.values()},
+        "abstract_macros": sorted(abstract),
         "source": {"gds": gds.name, "def": def_path.name, "layer_map": "ORFS sky130hd.lyp @ 8ba54e723"},
     }
     out_dir.mkdir(parents=True, exist_ok=True)

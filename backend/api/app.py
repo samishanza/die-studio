@@ -77,7 +77,10 @@ def create_app(repo: Path = REPO, pool: JobPool | None = None) -> FastAPI:
 
     @app.get("/api/runs/{run_id}")
     def run(run_id: str):
-        return json.loads((run_folder(run_id) / "manifest.json").read_text())
+        from backend.store.macros import cap_manifest
+        folder = run_folder(run_id)
+        m = Manifest.model_validate_json((folder / "manifest.json").read_text())
+        return json.loads(cap_manifest(m, designs_dir).model_dump_json())
 
     @app.get("/api/runs/{run_id}/logs/{stage}", response_class=PlainTextResponse)
     def stage_log(run_id: str, stage: str):
@@ -98,7 +101,10 @@ def create_app(repo: Path = REPO, pool: JobPool | None = None) -> FastAPI:
             base = sorted((folder / "orfs" / "results").glob("*/*/base"))
             if not base or not (base[0] / "6_final.gds").exists():
                 raise HTTPException(404, "this run has no final GDS (it did not reach finish)")
-            build_layout(base[0] / "6_final.gds", base[0] / "6_final.def", out)
+            from backend.engines import lef as lef_mod
+            design_lefs = sorted((designs_dir / base[0].parent.name / "macro").glob("*.lef"))
+            sizes = {m.name: (m.width, m.height) for m in lef_mod.load(*design_lefs)[0].values()} if design_lefs else {}
+            build_layout(base[0] / "6_final.gds", base[0] / "6_final.def", out, sizes)
         return out
 
     @app.get("/api/pdk/sky130hd/stack")
@@ -237,6 +243,8 @@ def create_app(repo: Path = REPO, pool: JobPool | None = None) -> FastAPI:
             return engines.RunFiles(run_folder(run_id), cache)
         except FileNotFoundError as e:
             raise HTTPException(404, str(e)) from e
+        except ValueError as e:
+            raise HTTPException(422, str(e)) from e
 
     def engine_call(fn, *args, **kw):
         try:
@@ -292,7 +300,10 @@ def create_app(repo: Path = REPO, pool: JobPool | None = None) -> FastAPI:
             raise HTTPException(404, "this run has no final DEF (it did not reach finish)")
         design = base[0].parent.name
         extra = sorted((designs_dir / design / "macro").glob("*.lef")) if (designs_dir / design).is_dir() else []
-        r = fold(base[0] / "6_final.def", base[0] / "6_final.v", macros_for(REPO / "backend/pdk/sky130hd", extra))
+        try:
+            r = fold(base[0] / "6_final.def", base[0] / "6_final.v", macros_for(REPO / "backend/pdk/sky130hd", extra))
+        except ValueError as e:
+            raise HTTPException(422, str(e)) from e
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(json.dumps(r))
         return r

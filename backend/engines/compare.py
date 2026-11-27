@@ -43,6 +43,11 @@ class RunFiles:
         self.logs = next(iter(sorted((folder / "orfs" / "logs").glob(f"*/{self.design}/base"))), None)
         self.extract = next(iter(sorted((folder / "orfs" / "reports").glob(f"*/{self.design}/base/die_extract"))),
                             None)
+        from backend.store.macros import designs_dir_for, estimated_macro
+        macro = estimated_macro(self.design, designs_dir_for(folder))
+        if macro:
+            raise ValueError(f"{self.design} contains the estimated macro {macro}; the engines read only the "
+                             "standard-cell library, so they would not compare like with like")
         self.cache = cache / folder.name / "engines"
         self.lib_cache = cache / "liberty"
 

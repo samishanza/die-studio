@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from backend.gate.gate import check
+from backend.store.macros import cap_manifest, designs_dir_for
 from backend.store.run import Manifest
 
 
@@ -18,7 +19,7 @@ def find_runs(runs_dir: Path) -> dict[str, Path]:
 
 
 def summary(folder: Path) -> dict:
-    m = Manifest.model_validate_json((folder / "manifest.json").read_text())
+    m = cap_manifest(Manifest.model_validate_json((folder / "manifest.json").read_text()), designs_dir_for(folder))
     if m.finished_at is None:
         status = "running"
     elif m.refusal is not None:

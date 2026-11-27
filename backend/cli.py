@@ -21,6 +21,7 @@ from backend.flow.knobs import make_overrides, parse_settings, sdc_with_period
 from backend.flow.stages import ORFS_STAGES, orfs_command, run_stage, sim_command
 from backend.gate.gate import check as gate_check
 from backend.store.diskguard import DiskSpaceError, free_gb, require_free
+from backend.store.macros import cap_manifest
 from backend.store.run import Refusal, Run
 
 REPO = Path(__file__).resolve().parents[1]
@@ -105,6 +106,7 @@ def cmd_run(args) -> int:
             run.finish(Refusal(code="stage_failed", reason=f"{st.name}: {rec.note or f'exit {rec.exit_code}'}"))
             return 1
 
+    run.manifest = cap_manifest(run.manifest, REPO / "designs")  # an estimated macro caps every metric
     gated = any(st.name == "lvs" for st in stages)
     refusal = gate_check(run.manifest) if gated else None
     run.finish(refusal)
