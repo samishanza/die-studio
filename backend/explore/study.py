@@ -73,8 +73,9 @@ class Study:
         done = len(self.evaluations)
         q = min(self.batch, self.budget - done)
         rng = np.random.default_rng(self.seed + 1000 * len(self.rounds))
-        if self.strategy == "grid":
-            return grid_points(MAC8_SPACE, self.budget)[done:done + q]
+        if self.strategy == "grid":  # seed 1: the endpoint lattice; other seeds: the lattice shifted at random
+            shift = None if self.seed == 1 else np.random.default_rng(self.seed).random(len(MAC8_SPACE.dims))
+            return grid_points(MAC8_SPACE, self.budget, shift)[done:done + q]
         if self.strategy == "random" or (self.strategy == "bo" and done < self.batch):
             return random_points(MAC8_SPACE, q, rng)  # BO starts from one random batch
         X = np.array([e.u for e in self.evaluations])

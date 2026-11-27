@@ -144,8 +144,10 @@ def expected_improvement(mean, std, best):
 # --- proposals -------------------------------------------------------------------------------------------------------
 
 
-def grid_points(space: Space, budget: int) -> np.ndarray:
-    """A full-factorial grid with about `budget` points: levels per dimension chosen so their product fits."""
+def grid_points(space: Space, budget: int, shift: np.ndarray | None = None) -> np.ndarray:
+    """A full-factorial grid with about `budget` points: levels per dimension chosen so their product fits.
+    With `shift` (one value in [0, 1) per dimension) the lattice is cell-centred and moved by that fraction of a
+    cell, so repeated grid studies differ only in where the lattice sits."""
     k = len(space.dims)
     levels = [2] * k
     while True:
@@ -159,7 +161,10 @@ def grid_points(space: Space, budget: int) -> np.ndarray:
         if best_i is None:
             break
         levels[best_i] += 1
-    axes = [np.linspace(0, 1, n) for n in levels]
+    if shift is None:
+        axes = [np.linspace(0, 1, n) for n in levels]
+    else:
+        axes = [(np.arange(n) + float(shift[i])) / n for i, n in enumerate(levels)]
     return np.array(np.meshgrid(*axes, indexing="ij")).reshape(k, -1).T
 
 

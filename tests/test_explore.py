@@ -99,3 +99,17 @@ def test_read_evaluation_uses_the_gate(tmp_path):
     r = read_evaluation(tmp_path / "manifest.json")
     assert r["refusal"] == "incomplete" and not r["admitted"]  # no DRC/LVS recorded: the gate does not admit
     assert r["objectives"]["clock_period_ns"] == 20.0
+
+
+def test_mann_whitney_exact():
+    from backend.explore.stats import mann_whitney_greater
+    u, p = mann_whitney_greater([5, 6, 7, 8, 9], [0, 1, 2, 3, 4])
+    assert u == 25 and p == pytest.approx(1 / 252)  # complete separation: one labelling of C(10, 5)
+    _, p_same = mann_whitney_greater([1, 2, 3], [1, 2, 3])
+    assert p_same > 0.4
+
+
+def test_shifted_grid_stays_a_grid_in_the_cube():
+    g = grid_points(MAC8_SPACE, 24, np.array([0.3, 0.5, 0.9]))
+    assert len(g) == 24 and g.min() > 0 and g.max() < 1
+    assert len(np.unique(g[:, 0])) * len(np.unique(g[:, 1])) * len(np.unique(g[:, 2])) == 24
