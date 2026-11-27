@@ -17,6 +17,7 @@ from pathlib import Path
 from backend.flow.collect import parser_for
 from backend.flow.design import Design
 from backend.flow.executor import DockerExecutor, LocalExecutor, RemoteExecutor
+from backend.flow.knobs import make_overrides, parse_settings, sdc_with_period
 from backend.flow.stages import ORFS_STAGES, orfs_command, run_stage, sim_command
 from backend.gate.gate import check as gate_check
 from backend.store.diskguard import DiskSpaceError, free_gb, require_free
@@ -56,6 +57,10 @@ def cmd_run(args) -> int:
         if unknown := skip - {s.name for s in ORFS_STAGES}:
             sys.exit(f"--skip names unknown stages: {sorted(unknown)}")
         stages = [s for s in stages if s.name not in skip]
+    try:
+        settings = parse_settings(args.set or [])
+    except ValueError as e:
+        sys.exit(f"--set: {e}")
     ex = make_executor(args)
     cfg = f"/work/{(folder / design.orfs_config).relative_to(REPO).as_posix()}"
     rel_design = folder.relative_to(REPO).as_posix()
@@ -66,7 +71,8 @@ def cmd_run(args) -> int:
             if st.host:
                 print(f"[{st.name}, on the host] {' '.join(sim_command(rel_design, design.top, 'runs/<run-id>'))}")
                 continue
-            cmd = orfs_command(st, cfg, "/work/runs/<run-id>/orfs")
+            cmd = orfs_command(st, cfg, "/work/runs/<run-id>/orfs",
+                               overrides=make_overrides(settings, Path("constraint.sdc"), "/work/runs/<run-id>/constraint.sdc"))
             print(f"[{st.name}{'' if st.verified else ', target unverified'}] {' '.join(ex.wrap(cmd, REPO))}")
         return 0
 
@@ -79,14 +85,20 @@ def cmd_run(args) -> int:
     run = Run.create(REPO / "runs", design.name, design.pdk, library=design.library,
                      design_hash=design.hash(folder), executor=ex.name,
                      image=getattr(ex, "image", None),
-                     parameters={"clock_period_ns": design.clock_period_ns, "skipped_stages": args.skip or None})
+                     parameters={"clock_period_ns": settings.get("CLOCK_PERIOD", design.clock_period_ns),
+                                 "skipped_stages": args.skip or None, "settings": settings or None})
     work_home = f"/work/{(run.folder / 'orfs').relative_to(REPO).as_posix()}"
+    run_sdc = run.folder / "constraint.sdc"
+    if "CLOCK_PERIOD" in settings:
+        run_sdc.write_text(sdc_with_period((folder / design.constraints).read_text(), settings["CLOCK_PERIOD"]))
+    overrides = make_overrides(settings, run_sdc, f"/work/{run_sdc.relative_to(REPO).as_posix()}")
     for st in stages:
         if st.host:
             cmd = sim_command(rel_design, design.top, run.folder.relative_to(REPO).as_posix())
             rec = run_stage(run, st, cmd, LocalExecutor(), REPO, parser_for(st.name))
         else:
-            rec = run_stage(run, st, orfs_command(st, cfg, work_home), ex, REPO, parser_for(st.name))
+            rec = run_stage(run, st, orfs_command(st, cfg, work_home, overrides=overrides), ex, REPO,
+                            parser_for(st.name))
         print(f"{st.name:10} {rec.status:8} {rec.wall_s or 0:8.1f} s  {rec.log or rec.note}")
         if rec.status != "ok":
             run.finish(Refusal(code="stage_failed", reason=f"{st.name}: {rec.note or f'exit {rec.exit_code}'}"))
@@ -135,6 +147,8 @@ def main(argv=None) -> int:
     r.add_argument("--until")
     r.add_argument("--dry-run", action="store_true")
     r.add_argument("--skip", default="", help="comma-separated stages to leave out; a run without lvs is never admitted")
+    r.add_argument("--set", action="append", metavar="NAME=VALUE",
+                   help="per-run flow setting: CLOCK_PERIOD (ns), CORE_UTILIZATION (%%), PLACE_DENSITY")
     r.set_defaults(fn=cmd_run)
     g = sub.add_parser("gh-run")
     g.add_argument("design")

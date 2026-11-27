@@ -45,9 +45,12 @@ Parser = Callable[[Path, Run], list[Metric]]
 EXTRACT_SCRIPT = "/work/backend/flow/tcl/extract.tcl"
 
 
-def orfs_command(stage: Stage, design_config: str, work_home: str, flow_dir: str = ORFS_FLOW_DIR) -> list[str]:
-    """ORFS writes results, reports and logs under WORK_HOME, which we point into the run folder."""
-    cmd = ["make", "-C", flow_dir, f"DESIGN_CONFIG={design_config}", f"WORK_HOME={work_home}", stage.target]
+def orfs_command(stage: Stage, design_config: str, work_home: str, flow_dir: str = ORFS_FLOW_DIR,
+                 overrides: dict[str, str] | None = None) -> list[str]:
+    """ORFS writes results, reports and logs under WORK_HOME, which we point into the run folder.
+    `overrides` are make variables given on the command line, which take precedence over the design's config.mk."""
+    cmd = ["make", "-C", flow_dir, f"DESIGN_CONFIG={design_config}", f"WORK_HOME={work_home}",
+           *(f"{k}={v}" for k, v in sorted((overrides or {}).items())), stage.target]
     if stage.name == "extract":
         cmd += [f"RUN_SCRIPT={EXTRACT_SCRIPT}", "RUN_LOG_NAME_STEM=die_extract"]
     return cmd

@@ -28,29 +28,42 @@ def current_branch(repo: Path) -> str:
                           capture_output=True).stdout.strip()
 
 
-def dispatch_and_fetch(repo: Path, design: str, until: str, skip: str = "", *, poll_s: float = 10, wait_s: float = 120) -> Path:
-    require_free("download a flow run from GitHub", path=repo)
+def dispatch(repo: Path, workflow: str, inputs: dict[str, str], title: str, *, poll_s: float = 10,
+             wait_s: float = 120) -> int:
+    """Dispatch a workflow and return its run id, found by its run-name (which keeps parallel dispatches apart)."""
     branch = current_branch(repo)
     t0 = datetime.now(UTC) - timedelta(seconds=30)  # allow for clock skew
-    _gh("workflow", "run", WORKFLOW, "--ref", branch, "-f", f"design={design}", "-f", f"until={until}", "-f", f"skip={skip}")
-    run_id = None
+    args = ["workflow", "run", workflow, "--ref", branch]
+    for k, v in inputs.items():
+        args += ["-f", f"{k}={v}"]
+    _gh(*args)
     deadline = time.monotonic() + wait_s
-    while run_id is None and time.monotonic() < deadline:
+    while time.monotonic() < deadline:
         time.sleep(poll_s)
-        runs = json.loads(_gh("run", "list", "--workflow", WORKFLOW, "--branch", branch, "--limit", "20",
+        runs = json.loads(_gh("run", "list", "--workflow", workflow, "--branch", branch, "--limit", "20",
                               "--json", "databaseId,createdAt,event,displayTitle"))
-        title = f"flow {design} until {until} skip {skip}".rstrip()  # run-name in flow.yml; keeps parallel dispatches apart
         new = [r for r in runs if r["event"] == "workflow_dispatch" and r["displayTitle"].strip() == title
                and datetime.fromisoformat(r["createdAt"]) >= t0]
-        run_id = new[0]["databaseId"] if new else None
-    if run_id is None:
-        raise RuntimeError("the workflow was dispatched but no run appeared within a minute; check `gh run list`")
-    print(f"GitHub run {run_id}: watching (polls once a minute; GitHub allows 5,000 API calls an hour)")
+        if new:
+            return new[0]["databaseId"]
+    raise RuntimeError("the workflow was dispatched but no run appeared within a minute; check `gh run list`")
+
+
+def watch_and_fetch(repo: Path, run_id: int) -> tuple[bool, Path]:
+    print(f"GitHub run {run_id}: watching (polls once a minute; GitHub allows 5,000 API calls an hour)", flush=True)
     watch = subprocess.run(["gh", "run", "watch", str(run_id), "--exit-status", "--interval", str(WATCH_INTERVAL_S)],
-                           check=False)
+                           check=False, capture_output=True)
     dest = fetch(repo, run_id)
-    print(f"{'finished' if watch.returncode == 0 else 'FAILED'}; results in {dest}")
-    return dest
+    print(f"{'finished' if watch.returncode == 0 else 'FAILED'}; results in {dest}", flush=True)
+    return watch.returncode == 0, dest
+
+
+def dispatch_and_fetch(repo: Path, design: str, until: str, skip: str = "", *, poll_s: float = 10, wait_s: float = 120) -> Path:
+    require_free("download a flow run from GitHub", path=repo)
+    title = f"flow {design} until {until} skip {skip}".rstrip()  # run-name in flow.yml
+    run_id = dispatch(repo, WORKFLOW, {"design": design, "until": until, "skip": skip}, title,
+                      poll_s=poll_s, wait_s=wait_s)
+    return watch_and_fetch(repo, run_id)[1]
 
 
 def fetch(repo: Path, run_id: int | str) -> Path:

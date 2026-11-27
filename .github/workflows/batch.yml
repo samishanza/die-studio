@@ -1,0 +1,42 @@
+# A batch of flow evaluations for the design-space explorer: one runner, one image pull, items run in turn.
+# Inputs travel through environment variables, never into the shell text, and are validated by batch_runner.
+name: batch
+run-name: batch ${{ inputs.tag }}
+on:
+  workflow_dispatch:
+    inputs:
+      tag: {description: "study and round, e.g. mac8-bo-r2", required: true}
+      batch: {description: "JSON list of {key, design, set}", required: true}
+      until: {description: "last stage", default: "extract", required: true}
+env:
+  IMAGE: openroad/orfs@sha256:b7be8a1b7be792eface91b4df4a737bee93ec15136a77a03ed0bdf1416905510
+jobs:
+  batch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free runner disk (the disk guard needs 25 GB)
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install -e .
+      - run: docker pull "$IMAGE"
+      - name: Run the batch
+        env:
+          BATCH: ${{ inputs.batch }}
+          TAG: ${{ inputs.tag }}
+          UNTIL: ${{ inputs.until }}
+        run: python -m backend.explore.batch_runner
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: run
+          path: |
+            runs/
+            !runs/**/orfs/objects/**
+            !runs/**/orfs/results/**/[1-5]_*.odb
+            !runs/**/orfs/results/**/6_1_*
+          retention-days: 30
