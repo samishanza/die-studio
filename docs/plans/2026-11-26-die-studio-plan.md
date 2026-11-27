@@ -197,3 +197,23 @@ None open. Answered 2026-11-26: D3 delegated (GitHub-hosted runner), Python 3.11
 - Not done: LLM proposer (no API key; needs the user's go-ahead), RL macro placement (no design has macros),
   ASAP7 (one PDK). Single seed per strategy.
 - Cost: 13 batch runs, 138 runner minutes. 121 Python tests.
+
+### Phase 6 follow-up (2026-11-27): five seeds per strategy
+- Seeds 2-5 for grid (shifted lattice), random and BO: 48 batch jobs, 467 runner minutes. Final hypervolume BO
+  0.380 +- 0.005, random 0.369 +- 0.014, grid 0.329 +- 0.031. BO > grid robustly (p = 0.004); BO > random only at
+  the pre-set reference point (p = 0.048) and not when it moves; BO refuses fewer runs (p = 0.028). Exact
+  Mann-Whitney in `backend/explore/stats.py`; bands and tests in the Design Space view.
+- Fixed: transient `gh workflow run` failures now retry (one study stopped at round 2 and was resumed).
+
+### Phase 7 (2026-11-27): CIM macro and two-tier view (stretch)
+- `backend/cim/`: digital CIM functional model, standard-cell cost estimate from the SKY130 Liberty, abstract
+  LEF/Liberty/Verilog; `python -m backend.cim` writes `designs/cim16x4` (macro + registered I/O). Estimates panel in
+  Compare & Roofline.
+- Through the real flow (GitHub run 45980869012): macro placed, PDN connected, routed with 0 DRC errors, setup
+  +15.1 ns at 20 ns. Not admitted by construction (no macro layout for DRC/LVS); every metric of a run with an
+  estimated macro is capped at `estimate` (`backend/store/macros.py`, at write and read time).
+- `backend/geometry/fold3d.py` + Stacked 3D view: fold a routed layout into two face-to-face tiers; halves the
+  footprint, 2-5% less wirelength, bonds counted per crossing net. Estimate.
+- Fixed: CI sim check could never fail (negated grep under bash -e); netlist reader handles buses and
+  concatenations; LEF shapes snapped to the 5 nm grid (DRT-0320).
+- Notes: `docs/research/2026-11-27-cim-and-3d.md`. 136 Python tests.

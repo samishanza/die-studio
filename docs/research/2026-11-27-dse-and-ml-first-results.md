@@ -30,8 +30,7 @@ start level. Code: `backend/explore/`; studies: `explore/studies/*.json`; view: 
 - The front shows the expected trade: power falls from 659 uW at 6.5 ns to 265 uW at 14.4 ns (dynamic power
   follows frequency), and area is smallest at high utilisation (6,096 um^2 at 65%), which also costs a little
   timing.
-- One seed per strategy is not enough to claim BO is better in general; the gap at 24 runs (0.379 vs 0.363) is
-  smaller than the gap a lucky first batch can make. More seeds cost about 50 runner minutes each.
+- One seed per strategy was not enough to claim BO is better in general; see the five-seed section below.
 
 **Not done.** The LLM proposer (planned only as a comparison) was not run: no API key is configured here, and using
 one would send design data to an external service and cost money, which needs the user's go-ahead. RL macro
@@ -43,6 +42,39 @@ design with SRAM macros first. ASAP7 (optional) was not added, to keep one PDK i
 **Bugs found on the way.** A failed run printed its folder only at the end, so the batch runner's fallback picked
 up the wrong file and recorded two real runs as "not run". `die run` now prints the folder first; the two records
 were repaired from their manifests.
+
+## Five seeds per strategy (added later on 2026-11-27)
+
+The single-seed result above was not enough to trust, so each strategy was rerun with seeds 2-5 (same budget of 24
+runs in rounds of 6). Random and BO draw new points per seed; for grid, seeds 2-5 shift the whole lattice by a
+seeded random fraction of a cell, since a fixed grid has no variance. 60 studies' worth of points: 360 flow runs,
+48 more batch jobs, 467 runner minutes.
+
+| strategy | final hypervolume, mean +- sd (5 seeds) | per seed | refused runs per study | fastest admitted clock |
+|---|---|---|---|---|
+| Bayesian opt. | 0.3803 +- 0.0046 | 0.383 0.377 0.387 0.376 0.379 | 2.6 (2, 1, 5, 2, 3) | 6.14-6.59 ns |
+| random | 0.3687 +- 0.0135 | 0.387 0.371 0.350 0.373 0.363 | 5.6 (5, 7, 9, 3, 4) | 6.14-7.44 ns |
+| grid (shifted) | 0.3293 +- 0.0307 | 0.345 0.355 0.287 0.307 0.352 | 6.2 (7, 6, 6, 6, 6) | 6.26-8.83 ns |
+
+Exact one-sided Mann-Whitney U tests on final hypervolume (5 vs 5; the smallest possible p is 1/252 = 0.004):
+
+| claim | p at the pre-set reference point | p over five other reference points (each axis scaled 0.6-1.5x) |
+|---|---|---|
+| BO ends higher than grid | 0.004 (every BO seed beats every grid seed) | 0.004-0.008 |
+| random ends higher than grid | 0.016 | not re-tested |
+| BO ends higher than random | 0.048 | 0.048-0.155 |
+| BO refuses fewer runs than random | 0.028 | (does not depend on the reference) |
+
+**What can be trusted.**
+- BO beats a grid search, under every reference point tried. Random search also beats the grid.
+- BO wastes fewer runs on settings that fail timing (2.6 against 5.6 per 24, p = 0.028) and is far more
+  consistent from seed to seed (sd 0.005 against 0.014).
+- BO's lead over random in hypervolume is small (about 3%) and **not robust**: significant at the reference
+  point fixed in advance (p = 0.048, and only just after correcting for three comparisons), not significant when
+  the reference point moves. After 12 runs the two are level (0.354 vs 0.356, p = 0.58): BO's advantage appears
+  only once its models have data, in rounds 3 and 4.
+- On a space this small (three settings, a smooth trade-off), random search is a strong baseline; a larger space
+  is where BO would be expected to pull clearly ahead.
 
 ## Routing-congestion prediction
 
@@ -72,7 +104,7 @@ saw. Three seeds; NumPy, hand-written gradients (checked against finite differen
   tell, not yet how early.
 
 ## Next
-- Two more seeds per strategy; then a larger space (ws4x4, array size as a variable) where BO's advantage should grow.
+- A larger space (ws4x4, array size as a variable) where BO's advantage should grow.
 - Congestion: train on more varied designs (generate arrays of other sizes), take features from the 3_place stage,
   and try the predictor as a cheap filter inside the explorer (skip routing for settings it predicts will congest).
 - The LLM proposer, if the user wants it and provides a key.
