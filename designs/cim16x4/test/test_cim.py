@@ -1,6 +1,5 @@
 """cimtile (behavioural CIM model) against backend/cim/model.py and NumPy."""
 import json
-import random
 import sys
 from pathlib import Path
 
@@ -10,7 +9,7 @@ from cocotb.clock import Clock
 from cocotb.triggers import RisingEdge
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
-from backend.cim.model import CimConfig, bit_serial, reference  # noqa: E402
+from backend.cim.model import CimConfig, bit_serial, reference
 
 CFG = CimConfig(**json.loads((Path(__file__).resolve().parents[1] / "design.json").read_text())["macro"]["config"])
 

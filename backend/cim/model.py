@@ -110,7 +110,7 @@ def _energy(lib: Library, short: str, slew=0.1, load=0.005) -> float:
 
 
 def counts(cfg: CimConfig) -> dict[str, int]:
-    R, C, W, X = cfg.rows, cfg.cols, cfg.w_bits, cfg.x_bits
+    R, C, W, _X = cfg.rows, cfg.cols, cfg.w_bits, cfg.x_bits
     fa_pop = (R - cfg.pop_width) * C * W
     fa_shift = (W - 1) * (cfg.pop_width + W) * C
     fa_acc = cfg.acc_width * C
@@ -153,8 +153,8 @@ def estimate(cfg: CimConfig, lib: Library) -> dict:
         "throughput_gops": ops_per_s / 1e9, "tops_per_w": ops_per_s / power / 1e12,
         "fidelity": "estimate",
         "assumptions": [
-            "Counted as if built from SKY130 HD standard cells (latch storage, and2 products, full-adder trees); "
-            "a custom bit-cell layout would be smaller and lower power.",
+            ("Counted as if built from SKY130 HD standard cells (latch storage, and2 products, full-adder trees); "
+            "a custom bit-cell layout would be smaller and lower power."),
             f"Area = cell area / {UTILISATION} placement utilisation.",
             f"Activity {ACTIVITY} for data nets, clock every cycle; {NET_CAP_PF * 1e3:.0f} fF per toggling net.",
             "Critical path: clock-to-Q, AND, Wallace popcount tree, ripple accumulator carry, setup.",
