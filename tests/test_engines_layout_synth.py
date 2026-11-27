@@ -1,5 +1,6 @@
 """Educational placer, router and synthesis engines on the real mac8 data (run 20261127T035325Z)."""
 
+import itertools
 import json
 import random
 from pathlib import Path
@@ -37,12 +38,12 @@ def placed(design):
 
 def test_placement_is_legal(placed):
     prob, _, pl = placed
-    x0, y0, x1, y1 = prob.core
+    x0, _y0, x1, _y1 = prob.core
     assert np.all(pl.x - prob.width / 2 >= x0 - 1e-6) and np.all(pl.x + prob.width / 2 <= x1 + 1e-6)
     row_ys = {round(r[0] + prob.height / 2, 4) for r in prob.rows}
     assert {round(v, 4) for v in pl.y} <= row_ys
     order = np.lexsort((pl.x, pl.y))
-    for a, b in zip(order, order[1:]):  # no two cells in a row overlap
+    for a, b in itertools.pairwise(order):  # no two cells in a row overlap
         if abs(pl.y[a] - pl.y[b]) < 1e-6:
             assert pl.x[a] + prob.width[a] / 2 <= pl.x[b] - prob.width[b] / 2 + 1e-6
     for bx0, by0, bx1, by1 in prob.blockages:  # nor sit on a well tap

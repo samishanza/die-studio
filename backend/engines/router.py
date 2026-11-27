@@ -18,6 +18,7 @@ published methods (McMurchie and Ebeling 1995, PathFinder), no OpenROAD code.
 from __future__ import annotations
 
 import heapq
+import itertools
 import re
 import time
 from dataclasses import dataclass, field
@@ -120,7 +121,7 @@ def _mst(points: list[tuple[int, int]]) -> list[tuple[tuple[int, int], tuple[int
 
 def _segments(path):
     """Edges of a GCell path as ('h', i, j) for (i, j)-(i+1, j) and ('v', i, j) for (i, j)-(i, j+1)."""
-    for (a, b), (c, d) in zip(path, path[1:]):
+    for (a, b), (c, d) in itertools.pairwise(path):
         if b == d:
             yield ("h", min(a, c), b)
         else:
