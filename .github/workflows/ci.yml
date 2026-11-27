@@ -22,10 +22,11 @@ jobs:
       - run: pip install "cocotb>=1.9,<2" "numpy>=1.26"
       - name: Simulate every design and fail on any failed cocotb test
         run: |
+          # explicit checks: bash -e ignores a failing command negated with !, which hid failures before
           for t in designs/*/test; do
             make -C "$t"
-            grep -q '<testcase' "$t/results.xml"
-            ! grep -q '<failure' "$t/results.xml"
+            if ! grep -q '<testcase' "$t/results.xml"; then echo "::error::$t ran no tests"; exit 1; fi
+            if grep -q '<failure' "$t/results.xml"; then echo "::error::$t has a failing test"; exit 1; fi
           done
   frontend:
     runs-on: ubuntu-24.04

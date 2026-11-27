@@ -265,6 +265,24 @@ def create_app(repo: Path = REPO, pool: JobPool | None = None) -> FastAPI:
         d, _ = Design.load(folder)
         return engine_call(engines.synth_compare, rf, folder, list(d.sources), d.top, adder, goal)
 
+    # --- two-tier 3D estimate (Phase 7) ------------------------------------------------------------------------
+    @app.get("/api/runs/{run_id}/fold3d")
+    def fold3d(run_id: str):
+        from backend.geometry.fold3d import fold, macros_for
+        folder = run_folder(run_id)
+        out = cache / run_id / "fold3d.json"
+        if out.exists():
+            return json.loads(out.read_text())
+        base = sorted((folder / "orfs" / "results").glob("*/*/base"))
+        if not base or not (base[0] / "6_final.def").exists():
+            raise HTTPException(404, "this run has no final DEF (it did not reach finish)")
+        design = base[0].parent.name
+        extra = sorted((designs_dir / design / "macro").glob("*.lef")) if (designs_dir / design).is_dir() else []
+        r = fold(base[0] / "6_final.def", base[0] / "6_final.v", macros_for(REPO / "backend/pdk/sky130hd", extra))
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(r))
+        return r
+
     # --- design-space exploration (Phase 6) ----------------------------------------------------------------------
     studies_dir = repo / "explore" / "studies"
 

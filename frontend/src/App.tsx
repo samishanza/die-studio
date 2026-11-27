@@ -12,6 +12,7 @@ import { Compare } from "./views/Compare";
 import { Dataflow } from "./views/Dataflow";
 import { Engines } from "./views/Engines";
 import { DesignSpace } from "./views/DesignSpace";
+import { Stack3D } from "./views/Stack3D";
 import type { TimingPath } from "./api";
 
 export function App() {
@@ -27,6 +28,7 @@ export function App() {
     dataflow: <Dataflow runId={runId} />,
     engines: <Engines runId={runId} />,
     dse: <DesignSpace />,
+    stack3d: <Stack3D runId={runId} />,
     waves: <Waves runId={runId} />,
     power: <Power runId={runId} />,
     floorplan: <Floorplan runId={runId} />,

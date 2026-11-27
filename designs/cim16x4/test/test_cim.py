@@ -40,7 +40,8 @@ async def gemv_matches_reference(dut):
         dut.start.value = 1
         await tick(dut)
         dut.start.value = 0
-        await tick(dut)  # the input register delays start by a cycle
+        # inputs pass through a register, so the macro sees start one cycle later and each input bit one cycle
+        # after it is driven: drive bit 0 straight away, so it reaches the macro on its first compute cycle
         for t in range(CFG.x_bits):
             dut.x_bits.value = sum(((int(x[r]) >> t) & 1) << r for r in range(CFG.rows))
             await tick(dut)
