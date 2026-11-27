@@ -89,7 +89,11 @@ def cmd_gh_run(args) -> int:
     from backend.flow.github import dispatch_and_fetch
 
     _, folder = Design.load(Path(args.design).resolve())
-    dispatch_and_fetch(REPO, folder.relative_to(REPO).as_posix(), args.until)
+    try:
+        dispatch_and_fetch(REPO, folder.relative_to(REPO).as_posix(), args.until)
+    except DiskSpaceError as e:
+        print(f"{e}. Nothing was started on GitHub.", file=sys.stderr)
+        return 2
     return 0
 
 
