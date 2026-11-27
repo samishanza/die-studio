@@ -1,0 +1,30 @@
+name: platform
+# Copies the sky130hd library files the educational engines read (Liberty, LEF, RC settings) out of the pinned
+# flow image, so the engines use exactly the data OpenROAD used.
+on: workflow_dispatch
+jobs:
+  extract:
+    runs-on: ubuntu-24.04
+    env:
+      IMAGE: openroad/orfs@sha256:b7be8a1b7be792eface91b4df4a737bee93ec15136a77a03ed0bdf1416905510
+    steps:
+      - run: docker pull "$IMAGE"
+      - run: |
+          mkdir -p out
+          docker run --rm -v "$PWD/out:/out" "$IMAGE" bash -lc '
+            P=/OpenROAD-flow-scripts/flow/platforms/sky130hd
+            ls -la $P $P/lib $P/lef > /out/listing.txt 2>&1
+            cp $P/config.mk $P/setRC.tcl /out/ 2>/dev/null
+            cp $P/lib/sky130_fd_sc_hd__tt_025C_1v80.lib /out/ 2>/dev/null
+            cp $P/lef/sky130_fd_sc_hd.tlef $P/lef/sky130_fd_sc_hd_merged.lef /out/ 2>/dev/null
+            cp $P/*.tlef $P/*merged*.lef /out/ 2>/dev/null
+            ls $P/../../.. > /dev/null
+            find / -maxdepth 6 \( -iname "LICENSE*" -path "*sky130*" \) 2>/dev/null | head -5 > /out/licence-paths.txt
+            for f in $(cat /out/licence-paths.txt); do echo "== $f"; head -20 "$f"; done > /out/licences.txt
+            cd /out && sha256sum * > SHA256SUMS
+          '
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: platform
+          path: out/
