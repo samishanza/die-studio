@@ -1,12 +1,13 @@
 # The RTL-to-GDS flow on a GitHub-hosted x86 runner (decision D3). Started with `die gh-run designs/<name>`.
 # Run folders come back as the `run` artifact; the probe records what the pinned image actually contains.
 name: flow
-run-name: flow ${{ inputs.design }} until ${{ inputs.until }}
+run-name: flow ${{ inputs.design }} until ${{ inputs.until }} skip ${{ inputs.skip }}
 on:
   workflow_dispatch:
     inputs:
       design: {description: "design folder", default: "designs/mac8", required: true}
       until: {description: "last stage", default: "extract", required: true}
+      skip: {description: "comma-separated stages to skip (a run without lvs is never admitted)", default: "", required: false}
 env:
   IMAGE: openroad/orfs@sha256:b7be8a1b7be792eface91b4df4a737bee93ec15136a77a03ed0bdf1416905510
 jobs:
@@ -36,7 +37,7 @@ jobs:
             echo "## make targets"; grep -oE "^(drc|lvs|klayout_drc|magic_drc|netgen_lvs|gds|finish|synth)[a-z_]*:" /OpenROAD-flow-scripts/flow/Makefile 2>&1 | sort -u
           ' | tee runs/image-probe.txt
       - name: Run the flow
-        run: die run "${{ inputs.design }}" --executor docker --until "${{ inputs.until }}"
+        run: die run "${{ inputs.design }}" --executor docker --until "${{ inputs.until }}" --skip "${{ inputs.skip }}"
       - if: always()
         uses: actions/upload-artifact@v4
         with:

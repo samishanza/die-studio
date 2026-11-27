@@ -72,7 +72,7 @@ export const api3 = {
 };
 
 export interface CompareRow {
-  design: string; run_id: string; rows: number; cols: number; pes: number; dataflow: string; flow_wall_s: number;
+  design: string; run_id: string; rows: number; cols: number; pes: number; dataflow: string; flow_wall_s: number; admitted: boolean; status: string;
   metrics: Record<string, Metric>; derived: Record<string, Metric>;
 }
 export interface Roofline {

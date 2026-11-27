@@ -51,6 +51,11 @@ def cmd_run(args) -> int:
         if args.until not in names:
             sys.exit(f"--until must be one of {names}")
         stages = stages[: names.index(args.until) + 1]
+    if args.skip:
+        skip = set(args.skip.split(","))
+        if unknown := skip - {s.name for s in ORFS_STAGES}:
+            sys.exit(f"--skip names unknown stages: {sorted(unknown)}")
+        stages = [s for s in stages if s.name not in skip]
     ex = make_executor(args)
     cfg = f"/work/{(folder / design.orfs_config).relative_to(REPO).as_posix()}"
     rel_design = folder.relative_to(REPO).as_posix()
@@ -74,7 +79,7 @@ def cmd_run(args) -> int:
     run = Run.create(REPO / "runs", design.name, design.pdk, library=design.library,
                      design_hash=design.hash(folder), executor=ex.name,
                      image=getattr(ex, "image", None),
-                     parameters={"clock_period_ns": design.clock_period_ns})
+                     parameters={"clock_period_ns": design.clock_period_ns, "skipped_stages": args.skip or None})
     work_home = f"/work/{(run.folder / 'orfs').relative_to(REPO).as_posix()}"
     for st in stages:
         if st.host:
@@ -100,7 +105,7 @@ def cmd_gh_run(args) -> int:
 
     _, folder = Design.load(Path(args.design).resolve())
     try:
-        dispatch_and_fetch(REPO, folder.relative_to(REPO).as_posix(), args.until)
+        dispatch_and_fetch(REPO, folder.relative_to(REPO).as_posix(), args.until, args.skip)
     except DiskSpaceError as e:
         print(f"{e}. Nothing was started on GitHub.", file=sys.stderr)
         return 2
@@ -129,10 +134,12 @@ def main(argv=None) -> int:
     r.add_argument("--remote-dir")
     r.add_argument("--until")
     r.add_argument("--dry-run", action="store_true")
+    r.add_argument("--skip", default="", help="comma-separated stages to leave out; a run without lvs is never admitted")
     r.set_defaults(fn=cmd_run)
     g = sub.add_parser("gh-run")
     g.add_argument("design")
     g.add_argument("--until", default="synth")
+    g.add_argument("--skip", default="")
     g.set_defaults(fn=cmd_gh_run)
     f = sub.add_parser("gh-fetch", help="download a finished GitHub flow run")
     f.add_argument("run_id", type=int)

@@ -32,7 +32,7 @@ ORFS_STAGES = [
     Stage("floorplan", "floorplan", verified=True),
     Stage("place", "place", verified=True),
     Stage("cts", "cts", verified=True),
-    Stage("route", "route", verified=True),
+    Stage("route", "route", verified=True, timeout_s=16200),  # 16x16 needs more than an hour
     Stage("finish", "finish", verified=True),
     Stage("drc", "drc", verified=True),
     Stage("lvs", "lvs", verified=True),

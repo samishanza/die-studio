@@ -28,19 +28,19 @@ def current_branch(repo: Path) -> str:
                           capture_output=True).stdout.strip()
 
 
-def dispatch_and_fetch(repo: Path, design: str, until: str, *, poll_s: float = 10, wait_s: float = 120) -> Path:
+def dispatch_and_fetch(repo: Path, design: str, until: str, skip: str = "", *, poll_s: float = 10, wait_s: float = 120) -> Path:
     require_free("download a flow run from GitHub", path=repo)
     branch = current_branch(repo)
     t0 = datetime.now(UTC) - timedelta(seconds=30)  # allow for clock skew
-    _gh("workflow", "run", WORKFLOW, "--ref", branch, "-f", f"design={design}", "-f", f"until={until}")
+    _gh("workflow", "run", WORKFLOW, "--ref", branch, "-f", f"design={design}", "-f", f"until={until}", "-f", f"skip={skip}")
     run_id = None
     deadline = time.monotonic() + wait_s
     while run_id is None and time.monotonic() < deadline:
         time.sleep(poll_s)
         runs = json.loads(_gh("run", "list", "--workflow", WORKFLOW, "--branch", branch, "--limit", "20",
                               "--json", "databaseId,createdAt,event,displayTitle"))
-        title = f"flow {design} until {until}"  # run-name in flow.yml; keeps parallel dispatches apart
-        new = [r for r in runs if r["event"] == "workflow_dispatch" and r["displayTitle"] == title
+        title = f"flow {design} until {until} skip {skip}".rstrip()  # run-name in flow.yml; keeps parallel dispatches apart
+        new = [r for r in runs if r["event"] == "workflow_dispatch" and r["displayTitle"].strip() == title
                and datetime.fromisoformat(r["createdAt"]) >= t0]
         run_id = new[0]["databaseId"] if new else None
     if run_id is None:

@@ -84,7 +84,8 @@ export function Compare() {
         <thead><tr>{["Array", "PEs", "Clock (met)", "fmax", "Setup WNS", "Cells", "Cell area", "Power", "Peak", "Flow time", "Run"].map((h) => <th key={h} style={{ ...cell, color: MUTED }}>{h}</th>)}</tr></thead>
         <tbody>{rows.map((r) => (
           <tr key={r.design}>
-            <td style={cell}>{r.design} <span style={{ color: MUTED }}>({r.dataflow})</span></td><td style={cell}>{r.pes}</td>
+            <td style={cell}>{r.design} <span style={{ color: MUTED }}>({r.dataflow})</span>
+              <div style={{ fontSize: 11, color: r.admitted ? "#3fb950" : "#d29922" }}>{r.status}</div></td><td style={cell}>{r.pes}</td>
             <td style={cell}><MetricChip m={r.derived.clock_mhz} /></td><td style={cell}><MetricChip m={r.derived.fmax_mhz} /></td>
             <td style={cell}><MetricChip m={r.metrics.setup_wns} /></td><td style={cell}><MetricChip m={r.metrics.instances} /></td>
             <td style={cell}><MetricChip m={r.metrics.cell_area} /></td><td style={cell}><MetricChip m={r.metrics.power} /></td>

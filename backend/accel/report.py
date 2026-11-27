@@ -16,25 +16,40 @@ FINISH_KEYS = {"timing.setup.ws": "setup_wns", "timing.hold.ws": "hold_wns", "de
                "design.instance.utilization": "utilization"}
 
 
-def admitted_array_runs(repo: Path) -> dict[str, tuple[Manifest, dict]]:
-    """Latest admitted run per generated design (design.json has a "generator" block)."""
+def admitted_array_runs(repo: Path, include_unsigned: bool = False) -> dict[str, tuple[Manifest, dict]]:
+    """Latest admitted run per generated design (design.json has a "generator" block).
+
+    With include_unsigned, a finished run that reached `finish` but skipped DRC/LVS is used for a design that has no
+    admitted run; callers must show it as not admitted.
+    """
     out: dict[str, tuple[Manifest, dict]] = {}
     for folder in find_runs(repo / "runs").values():
         m = Manifest.model_validate_json((folder / "manifest.json").read_text())
         dj = repo / "designs" / m.design / "design.json"
-        if m.finished_at is None or m.refusal is not None or not dj.exists() or check(m) is not None:
+        if m.finished_at is None or m.refusal is not None or not dj.exists():
+            continue
+        admitted = check(m) is None
+        reached_finish = any(s.name == "finish" and s.status == "ok" for s in m.stages)
+        if not admitted and not (include_unsigned and reached_finish and not any(s.name == "lvs" for s in m.stages)):
             continue
         design = json.loads(dj.read_text())
         if "generator" not in design:
             continue
-        if m.design not in out or m.started_at > out[m.design][0].started_at:
-            out[m.design] = (m, design)
+        if m.design in out:
+            prev = out[m.design][0]
+            prev_admitted = check(prev) is None
+            if prev_admitted != admitted:  # an admitted run always wins over an unsigned one
+                if prev_admitted:
+                    continue
+            elif m.started_at <= prev.started_at:  # otherwise the latest wins
+                continue
+        out[m.design] = (m, design)
     return out
 
 
 def compare(repo: Path) -> list[dict]:
     rows = []
-    for name, (m, d) in admitted_array_runs(repo).items():
+    for name, (m, d) in admitted_array_runs(repo, include_unsigned=True).items():
         g = d["generator"]
         finish = next(s for s in m.stages if s.name == "finish")
         metrics = {FINISH_KEYS[x.name]: x.model_dump() for x in finish.metrics if x.name in FINISH_KEYS}
@@ -48,16 +63,19 @@ def compare(repo: Path) -> list[dict]:
             "peak_gops": {"value": 2 * g["rows"] * g["cols"] * 1000 / period / 1000, "unit": "GOP/s",
                           "fidelity": "estimate", "source": "2 ops per MAC x PEs x constrained clock"},
         }
-        rows.append({"design": name, "run_id": m.run_id, "rows": g["rows"], "cols": g["cols"],
+        verdict = check(m)
+        rows.append({"design": name, "run_id": m.run_id,
+                     "admitted": verdict is None,
+                     "status": "admitted" if verdict is None else "timing closed; DRC and LVS not run, not admitted", "rows": g["rows"], "cols": g["cols"],
                      "pes": g["rows"] * g["cols"], "dataflow": g["dataflow"], "metrics": metrics, "derived": derived,
                      "flow_wall_s": round(sum(s.wall_s or 0 for s in m.stages), 1)})
     return sorted(rows, key=lambda r: r["pes"])
 
 
 def roofline(repo: Path, design: str) -> dict:
-    runs = admitted_array_runs(repo)
+    runs = admitted_array_runs(repo, include_unsigned=True)  # the roofline needs only a met clock (finish STA)
     if design not in runs:
-        raise LookupError(f"no admitted run of {design}")
+        raise LookupError(f"no admitted or timing-closed run of {design}")
     _, d = runs[design]
     g = d["generator"]
     R, C, acc_bytes = g["rows"], g["cols"], math.ceil(g["acc_width"] / 8)
