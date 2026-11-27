@@ -9,7 +9,7 @@ function statusColor(s: string) {
   return s === "admitted" ? "#3fb950" : s.startsWith("refused") ? "#f85149" : s === "running" ? "#d29922" : "#8b949e";
 }
 
-export function Dashboard({ onOpenLayout }: { onOpenLayout: (runId: string) => void }) {
+export function Dashboard({ onOpenLayout }: { onOpenLayout: (runId: string, view: "layout2d" | "layout3d") => void }) {
   const [runs, setRuns] = useState<RunSummary[]>([]);
   const [designs, setDesigns] = useState<DesignInfo[]>([]);
   const [stages, setStages] = useState<string[]>([]);
@@ -76,7 +76,10 @@ export function Dashboard({ onOpenLayout }: { onOpenLayout: (runId: string) => v
               <td style={cell}><MetricChip m={metric(r, "drc_violations")} /></td>
               <td style={cell}><MetricChip m={metric(r, "lvs_match")} /></td>
               <td style={cell}>{r.stages.some((s) => s.name === "finish" && s.status === "ok") &&
-                <button style={{ ...btn, background: "#1f6feb" }} onClick={(e) => { e.stopPropagation(); onOpenLayout(r.run_id); }}>Layout</button>}</td>
+                <span style={{ display: "flex", gap: 4 }}>
+                  <button style={{ ...btn, background: "#1f6feb" }} onClick={(e) => { e.stopPropagation(); onOpenLayout(r.run_id, "layout2d"); }}>2D</button>
+                  <button style={{ ...btn, background: "#1f6feb" }} onClick={(e) => { e.stopPropagation(); onOpenLayout(r.run_id, "layout3d"); }}>3D</button>
+                </span>}</td>
             </tr>
           ))}
           {runs.length === 0 && <tr><td style={cell} colSpan={9}>No runs yet.</td></tr>}

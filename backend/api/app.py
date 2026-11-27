@@ -87,6 +87,10 @@ def create_app(repo: Path = REPO, pool: JobPool | None = None) -> FastAPI:
             build_layout(base[0] / "6_final.gds", base[0] / "6_final.def", out)
         return out
 
+    @app.get("/api/pdk/sky130hd/stack")
+    def stack():
+        return FileResponse(REPO / "backend" / "pdk" / "sky130hd" / "stack.json", media_type="application/json")
+
     @app.get("/api/runs/{run_id}/layout")
     def layout_meta(run_id: str):
         return FileResponse(layout_dir(run_id) / "layout.json", media_type="application/json")

@@ -20,11 +20,13 @@ jobs:
         with: {python-version: "3.11"}
       - run: sudo apt-get update && sudo apt-get install -y iverilog && iverilog -V 2>&1 | head -1
       - run: pip install "cocotb>=1.9,<2"
-      - run: make -C designs/mac8/test
-      - name: Fail on any failed cocotb test
+      - name: Simulate every design and fail on any failed cocotb test
         run: |
-          grep -q '<testcase' designs/mac8/test/results.xml
-          ! grep -q '<failure' designs/mac8/test/results.xml
+          for t in designs/*/test; do
+            make -C "$t"
+            grep -q '<testcase' "$t/results.xml"
+            ! grep -q '<failure' "$t/results.xml"
+          done
   frontend:
     runs-on: ubuntu-24.04
     steps:

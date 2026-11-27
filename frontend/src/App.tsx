@@ -2,13 +2,15 @@ import { useState } from "react";
 import { VIEWS, type ViewId } from "./views";
 import { Dashboard } from "./views/Dashboard";
 import { Layout2D } from "./views/Layout2D";
+import { Layout3D } from "./views/Layout3D";
 
 export function App() {
   const [view, setView] = useState<ViewId>("dashboard");
   const [runId, setRunId] = useState<string | null>(null);
   const built: Partial<Record<ViewId, JSX.Element>> = {
-    dashboard: <Dashboard onOpenLayout={(id) => { setRunId(id); setView("layout2d"); }} />,
+    dashboard: <Dashboard onOpenLayout={(id, v) => { setRunId(id); setView(v); }} />,
     layout2d: <Layout2D runId={runId} />,
+    layout3d: <Layout3D runId={runId} />,
   };
   return (
     <div style={{ display: "flex", height: "100vh", background: "#0d1117", color: "#c9d1d9", fontFamily: "ui-sans-serif, system-ui" }}>
@@ -24,7 +26,7 @@ export function App() {
         ))}
       </nav>
       <main style={{ flex: 1, padding: 24, overflow: "auto", minWidth: 0 }}>
-        <h2 style={{ marginTop: 0 }}>{VIEWS.find((v) => v.id === view)!.label}{view === "layout2d" && runId ? ` · ${runId}` : ""}</h2>
+        <h2 style={{ marginTop: 0 }}>{VIEWS.find((v) => v.id === view)!.label}{(view === "layout2d" || view === "layout3d") && runId ? ` · ${runId}` : ""}</h2>
         {built[view] ?? <p style={{ opacity: 0.7 }}>Not built yet: Phase {VIEWS.find((v) => v.id === view)!.phase}.</p>}
       </main>
     </div>
