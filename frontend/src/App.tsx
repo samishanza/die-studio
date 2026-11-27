@@ -1,23 +1,31 @@
 import { useState } from "react";
 import { VIEWS, type ViewId } from "./views";
+import { Dashboard } from "./views/Dashboard";
+import { Layout2D } from "./views/Layout2D";
 
 export function App() {
   const [view, setView] = useState<ViewId>("dashboard");
+  const [runId, setRunId] = useState<string | null>(null);
+  const built: Partial<Record<ViewId, JSX.Element>> = {
+    dashboard: <Dashboard onOpenLayout={(id) => { setRunId(id); setView("layout2d"); }} />,
+    layout2d: <Layout2D runId={runId} />,
+  };
   return (
     <div style={{ display: "flex", height: "100vh", background: "#0d1117", color: "#c9d1d9", fontFamily: "ui-sans-serif, system-ui" }}>
-      <nav style={{ width: 180, borderRight: "1px solid #21262d", padding: 12 }}>
+      <nav style={{ width: 180, borderRight: "1px solid #21262d", padding: 12, flexShrink: 0 }}>
         <div style={{ fontWeight: 600, marginBottom: 12 }}>Die Studio</div>
         {VIEWS.map((v) => (
           <button key={v.id} onClick={() => setView(v.id)}
             style={{ display: "block", width: "100%", textAlign: "left", padding: "6px 8px", marginBottom: 2, border: 0,
-                     borderRadius: 4, cursor: "pointer", color: "inherit", background: v.id === view ? "#1f6feb33" : "transparent" }}>
+                     borderRadius: 4, cursor: "pointer", color: built[v.id] ? "inherit" : "#6e7681",
+                     background: v.id === view ? "#1f6feb33" : "transparent" }}>
             {v.label}
           </button>
         ))}
       </nav>
-      <main style={{ flex: 1, padding: 24 }}>
-        <h2 style={{ marginTop: 0 }}>{VIEWS.find((v) => v.id === view)!.label}</h2>
-        <p style={{ opacity: 0.7 }}>Not built yet. See docs/plans for the phase that delivers this view.</p>
+      <main style={{ flex: 1, padding: 24, overflow: "auto", minWidth: 0 }}>
+        <h2 style={{ marginTop: 0 }}>{VIEWS.find((v) => v.id === view)!.label}{view === "layout2d" && runId ? ` · ${runId}` : ""}</h2>
+        {built[view] ?? <p style={{ opacity: 0.7 }}>Not built yet: Phase {VIEWS.find((v) => v.id === view)!.phase}.</p>}
       </main>
     </div>
   );

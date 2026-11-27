@@ -14,3 +14,5 @@ frontend/dist/
 designs/*/test/sim_build/
 designs/*/test/results.xml
 __pycache__/
+runs/.cache/
+*.tsbuildinfo

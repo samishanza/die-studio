@@ -19,6 +19,10 @@ Checked 2026-11-26 from each project's GitHub licence metadata and, where GitHub
 | volare | Apache-2.0 | GitHub metadata | Optional PDK installer |
 | Amaranth | BSD-2-Clause | GitHub metadata | Python dependency (generators) |
 | gdstk | BSL-1.0 (Boost) | GitHub metadata | Python dependency (GDS reading) |
+| uvicorn | BSD-3-Clause | GitHub metadata | Python dependency (ASGI server) |
+| Starlette | BSD-3-Clause | GitHub metadata | Python dependency (via FastAPI) |
+| httpx | BSD-3-Clause | GitHub metadata | Test dependency (FastAPI TestClient) |
+| sky130hd.lyp (layer map) | from ORFS repo (BSD-3-Clause repo licence); layer data derives from SKY130 (Apache-2.0) | ORFS @ 8ba54e723 | Vendored at backend/pdk/sky130hd/ for layer names and colours |
 | OpenRAM | BSD-3-Clause | GitHub metadata | Possible SRAM macros (Phase 4) |
 | ASAP7 | BSD-3-Clause | GitHub metadata (The-OpenROAD-Project/asap7) | Phase 6 only |
 | FastAPI | MIT | GitHub metadata | Backend dependency |

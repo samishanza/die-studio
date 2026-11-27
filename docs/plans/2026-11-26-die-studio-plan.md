@@ -96,3 +96,22 @@ None open. Answered 2026-11-26: D3 delegated (GitHub-hosted runner), Python 3.11
 - Acceptance: met. GitHub run 45931284135 (`runs/github/45931284135/`), synth..lvs, gate admitted, manifest finished
   and read-only.
 - Next: Phase 2 (FastAPI backend, run dashboard, WebGL2 Layout2D of the routed mac8), on user approval.
+
+### Phase 2 (2026-11-26): backend, dashboard, Layout2D
+- Backend (`backend/api/`): FastAPI on 127.0.0.1:8000. Runs list/detail with the gate verdict recomputed from
+  recorded metrics (so a run that predates the gate shows "not admitted:incomplete", never "admitted"), stage logs
+  as plain text, layout geometry, and a job pool (one at a time) that runs `die gh-run` / `die run --dry-run` and
+  streams output over `/ws/jobs/{id}`. Inputs are validated against the known designs and stages; run ids resolve
+  through the run index, so paths are never joined from the request.
+- Geometry: own DEF reader (components, routed nets, vias) and GDS -> rectangles (gdstk read, rectilinear slab
+  split; all 68,957 mac8 polygons are rectilinear) with the ORFS sky130hd layer map. mac8: 91,100 rectangles over
+  31 layers, 1,415 instances sized from the cell outline layer (81/4), 539 nets; built in 0.6 s and cached under
+  `runs/.cache/` (never inside a finished run).
+- Frontend: Dashboard (start a run, live log, runs table with every metric shown with its fidelity tag, run detail
+  with stages, tool versions and logs) and Layout2D (WebGL2, one instanced draw per layer; pan, zoom, layer toggles,
+  cell outlines, click a cell or a wire to inspect it and highlight the whole net).
+- Acceptance: met. Started GitHub run 45934262722 from the browser, watched it live, run 20261127T032949Z admitted
+  with the same metrics as the previous run (the flow is deterministic for the same inputs).
+- 41 Python tests (parsers and layout on real fixtures, API incl. path traversal and WebSocket streaming).
+- Not done: frame-rate measurement (Phase 3 acceptance, with Layout3D); RTL editor and Floorplan views are listed for
+  Phase 2 in `views/index.ts` but the plan's Phase 2 scope did not include them; they move to Phase 3.

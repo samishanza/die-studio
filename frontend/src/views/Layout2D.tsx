@@ -1,0 +1,172 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { api, type LayoutMeta } from "../api";
+import { distToSegment, hexToRgba, LayoutRenderer, outlines, segmentRects, type View } from "./layoutGl";
+
+type Pick =
+  | { kind: "instance"; name: string; macro: string; x: number; y: number; w: number; h: number }
+  | { kind: "net"; name: string };
+
+const isFillOrTap = (macro: string) => /__(fill|decap|tapvpwrvgnd|tap)_/.test(macro);
+
+export function Layout2D({ runId }: { runId: string | null }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const rendererRef = useRef<LayoutRenderer | null>(null);
+  const cellsRef = useRef<{ buf: WebGLBuffer; count: number } | null>(null);
+  const [meta, setMeta] = useState<LayoutMeta | null>(null);
+  const [on, setOn] = useState<Record<string, boolean>>({});
+  const [showCells, setShowCells] = useState(true);
+  const [view, setView] = useState<View>({ cx: 50, cy: 50, umPerPx: 0.15 });
+  const [pick, setPick] = useState<Pick | null>(null);
+  const [error, setError] = useState("");
+
+  // Load geometry for the run.
+  useEffect(() => {
+    if (!runId) return;
+    setError(""); setMeta(null); setPick(null);
+    Promise.all([api.layout(runId), api.layoutBin(runId)]).then(([m, rects]) => {
+      const r = new LayoutRenderer(canvasRef.current!);
+      r.setRects(rects);
+      rendererRef.current = r;
+      setOn(Object.fromEntries(m.layers.map((l) => [l.key, l.on])));
+      setMeta(m);
+      const c = canvasRef.current!, [x0, y0, x1, y1] = m.die;
+      setView({ cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, umPerPx: Math.max((x1 - x0) / c.width, (y1 - y0) / c.height) * 1.08 });
+    }).catch((e) => setError(String(e)));
+  }, [runId]);
+
+  // Cell outlines are rebuilt when zoom changes enough that a 1-px line would look different.
+  const pxBucket = Math.round(Math.log2(view.umPerPx) * 2);
+  useEffect(() => {
+    const r = rendererRef.current;
+    if (!r || !meta) return;
+    const w = view.umPerPx * window.devicePixelRatio;
+    const boxes = meta.instances.filter((i) => !isFillOrTap(i[1])).map(([, , x, y, iw, ih]) => [x, y, x + iw, y + ih] as [number, number, number, number]);
+    cellsRef.current = { buf: r.makeBuffer(outlines(boxes, w)), count: boxes.length * 4 };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [meta, pxBucket]);
+
+  // Selection overlay.
+  useEffect(() => {
+    const r = rendererRef.current;
+    if (!r || !meta) return;
+    const w = 1.5 * view.umPerPx * window.devicePixelRatio;
+    if (pick?.kind === "instance") r.setOverlay(outlines([[pick.x, pick.y, pick.x + pick.w, pick.y + pick.h]], w * 1.5));
+    else if (pick?.kind === "net") r.setOverlay(segmentRects(meta.nets[pick.name].segments, w));
+    else r.setOverlay(new Float32Array());
+  }, [pick, meta, pxBucket]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Draw on every state change; measure frame time.
+  useEffect(() => {
+    const r = rendererRef.current, c = canvasRef.current;
+    if (!r || !meta || !c) return;
+    const layers = meta.layers.filter((l) => on[l.key]).map((l) => ({ offset: l.offset, count: l.count, color: hexToRgba(l.color, 0.45) }));
+    const cells = showCells && cellsRef.current ? { ...cellsRef.current, offset: 0, color: [0.8, 0.82, 0.88, 0.35] as [number, number, number, number] } : undefined;
+    r.draw(view, layers, [1, 1, 1, 0.95], cells);
+  }, [meta, on, view, showCells, pick]);
+
+  // Keep the canvas at device resolution.
+  useEffect(() => {
+    const c = canvasRef.current!;
+    const ro = new ResizeObserver(() => {
+      const dpr = window.devicePixelRatio;
+      c.width = Math.round(c.clientWidth * dpr);
+      c.height = Math.round(c.clientHeight * dpr);
+      setView((v) => ({ ...v }));
+    });
+    ro.observe(c);
+    return () => ro.disconnect();
+  }, []);
+
+  const toWorld = (e: { clientX: number; clientY: number }) => {
+    const c = canvasRef.current!, b = c.getBoundingClientRect(), dpr = window.devicePixelRatio;
+    const px = (e.clientX - b.left) * dpr - c.width / 2, py = c.height / 2 - (e.clientY - b.top) * dpr;
+    return { x: view.cx + px * view.umPerPx, y: view.cy + py * view.umPerPx };
+  };
+
+  const drag = useRef<{ x: number; y: number; moved: boolean } | null>(null);
+  const onDown = (e: React.MouseEvent) => { drag.current = { x: e.clientX, y: e.clientY, moved: false }; };
+  const onMove = (e: React.MouseEvent) => {
+    const d = drag.current;
+    if (!d) return;
+    const dx = e.clientX - d.x, dy = e.clientY - d.y;
+    if (Math.abs(dx) + Math.abs(dy) > 2) d.moved = true;
+    d.x = e.clientX; d.y = e.clientY;
+    const k = view.umPerPx * window.devicePixelRatio;
+    setView((v) => ({ ...v, cx: v.cx - dx * k, cy: v.cy + dy * k }));
+  };
+  const onUp = (e: React.MouseEvent) => {
+    const d = drag.current;
+    drag.current = null;
+    if (!d || d.moved || !meta) return;
+    const p = toWorld(e), tol = 5 * view.umPerPx * window.devicePixelRatio;
+    const visibleMetal = new Set(meta.layers.filter((l) => on[l.key]).map((l) => l.name.split(".")[0]));
+    let best: { name: string; d: number } | null = null;
+    for (const [name, n] of Object.entries(meta.nets)) {
+      for (const [layer, x1, y1, x2, y2] of n.segments) {
+        if (!visibleMetal.has(layer)) continue;
+        const dd = distToSegment(p.x, p.y, x1, y1, x2, y2);
+        if (dd < tol && (!best || dd < best.d)) best = { name, d: dd };
+      }
+    }
+    if (best) return setPick({ kind: "net", name: best.name });
+    const hit = meta.instances.find(([, , x, y, w, h]) => p.x >= x && p.x <= x + w && p.y >= y && p.y <= y + h);
+    setPick(hit ? { kind: "instance", name: hit[0], macro: hit[1], x: hit[2], y: hit[3], w: hit[4], h: hit[5] } : null);
+  };
+  const onWheel = (e: React.WheelEvent) => {
+    const p = toWorld(e), f = Math.exp(e.deltaY * 0.0015);
+    setView((v) => ({ umPerPx: v.umPerPx * f, cx: p.x + (v.cx - p.x) * f, cy: p.y + (v.cy - p.y) * f }));
+  };
+
+  const netInfo = useMemo(() => {
+    if (!meta || pick?.kind !== "net") return null;
+    const n = meta.nets[pick.name], perLayer: Record<string, number> = {};
+    for (const [layer, x1, y1, x2, y2] of n.segments) perLayer[layer] = (perLayer[layer] ?? 0) + Math.abs(x2 - x1) + Math.abs(y2 - y1);
+    return { n, perLayer };
+  }, [meta, pick]);
+
+  if (!runId) return <p style={{ opacity: 0.7 }}>Pick a run with a finished layout on the Dashboard.</p>;
+
+  return (
+    <div style={{ display: "flex", gap: 16, height: "calc(100vh - 110px)" }}>
+      <div style={{ flex: 1, position: "relative", border: "1px solid #21262d", borderRadius: 6, overflow: "hidden" }}>
+        <canvas ref={canvasRef} style={{ width: "100%", height: "100%", display: "block", cursor: "crosshair" }}
+          onMouseDown={onDown} onMouseMove={onMove} onMouseUp={onUp} onMouseLeave={() => (drag.current = null)} onWheel={onWheel} />
+        <div style={{ position: "absolute", left: 8, bottom: 6, fontSize: 11, opacity: 0.7 }}>
+          {meta ? `${meta.design} · ${meta.rect_count.toLocaleString()} rects · ${(view.umPerPx * 1000 * window.devicePixelRatio).toFixed(0)} nm/px` : error || "loading…"}
+        </div>
+      </div>
+      <aside style={{ width: 260, overflow: "auto", fontSize: 12 }}>
+        {pick?.kind === "instance" && (
+          <section style={{ marginBottom: 12 }}>
+            <b>Instance</b>
+            <div style={{ wordBreak: "break-all" }}>{pick.name}</div>
+            <div style={{ opacity: 0.7 }}>{pick.macro}</div>
+            <div>at ({pick.x.toFixed(3)}, {pick.y.toFixed(3)}) µm · {pick.w.toFixed(2)} × {pick.h.toFixed(2)} µm</div>
+            <div style={{ opacity: 0.5 }}>from DEF placement and the cell outline in the GDS</div>
+          </section>
+        )}
+        {netInfo && pick?.kind === "net" && (
+          <section style={{ marginBottom: 12 }}>
+            <b>Net</b> <span style={{ wordBreak: "break-all" }}>{pick.name}</span>
+            <div>{netInfo.n.pins.length} pins: {netInfo.n.pins.slice(0, 8).map(([i, p]) => `${i}/${p}`).join(", ")}{netInfo.n.pins.length > 8 ? " …" : ""}</div>
+            <div>routed centreline (DEF): {Object.entries(netInfo.perLayer).map(([l, v]) => `${l} ${v.toFixed(2)} µm`).join(", ")}</div>
+          </section>
+        )}
+        <label style={{ display: "block", marginBottom: 8 }}><input type="checkbox" checked={showCells} onChange={(e) => setShowCells(e.target.checked)} /> cell outlines (no fill/tap)</label>
+        <div style={{ display: "flex", gap: 6, marginBottom: 6 }}>
+          <button onClick={() => meta && setOn(Object.fromEntries(meta.layers.map((l) => [l.key, true])))}>all</button>
+          <button onClick={() => meta && setOn(Object.fromEntries(meta.layers.map((l) => [l.key, false])))}>none</button>
+          <button onClick={() => meta && setOn(Object.fromEntries(meta.layers.map((l) => [l.key, l.on])))}>default</button>
+        </div>
+        {meta?.layers.map((l) => (
+          <label key={l.key} style={{ display: "flex", alignItems: "center", gap: 6, padding: "2px 0" }}>
+            <input type="checkbox" checked={!!on[l.key]} onChange={(e) => setOn((o) => ({ ...o, [l.key]: e.target.checked }))} />
+            <span style={{ width: 12, height: 12, background: l.color, display: "inline-block", borderRadius: 2 }} />
+            <span style={{ flex: 1 }}>{l.name}</span><span style={{ opacity: 0.5 }}>{l.key} · {l.count}</span>
+          </label>
+        ))}
+        {meta && <div style={{ opacity: 0.5, marginTop: 8 }}>layer map: {meta.source.layer_map}</div>}
+      </aside>
+    </div>
+  );
+}

@@ -1,8 +1,8 @@
 export const VIEWS = [
   { id: "dashboard", label: "Dashboard", phase: 2 },
-  { id: "rtl", label: "RTL Editor", phase: 2 },
+  { id: "rtl", label: "RTL Editor", phase: 3 },
   { id: "schematic", label: "Schematic", phase: 3 },
-  { id: "floorplan", label: "Floorplan", phase: 2 },
+  { id: "floorplan", label: "Floorplan", phase: 3 },
   { id: "layout2d", label: "Layout 2D", phase: 2 },
   { id: "layout3d", label: "Layout 3D", phase: 3 },
   { id: "timing", label: "Timing", phase: 3 },
