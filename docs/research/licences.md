@@ -28,6 +28,7 @@ Checked 2026-11-26 from each project's GitHub licence metadata and, where GitHub
 | react-three-fiber | MIT | GitHub metadata | Frontend dependency |
 | deck.gl | MIT | GitHub metadata | Frontend fallback for 2D layout |
 | Monaco editor | MIT | GitHub metadata | Frontend dependency |
+| uv | MIT or Apache-2.0 (dual: LICENSE-MIT and LICENSE-APACHE) | GitHub repo files | Dev tool: installs Python 3.11 and the venv; not shipped |
 
 Not yet checked (check before adding): React, Vite, TypeScript, Icarus/Verilator macOS builds, the exact SKY130 cell
 library distribution used by the flow image, any OpenRAM-generated SKY130 macros, ruff, pytest.

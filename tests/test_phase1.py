@@ -3,7 +3,7 @@ import os
 import random
 import stat
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -16,9 +16,9 @@ from backend.store.run import Manifest, Run, StageRecord
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "designs" / "mac8"))
-from ref import Mac8Model, to_signed  # noqa: E402
+from ref import Mac8Model, to_signed
 
-T0 = datetime(2026, 11, 26, 12, 0, 0, tzinfo=timezone.utc)
+T0 = datetime(2026, 11, 26, 12, 0, 0, tzinfo=UTC)
 
 
 # --- mac8 reference -------------------------------------------------------------------------------------------

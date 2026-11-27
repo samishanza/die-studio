@@ -23,7 +23,7 @@ class Design(BaseModel):
     testbench: str | None = None
 
     @classmethod
-    def load(cls, folder: Path) -> tuple["Design", Path]:
+    def load(cls, folder: Path) -> tuple[Design, Path]:
         d = cls.model_validate(json.loads((folder / "design.json").read_text()))
         for rel in [*d.sources, d.constraints, d.orfs_config]:
             if not (folder / rel).is_file():

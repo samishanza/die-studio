@@ -7,7 +7,6 @@ only into an equal or lower fidelity, never promoted.
 from __future__ import annotations
 
 from enum import Enum
-from typing import Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -30,10 +29,10 @@ class Metric(BaseModel):
     unit: str
     fidelity: Fidelity
     source: str = Field(description="Tool or engine that produced it, e.g. 'OpenSTA 2.x report_wns'")
-    stage: Optional[str] = None
+    stage: str | None = None
 
     def derive(self, name: str, value: float, unit: str, source: str,
-               fidelity: Optional[Fidelity] = None) -> "Metric":
+               fidelity: Fidelity | None = None) -> Metric:
         """A metric computed from this one. Fidelity defaults to this one's and may only go down."""
         fid = fidelity or self.fidelity
         if fid.rank > self.fidelity.rank:

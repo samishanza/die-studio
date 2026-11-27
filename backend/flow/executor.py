@@ -36,7 +36,7 @@ def _run_logged(argv: list[str], log: Path, timeout_s: float, cwd: Path | None =
     t0 = time.monotonic()
     with log.open("wb") as out:
         try:
-            proc = subprocess.run(argv, stdout=out, stderr=subprocess.STDOUT, timeout=timeout_s, cwd=cwd)
+            proc = subprocess.run(argv, stdout=out, stderr=subprocess.STDOUT, timeout=timeout_s, cwd=cwd, check=False)
             code = proc.returncode
         except subprocess.TimeoutExpired:
             out.write(f"\n[die-studio] timed out after {timeout_s:.0f} s\n".encode())

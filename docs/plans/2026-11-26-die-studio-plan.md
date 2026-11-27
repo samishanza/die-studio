@@ -51,9 +51,8 @@ Optionally ASAP7. Write `docs/research/<date>-dse-and-ml-first-results.md`.
 CIM macro as abstract LEF + Liberty, tagged `estimate`; two-tier stacked view.
 
 ## Open questions for the user
-1. D3: free about 25 GB and install Docker locally, or run the flow on a remote x86 machine?
-2. Python 3.11: install per-user (uv) or keep 3.10 for now?
-3. GitHub: create `samishanza/die-studio` as a private repo and push? (Nothing pushed yet.)
+None open. Answered 2026-11-26: D3 delegated (GitHub-hosted runner), Python 3.11 via uv, private repo
+`samishanza/die-studio`.
 
 ## Handoffs
 ### Phase 0 (2026-11-26)
@@ -77,3 +76,8 @@ CIM macro as abstract LEF + Liberty, tagged `estimate`; two-tier stacked view.
   `config.mk` variables against the pinned image (marked unverified in code).
 - Next: once D3 is answered, run `die run designs/mac8 --until synth`, save the real reports as fixtures, write the
   Yosys and OpenROAD parsers against them, then continue stage by stage.
+
+### Phase 1, part 2 (2026-11-26): remote runner
+- Done: Python 3.11.18 venv via uv; `ci.yml` (ruff + pytest on push); `flow.yml` (frees runner disk, pulls the pinned
+  image, probes its paths/tools/make targets into `runs/image-probe.txt`, runs `die run --executor docker`, uploads
+  `runs/` as the `run` artifact); `die gh-run` dispatches it and downloads results to `runs/github/<id>/`.

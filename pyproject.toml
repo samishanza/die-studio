@@ -1,8 +1,12 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "die-studio"
 version = "0.0.1"
 description = "Browser-based RTL-to-GDS studio for AI-accelerator design on open-source tools"
-requires-python = ">=3.10"  # target 3.11 (decision D8); stays 3.10-compatible until a 3.11 venv exists
+requires-python = ">=3.11"  # decision D8
 dependencies = ["pydantic>=2.6"]
 
 [project.optional-dependencies]
@@ -11,9 +15,15 @@ api = ["fastapi>=0.110", "uvicorn>=0.29"]
 flow = ["cocotb>=1.9", "amaranth>=0.5", "gdstk>=0.9"]
 ml = ["torch>=2.2"]
 
+[project.scripts]
+die = "backend.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["backend*"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 120
-target-version = "py310"
+target-version = "py311"

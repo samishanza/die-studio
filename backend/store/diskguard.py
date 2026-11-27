@@ -7,6 +7,7 @@ from pathlib import Path
 
 GB = 1024 ** 3
 MIN_FREE_GB = 5.0
+HOME = Path.home()
 
 
 class DiskSpaceError(RuntimeError):
@@ -19,11 +20,11 @@ class DiskSpaceError(RuntimeError):
         )
 
 
-def free_gb(path: str | Path = Path.home()) -> float:
+def free_gb(path: str | Path = HOME) -> float:
     return shutil.disk_usage(str(path)).free / GB
 
 
-def require_free(what: str, needed_gb: float = MIN_FREE_GB, path: str | Path = Path.home(),
+def require_free(what: str, needed_gb: float = MIN_FREE_GB, path: str | Path = HOME,
                  _free: float | None = None) -> float:
     """Raise DiskSpaceError unless `needed_gb` (never below the 5 GB floor) is free. Returns free GB."""
     need = max(needed_gb, MIN_FREE_GB)

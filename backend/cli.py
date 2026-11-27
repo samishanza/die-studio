@@ -3,6 +3,7 @@
   die check                         what this machine can run today
   die run designs/mac8 --dry-run    show the stage commands without creating a run
   die run designs/mac8 --executor docker|remote|local [--until synth]
+  die gh-run designs/mac8 [--until synth]   run on a GitHub x86 runner and download the run folder
 """
 
 from __future__ import annotations
@@ -79,6 +80,14 @@ def cmd_run(args) -> int:
     return 0
 
 
+def cmd_gh_run(args) -> int:
+    from backend.flow.github import dispatch_and_fetch
+
+    _, folder = Design.load(Path(args.design).resolve())
+    dispatch_and_fetch(REPO, folder.relative_to(REPO).as_posix(), args.until)
+    return 0
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="die")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -91,6 +100,10 @@ def main(argv=None) -> int:
     r.add_argument("--until")
     r.add_argument("--dry-run", action="store_true")
     r.set_defaults(fn=cmd_run)
+    g = sub.add_parser("gh-run")
+    g.add_argument("design")
+    g.add_argument("--until", default="synth")
+    g.set_defaults(fn=cmd_gh_run)
     args = p.parse_args(argv)
     return args.fn(args)
 

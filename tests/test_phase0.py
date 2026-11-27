@@ -1,4 +1,5 @@
 import pytest
+from pydantic import ValidationError
 
 from backend.model.metric import Fidelity, Metric, combine_fidelity
 from backend.store.diskguard import DiskSpaceError, require_free
@@ -28,7 +29,7 @@ def test_combined_fidelity_is_the_weakest():
 
 
 def test_metrics_are_immutable():
-    with pytest.raises(Exception):
+    with pytest.raises(ValidationError):
         wns().value = 0  # type: ignore[misc]
 
 

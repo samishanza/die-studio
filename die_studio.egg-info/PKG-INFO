@@ -1,0 +1,19 @@
+Metadata-Version: 2.4
+Name: die-studio
+Version: 0.0.1
+Summary: Browser-based RTL-to-GDS studio for AI-accelerator design on open-source tools
+Requires-Python: >=3.11
+Requires-Dist: pydantic>=2.6
+Provides-Extra: dev
+Requires-Dist: pytest>=8; extra == "dev"
+Requires-Dist: ruff>=0.6; extra == "dev"
+Requires-Dist: pre-commit>=3; extra == "dev"
+Provides-Extra: api
+Requires-Dist: fastapi>=0.110; extra == "api"
+Requires-Dist: uvicorn>=0.29; extra == "api"
+Provides-Extra: flow
+Requires-Dist: cocotb>=1.9; extra == "flow"
+Requires-Dist: amaranth>=0.5; extra == "flow"
+Requires-Dist: gdstk>=0.9; extra == "flow"
+Provides-Extra: ml
+Requires-Dist: torch>=2.2; extra == "ml"

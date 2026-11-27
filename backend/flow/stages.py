@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable, Optional
 
 from backend.flow.executor import Executor
 from backend.model.metric import Metric
@@ -44,7 +44,7 @@ def orfs_command(stage: Stage, design_config: str, work_home: str, flow_dir: str
 
 
 def run_stage(run: Run, stage: Stage, command: list[str], executor: Executor, workdir: Path,
-              parser: Optional[Parser] = None, *, _free: Optional[float] = None) -> StageRecord:
+              parser: Parser | None = None, *, _free: float | None = None) -> StageRecord:
     log_rel = f"logs/{len(run.manifest.stages):02d}-{stage.name}.log"
     try:
         require_free(f"run stage {stage.name}", stage.needs_gb, path=run.folder, _free=_free)
@@ -58,7 +58,7 @@ def run_stage(run: Run, stage: Stage, command: list[str], executor: Executor, wo
     if res.exit_code == 0 and parser is not None:
         try:
             metrics = parser(res.log, run)
-        except Exception as e:  # a parser failure is recorded, never hidden
+        except Exception as e:  # noqa: BLE001  a parser failure is recorded, never hidden
             note = f"parser failed: {type(e).__name__}: {e}"
     rec = StageRecord(name=stage.name, command=executor.wrap(command, workdir),
                       status="ok" if res.exit_code == 0 and note is None else "failed",

@@ -12,7 +12,7 @@ from cocotb.clock import Clock
 from cocotb.triggers import FallingEdge, ReadOnly, RisingEdge
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from ref import Mac8Model  # noqa: E402
+from ref import Mac8Model
 
 CORNERS = [(-128, -128), (-128, 127), (127, 127), (0, 0), (-1, -1), (1, -1)]
 

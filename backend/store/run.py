@@ -5,9 +5,8 @@ from __future__ import annotations
 import hashlib
 import json
 import os
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Optional
 
 from pydantic import BaseModel, Field
 
@@ -20,11 +19,11 @@ class StageRecord(BaseModel):
     name: str
     command: list[str]
     status: str = Field(description="ok | failed | skipped | refused")
-    exit_code: Optional[int] = None
-    wall_s: Optional[float] = None
-    log: Optional[str] = Field(None, description="path relative to the run folder")
+    exit_code: int | None = None
+    wall_s: float | None = None
+    log: str | None = Field(None, description="path relative to the run folder")
     metrics: list[Metric] = []
-    note: Optional[str] = None
+    note: str | None = None
 
 
 class Refusal(BaseModel):
@@ -41,12 +40,12 @@ class Manifest(BaseModel):
     design_hash: str = Field(description="sha256 over the design's source files, config and constraints")
     parameters: dict[str, object] = {}
     executor: str
-    image: Optional[str] = None
+    image: str | None = None
     tool_versions: dict[str, str] = {}
     started_at: str
-    finished_at: Optional[str] = None
+    finished_at: str | None = None
     stages: list[StageRecord] = []
-    refusal: Optional[Refusal] = None
+    refusal: Refusal | None = None
 
 
 def hash_files(paths: list[Path], root: Path) -> str:
@@ -69,9 +68,9 @@ class Run:
         return self.folder / "manifest.json"
 
     @classmethod
-    def create(cls, runs_dir: Path, design: str, pdk: str, *, now: Optional[datetime] = None,
-               **fields) -> "Run":
-        now = now or datetime.now(timezone.utc)
+    def create(cls, runs_dir: Path, design: str, pdk: str, *, now: datetime | None = None,
+               **fields) -> Run:
+        now = now or datetime.now(UTC)
         stamp = now.strftime("%Y%m%dT%H%M%SZ")
         runs_dir.mkdir(parents=True, exist_ok=True)
         for n in range(100):
@@ -90,7 +89,7 @@ class Run:
         return run
 
     @classmethod
-    def load(cls, folder: Path) -> "Run":
+    def load(cls, folder: Path) -> Run:
         return cls(folder, Manifest.model_validate_json((folder / "manifest.json").read_text()))
 
     @property
@@ -108,11 +107,11 @@ class Run:
         self.manifest.stages.append(record)
         self.save()
 
-    def finish(self, refusal: Optional[Refusal] = None, *, now: Optional[datetime] = None) -> None:
+    def finish(self, refusal: Refusal | None = None, *, now: datetime | None = None) -> None:
         if self.finished:
             raise RuntimeError(f"run {self.manifest.run_id} is already finished")
         self.manifest.refusal = refusal
-        self.manifest.finished_at = (now or datetime.now(timezone.utc)).isoformat()
+        self.manifest.finished_at = (now or datetime.now(UTC)).isoformat()
         self.save()
         os.chmod(self.path, 0o444)  # a finished manifest is read-only
 

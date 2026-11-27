@@ -4,12 +4,12 @@
 |---|---|---|
 | D1 | Generator language | Decided: Amaranth (Python) |
 | D2 | Flow tools image | Proposed: `openroad/orfs`, pinned by digest below; not pulled |
-| D3 | Where the flow runs | Open: blocked on disk and Docker (see below) |
+| D3 | Where the flow runs | Decided 2026-11-26: GitHub-hosted x86 runner (`.github/workflows/flow.yml`, `die gh-run`) |
 | D4 | PDK | Decided: SKY130, `sky130_fd_sc_hd`; ASAP7 only in Phase 6 |
 | D5 | Backend | Decided: Python 3.11, FastAPI, pydantic v2, local worker pool, WebSocket streaming |
 | D6 | Frontend | Decided: React + TypeScript + Vite; react-three-fiber for 3D; custom WebGL2 canvas for 2D layout (deck.gl as fallback); canvas waveform viewer; Monaco |
 | D7 | Geometry | Decided: `gdstk` for GDS; own tested LEF/DEF/Liberty parsers; KLayout only as a subprocess |
-| D8 | Python version | Interim: code stays 3.10-compatible until a 3.11 venv exists |
+| D8 | Python version | Decided: 3.11.18 via uv (per-user), project venv `.venv/` |
 
 ## D1. Amaranth, not Chisel
 - Amaranth is a Python library (BSD-2-Clause), installed with pip into the same venv as the backend. Generators,
@@ -36,8 +36,11 @@ Options, in order of preference:
    folders back. Native amd64, no emulation, no local disk pressure.
 3. Native macOS builds of Yosys/Verilator/Icarus only (small), for Phase 1's lint, simulate and synthesise steps; the
    physical stages wait for 1 or 2.
-Until this is decided, Phase 1 cannot reach floorplan or later.
+Decided (2026-11-26, user delegated the choice): option 2 on a GitHub-hosted `ubuntu-24.04` runner. Native amd64, no
+local disk or Docker needed, free minutes for a private repo, and the run folder returns as a workflow artifact.
+The local Docker and ssh executors stay in the code for later. Trade-offs: a run waits for a runner and the image pull
+(about 1.7 GB) each time; hosted runners have about 16 GB RAM, which limits the largest arrays in Phase 4.
 
 ## D8. Python
 System Python is 3.10.11. A 3.11 venv needs a per-user Python (uv or pyenv) or a python.org installer (system-wide,
-needs approval). Until then, backend code avoids 3.11-only syntax and tests run on 3.10.
+needs approval). Decided: uv installed per-user with pip, Python 3.11.18 managed by uv, `.venv/` in the repo (gitignored).
