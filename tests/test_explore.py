@@ -144,3 +144,25 @@ def test_batch_prune_keeps_uploaded_files(tmp_path, monkeypatch):
     assert sorted(p.name for p in res.iterdir()) == ["6_final.gds", "6_final.odb", "6_final.v"]
     batch_runner.prune("../..")  # anything outside runs/<folder> is left alone
     assert (res / "6_final.v").exists()
+
+
+def test_batch_prune_root_owned_files_never_stop_the_batch(tmp_path, monkeypatch):
+    import subprocess
+
+    from backend.explore import batch_runner
+    monkeypatch.setattr(batch_runner, "REPO", tmp_path)
+    (tmp_path / "runs" / "r1" / "orfs" / "objects").mkdir(parents=True)
+
+    def denied(*a, **k):
+        raise PermissionError("root-owned")
+    monkeypatch.setattr(batch_runner.shutil, "rmtree", denied)
+    calls = []
+    monkeypatch.setattr(batch_runner.subprocess, "run",
+                        lambda cmd, **k: calls.append(cmd) or subprocess.CompletedProcess(cmd, 1, "", "boom"))
+    monkeypatch.delenv("IMAGE", raising=False)
+    batch_runner.prune("r1")  # no image: logged, no exception
+    assert calls == []
+    monkeypatch.setenv("IMAGE", "openroad/orfs@sha256:abc")
+    batch_runner.prune("r1")  # the docker delete fails: still no exception
+    assert calls[0][:2] == ["docker", "run"] and "openroad/orfs@sha256:abc" in calls[0]
+    assert calls[0][-1].startswith("rm -rf /w/objects")

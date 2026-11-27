@@ -37,13 +37,30 @@ def prune(folder: str) -> None:
     """Delete a finished run's intermediate files, which the workflow does not upload (same patterns as batch.yml).
 
     Without this, five ws4x4 runs left the runner just under the flow's free-disk floor and the sixth was refused.
+    On a GitHub runner the flow container writes these files as root, so they are removed through the flow image
+    (already pulled). Pruning only saves space: a failure is logged and never stops the batch.
     """
     orfs = (REPO / "runs" / folder / "orfs").resolve()
     if orfs.parent.parent != (REPO / "runs").resolve() or not orfs.is_dir():
         return
-    shutil.rmtree(orfs / "objects", ignore_errors=True)
-    for f in [*orfs.glob("results/**/[1-5]_*.odb"), *orfs.glob("results/**/6_1_*")]:
-        f.unlink(missing_ok=True)
+    try:
+        shutil.rmtree(orfs / "objects")
+        for f in [*orfs.glob("results/**/[1-5]_*.odb"), *orfs.glob("results/**/6_1_*")]:
+            f.unlink(missing_ok=True)
+        return
+    except FileNotFoundError:
+        return
+    except PermissionError:
+        pass
+    image = os.environ.get("IMAGE")
+    if not image:
+        print(f"prune {folder}: permission denied and no flow image to delete with; left in place", flush=True)
+        return
+    script = "rm -rf /w/objects; find /w/results \\( -name '[1-5]_*.odb' -o -name '6_1_*' \\) -delete"
+    p = subprocess.run(["docker", "run", "--rm", "-v", f"{orfs}:/w", "--entrypoint", "sh", image, "-c", script],
+                       text=True, capture_output=True, check=False)
+    if p.returncode:
+        print(f"prune {folder}: docker delete failed ({p.stderr.strip()[-200:]}); left in place", flush=True)
 
 
 def main() -> int:
