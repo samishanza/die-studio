@@ -1,0 +1,42 @@
+{
+ "config": {
+  "rows": 16,
+  "cols": 4,
+  "w_bits": 4,
+  "x_bits": 4,
+  "name": "cim_16x4_w4x4",
+  "acc_width": 13
+ },
+ "cells": {
+  "dlxtp_1": 256,
+  "and2_1": 256,
+  "fa_1": 336,
+  "dfxtp_1": 72
+ },
+ "cell_area_um2": 13613.056000000002,
+ "area_um2": 19447.22285714286,
+ "side_um": 139.4532999148563,
+ "critical_path": {
+  "clk_to_q": 0.33494795205520844,
+  "and": 0.16694702274129342,
+  "adder_tree_levels": 7,
+  "fa_sum": 0.5605631201472714,
+  "accumulator_carry": 5.085155508379028,
+  "setup": 0.058712081257809245
+ },
+ "min_period_ns": 9.56970440546424,
+ "fmax_mhz": 104.49643558781256,
+ "energy_per_cycle_pj": 4.009908734508897,
+ "leakage_w": 5.772013768e-09,
+ "power_w_at_fmax": 0.0004190269418023839,
+ "throughput_gops": 3.343885938810002,
+ "tops_per_w": 7.98012157506331,
+ "fidelity": "estimate",
+ "assumptions": [
+  "Counted as if built from SKY130 HD standard cells (latch storage, and2 products, full-adder trees); a custom bit-cell layout would be smaller and lower power.",
+  "Area = cell area / 0.7 placement utilisation.",
+  "Activity 0.1 for data nets, clock every cycle; 3 fF per toggling net.",
+  "Critical path: clock-to-Q, AND, Wallace popcount tree, ripple accumulator carry, setup.",
+  "Ops counted as 2 per MAC of an X-bit by W-bit product, completed every X cycles."
+ ]
+}

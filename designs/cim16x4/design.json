@@ -1,0 +1,26 @@
+{
+ "name": "cim16x4",
+ "top": "cimtile",
+ "pdk": "sky130",
+ "library": "sky130_fd_sc_hd",
+ "clock_port": "clk",
+ "clock_period_ns": 20.0,
+ "sources": [
+  "src/cimtile.v",
+  "src/cim_16x4_w4x4_stub.v"
+ ],
+ "constraints": "constraint.sdc",
+ "orfs_config": "config.mk",
+ "testbench": "test/test_cim.py",
+ "macro": {
+  "name": "cim_16x4_w4x4",
+  "config": {
+   "rows": 16,
+   "cols": 4,
+   "w_bits": 4,
+   "x_bits": 4
+  },
+  "fidelity": "estimate",
+  "note": "abstract LEF/Liberty from backend/cim/model.py; no GDS, so DRC/LVS cannot sign it off"
+ }
+}
