@@ -1,0 +1,33 @@
+# Licences
+
+Checked 2026-11-26 from each project's GitHub licence metadata and, where GitHub reported none, the licence file itself.
+"Use" says how Die Studio touches the component. GPL components only ever run as separate processes.
+
+| Component | Licence | Source checked | Use |
+|---|---|---|---|
+| Yosys | ISC | GitHub metadata | Subprocess in flow image |
+| OpenROAD | BSD-3-Clause | GitHub metadata | Subprocess in flow image |
+| OpenSTA | GPL-3.0 | GitHub metadata | Subprocess only |
+| OpenROAD-flow-scripts | BSD-3-Clause for build and run scripts only; each bundled tool and platform keeps its own licence | `LICENSE_BUILD_RUN_SCRIPTS` | Flow image |
+| Magic | Permissive UC Berkeley notice (permission to use, copy, modify and distribute with the copyright notice) | `LICENSE` | Subprocess |
+| Netgen | GNU GPL version 1 | `Copying` | Subprocess only |
+| KLayout | GPL-3.0 | GitHub metadata | Subprocess only (including its Python module, run as a subprocess) |
+| Verilator | LGPL-3.0 in `LICENSE`; dual licensing with Artistic-2.0 unverified | `LICENSE` | Subprocess |
+| Icarus Verilog | GPL-2.0 | GitHub metadata | Subprocess only |
+| cocotb | BSD-3-Clause | GitHub metadata | Python dependency (testbenches) |
+| SkyWater SKY130 PDK | Apache-2.0 | GitHub metadata (google/skywater-pdk) | PDK data |
+| volare | Apache-2.0 | GitHub metadata | Optional PDK installer |
+| Amaranth | BSD-2-Clause | GitHub metadata | Python dependency (generators) |
+| gdstk | BSL-1.0 (Boost) | GitHub metadata | Python dependency (GDS reading) |
+| OpenRAM | BSD-3-Clause | GitHub metadata | Possible SRAM macros (Phase 4) |
+| ASAP7 | BSD-3-Clause | GitHub metadata (The-OpenROAD-Project/asap7) | Phase 6 only |
+| FastAPI | MIT | GitHub metadata | Backend dependency |
+| pydantic | MIT | GitHub metadata | Backend dependency |
+| PyTorch | BSD-style (PyTorch `LICENSE`, multiple copyright holders) | `LICENSE` | ML dependency (Phase 6) |
+| three.js | MIT | GitHub metadata | Frontend dependency |
+| react-three-fiber | MIT | GitHub metadata | Frontend dependency |
+| deck.gl | MIT | GitHub metadata | Frontend fallback for 2D layout |
+| Monaco editor | MIT | GitHub metadata | Frontend dependency |
+
+Not yet checked (check before adding): React, Vite, TypeScript, Icarus/Verilator macOS builds, the exact SKY130 cell
+library distribution used by the flow image, any OpenRAM-generated SKY130 macros, ruff, pytest.

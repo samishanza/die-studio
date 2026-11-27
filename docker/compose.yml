@@ -1,0 +1,11 @@
+# Flow tools. NOT PULLED YET: blocked on disk space and Docker (docs/project/decision.md D2, D3).
+# Pin the digest at the first successful pull; amd64-only image, so Apple Silicon runs it under emulation.
+services:
+  flow:
+    image: openroad/orfs@sha256:b7be8a1b7be792eface91b4df4a737bee93ec15136a77a03ed0bdf1416905510
+    platform: linux/amd64
+    working_dir: /work
+    volumes:
+      - ../designs:/work/designs:ro
+      - ../runs:/work/runs
+    entrypoint: ["bash", "-lc"]

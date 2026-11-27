@@ -1,0 +1,65 @@
+# Die Studio plan
+
+Baseline: the Phase 0 commit. Each phase ends with its acceptance check, an update to Handoffs, and a summary to the
+user. Do not start a phase until the previous one is accepted.
+
+## Phase 0: scaffold and plan (this commit)
+- CLAUDE.md, context, decisions, data flow, licences, this plan.
+- Python package skeleton with the two rules every later phase depends on: the fidelity-tagged `Metric` and the disk
+  guard, both tested.
+- Frontend skeleton (files only; `npm install` waits for disk, about 300 MB).
+- Docker compose file naming the candidate image; **not pulled** (disk and Docker blocker, decision D3).
+- Acceptance: `pytest` passes; docs exist; disk check recorded.
+
+## Phase 1: one design through the real flow
+Blocked on D3 for stages after synthesis.
+1. `designs/mac8/`: hand-written 8-bit MAC (SystemVerilog) + cocotb testbench against Python reference.
+2. `backend/store/`: run folder + manifest writer (pydantic schema, never overwrites).
+3. `backend/flow/`: one runner per stage, each a function `(run, inputs) -> StageResult`, calling tools through one
+   executor interface (Docker or remote), with disk guard first.
+4. Parsers needed for Phase 1 only: Yosys stat/JSON, OpenROAD metrics JSON and reports, OpenSTA report, Magic DRC
+   count, Netgen LVS result. Each tested against a small real output saved under `tests/fixtures/`.
+5. `die run designs/mac8` CLI.
+- Acceptance: one run folder with a complete manifest; DRC- and LVS-clean; slack reported; metrics in the data model.
+
+## Phase 2: backend, dashboard, Layout2D
+FastAPI routes (projects, runs, artifacts), worker pool, WebSocket logs; dashboard of runs; WebGL2 2D layout of the
+routed MAC (DEF/GDS) with layer toggles and click-to-inspect.
+- Acceptance: start a run from the browser and watch it finish live.
+
+## Phase 3: Layout3D, heatmaps, flythrough, waves
+Instanced meshes, LOD, frustum culling; SKY130 layer stack; heatmaps (density, congestion, slack, power, IR if
+available); critical-path flythrough; VCD viewer.
+- Acceptance: 60 fps on MAC and a 4x4 array (measured, on this M2); flythrough works; heatmaps match reports.
+
+## Phase 4: accelerator kit
+Amaranth systolic-array generator (weight-stationary first); bit-exact GEMM cocotb tests vs NumPy; conv and attention
+mapped to GEMM tiles; roofline view; VCD-driven dataflow animation; Compare across sizes.
+- Acceptance: 4x4, 8x8, 16x16 close timing at some clock; PPA plotted with fidelity tags.
+- Risk: 16x16 on emulated amd64 with 8 GB RAM may not finish locally; D3 option 2 avoids this.
+
+## Phase 5: educational engines
+Placer, router, STA, power, then synthesis mini-engine; each with Compare view, animation, agreement test (STA within
+5% of OpenSTA WNS). Write `docs/research/<date>-engines-vs-tools.md`.
+
+## Phase 6: explorer and ML
+Gate + Pareto explorer (grid, random, Bayesian optimisation first; LLM proposer only as a comparison); hypergraph
+congestion predictor with ablation; RL macro placement (stretch) against OpenROAD's macro placer and annealing.
+Optionally ASAP7. Write `docs/research/<date>-dse-and-ml-first-results.md`.
+
+## Phase 7 (stretch): emerging devices and 3D integration
+CIM macro as abstract LEF + Liberty, tagged `estimate`; two-tier stacked view.
+
+## Open questions for the user
+1. D3: free about 25 GB and install Docker locally, or run the flow on a remote x86 machine?
+2. Python 3.11: install per-user (uv) or keep 3.10 for now?
+3. GitHub: create `samishanza/die-studio` as a private repo and push? (Nothing pushed yet.)
+
+## Handoffs
+### Phase 0 (2026-11-26)
+- Done: repo at `~/die-studio`, docs, licences, plan, `backend/model/metric.py`, `backend/store/diskguard.py`, tests,
+  frontend and docker skeletons.
+- Measured: 4.6 GB free on /System/Volumes/Data; Docker absent; M2, 8 GB RAM; image amd64-only.
+- Not done: image pull (refused by disk guard: needs about 25 GB, have 4.6 GB); `npm install`; pre-commit install (not
+  on this machine).
+- Next: user answers the three open questions, then Phase 1.
