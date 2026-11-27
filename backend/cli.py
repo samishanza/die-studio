@@ -4,6 +4,7 @@
   die run designs/mac8 --dry-run    show the stage commands without creating a run
   die run designs/mac8 --executor docker|remote|local [--until synth]
   die gh-run designs/mac8 [--until synth]   run on a GitHub x86 runner and download the run folder
+  die gh-fetch <github-run-id>              download a finished GitHub run
 """
 
 from __future__ import annotations
@@ -106,6 +107,17 @@ def cmd_gh_run(args) -> int:
     return 0
 
 
+def cmd_gh_fetch(args) -> int:
+    from backend.flow.github import fetch
+
+    try:
+        print(f"results in {fetch(REPO, args.run_id)}")
+    except (DiskSpaceError, FileExistsError) as e:
+        print(e, file=sys.stderr)
+        return 2
+    return 0
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="die")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -122,6 +134,9 @@ def main(argv=None) -> int:
     g.add_argument("design")
     g.add_argument("--until", default="synth")
     g.set_defaults(fn=cmd_gh_run)
+    f = sub.add_parser("gh-fetch", help="download a finished GitHub flow run")
+    f.add_argument("run_id", type=int)
+    f.set_defaults(fn=cmd_gh_fetch)
     args = p.parse_args(argv)
     return args.fn(args)
 
