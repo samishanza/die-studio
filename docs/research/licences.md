@@ -26,6 +26,8 @@ Checked 2026-11-26 from each project's GitHub licence metadata and, where GitHub
 | Starlette | BSD-3-Clause | GitHub metadata | Python dependency (via FastAPI) |
 | httpx | BSD-3-Clause | GitHub metadata | Test dependency (FastAPI TestClient) |
 | sky130hd.lyp (layer map) | from ORFS repo (BSD-3-Clause repo licence); layer data derives from SKY130 (Apache-2.0) | ORFS @ 8ba54e723 | Vendored at backend/pdk/sky130hd/ for layer names and colours |
+| SKY130 sky130_fd_sc_hd (tt_025C_1v80 Liberty, merged LEF, tech LEF) | Apache-2.0 (file headers: "Copyright 2020 The SkyWater PDK Authors", SPDX Apache-2.0) | Extracted from the pinned ORFS image by .github/workflows/platform.yml; SHA-256 in backend/pdk/sky130hd/SOURCE.sha256 | Vendored (gzip) for the educational STA, power and placement engines |
+| ORFS sky130hd setRC.tcl | BSD-3-Clause (ORFS repo) | same image | Per-layer wire R and C for engine estimates |
 | SKY130 metal stack (z, thickness) | Apache-2.0 | google/skywater-pdk docs/_static/metal_stack.ps | Numbers copied into backend/pdk/sky130hd/stack.json for Layout3D |
 | OpenRAM | BSD-3-Clause | GitHub metadata | Possible SRAM macros (Phase 4) |
 | ASAP7 | BSD-3-Clause | GitHub metadata (The-OpenROAD-Project/asap7) | Phase 6 only |
