@@ -16,6 +16,8 @@ from backend.store.diskguard import require_free
 
 WORKFLOW = "flow.yml"
 WATCH_INTERVAL_S = 60
+FETCH_TRIES = 4
+FETCH_BACKOFF_S = 20
 
 
 def _gh(*args: str, capture: bool = True) -> str:
@@ -80,8 +82,15 @@ def fetch(repo: Path, run_id: int | str) -> Path:
     if dest.exists():
         raise FileExistsError(f"{dest} already exists; a downloaded run is never overwritten")
     tmp = dest.with_name(f".{run_id}.partial")
-    if tmp.exists():
-        shutil.rmtree(tmp)  # our own leftover from an interrupted download
-    subprocess.run(["gh", "run", "download", str(run_id), "-n", "run", "-D", str(tmp)], check=True)
+    for attempt in range(FETCH_TRIES):  # downloads of large artifacts sometimes time out mid-stream
+        if tmp.exists():
+            shutil.rmtree(tmp)  # our own leftover from an interrupted download
+        try:
+            subprocess.run(["gh", "run", "download", str(run_id), "-n", "run", "-D", str(tmp)], check=True)
+            break
+        except subprocess.CalledProcessError:
+            if attempt == FETCH_TRIES - 1:
+                raise
+            time.sleep(FETCH_BACKOFF_S * (attempt + 1))
     tmp.rename(dest)
     return dest

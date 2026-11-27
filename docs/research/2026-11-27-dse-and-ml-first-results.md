@@ -76,6 +76,46 @@ Exact one-sided Mann-Whitney U tests on final hypervolume (5 vs 5; the smallest 
 - On a space this small (three settings, a smooth trade-off), random search is a strong baseline; a larger space
   is where BO would be expected to pull clearly ahead.
 
+## A larger space: array size as a setting (added later on 2026-11-27)
+
+To test BO where it was expected to matter more, a second space adds the design itself as a variable:
+weight-stationary systolic arrays of 2x2, 3x3 or 4x4 PEs (generated, each checked against its cycle model), with
+clock period 5-15 ns, utilisation 20-60% and placement density margin 0.05-0.30. Objectives: time per operation at
+peak throughput (clock period / 2N^2), total power, die area. Reference point fixed before any run: 2 ns/op,
+12 mW, 400,000 um^2. A 6-run pilot checked every array size closes the flow; it is not part of the comparison.
+Random and BO, five seeds each, 24 runs per study: 240 flow runs.
+
+| strategy | final hypervolume, mean +- sd | per seed | after 12 runs | refused | fastest admitted point |
+|---|---|---|---|---|---|
+| Bayesian opt. | 0.6405 +- 0.0081 | 0.631 0.637 0.652 0.637 0.645 | 0.6064 | 0 of 120 | 4x4 at 5.08 ns: 0.159 ns/op |
+| random | 0.6358 +- 0.0082 | 0.644 0.634 0.622 0.638 0.640 | 0.6084 | 0 of 120 | 4x4 at 6.14 ns: 0.192 ns/op |
+
+- **No significant difference.** BO ends higher than random: p = 0.35 at the pre-set reference point, 0.16-0.42 over
+  six other reference points (axes scaled 0.6-1.5x); level at 12 and 18 runs (p = 0.42, 0.58).
+- **Why the mac8 advantage disappears here.** On mac8, most of BO's edge came from avoiding settings that fail
+  timing. Here every one of the 240 runs was admitted: every array size closed timing within 0.16 ns of the 5 ns
+  lower bound (the 4x4 at 5.08 ns with 0.006 ns of slack, right at the edge), so the space has no infeasible
+  region for the slack model to steer away from. What remains is a smooth trade-off, where 24 random points cover a
+  4-D box about as well as the model does.
+- **Where BO did differ.** It pushed one objective further: its fastest point (4x4 at 5.08 ns, close to the 5 ns
+  bound) beats random's best by 17%. It spent more runs on 3x3 (54 against 38) and fewer on 4x4 (26 against 36),
+  which made its studies cheaper (491 against 529 runner minutes in total).
+- So the claim from mac8 holds in its narrow form: BO's lasting benefit in these spaces is fewer wasted runs when
+  part of the space is infeasible, not a larger front. A space with a real infeasible region (tighter clocks, or
+  larger arrays that fail placement) would be the fair next test.
+
+**Infrastructure found on the way.** Three random-study points were never run: after five ws4x4 flows a runner was
+left with exactly 25.0 GB free, and our own disk guard (25 GB floor for a flow) refused the sixth. The batch runner
+now deletes each finished run's intermediate files that the workflow does not upload; on GitHub those are owned by
+the container's root user, so it deletes them through the flow image, and a failed prune is logged, never fatal
+(the first attempt at this crashed a batch, which is how that was found). Artifact downloads now retry: one timed
+out mid-stream. The three points were rerun in one batch at their original settings (random proposals do not
+depend on earlier results, so the studies are unchanged otherwise) and all three were admitted. The Design Space
+summary also counted the 6-run pilot as a random seed; it now compares only full-budget studies, with
+"runs to reach" levels set per space.
+
+**Cost.** About 1,050 runner minutes: 1,020 for the 40 study rounds, 20 for the rerun, 8 for the batch that failed.
+
 ## Routing-congestion prediction
 
 **Task.** From a placement, predict OpenROAD's routing-congestion heatmap (after detailed routing). Nodes are cells,
@@ -103,8 +143,30 @@ saw. Three seeds; NumPy, hand-written gradients (checked against finite differen
 - Features are taken from the final placement (after CTS and timing repair), so this measures what a placement can
   tell, not yet how early.
 
+### Retrained with more designs (added later on 2026-11-27)
+
+The array studies above produced many routed ws2x2 and ws3x3 layouts, so the predictor was retrained with them:
+training on mac8, array4x4, ws2x2 and ws3x3 (at most 60 runs per design, sampled with a fixed seed; 145 training
+and 36 validation runs), tested on all 61 routed ws4x4 runs and ws8x8, scored per run and averaged. The first
+training set (mac8 and array4x4 only) was retrained on the same test runs, to separate the effect of more designs
+from that of a larger test.
+
+| model | ws4x4 r, first training set | ws4x4 r, with ws2x2 and ws3x3 | ws8x8 r, first | ws8x8 r, with ws2x2 and ws3x3 |
+|---|---|---|---|---|
+| RUDY, scaled | 0.323 | 0.323 | 0.280 | 0.280 |
+| MLP on cell features | 0.399 | 0.480 | 0.312 | 0.432 |
+| HGNN | 0.402 | 0.484 | 0.314 | 0.440 |
+| HGNN without location | 0.291 | 0.344 | 0.210 | 0.265 |
+
+(Seed spread is 0.001-0.013 throughout.) More varied training lifts both learned models by 0.08-0.13 r on both test
+designs, and the gap over RUDY grows from 0.03-0.08 to 0.16. **But the test got easier as well as the data
+better**: ws2x2 and ws3x3 come from the same generator as the test arrays, so this measures an unseen size of a
+seen design family, not an unseen design; the first-training-set column is the stricter claim. The hypergraph
+still adds nothing over the per-cell MLP.
+
 ## Next
-- A larger space (ws4x4, array size as a variable) where BO's advantage should grow.
-- Congestion: train on more varied designs (generate arrays of other sizes), take features from the 3_place stage,
+- A space with a real infeasible region, where BO's feasibility model should matter (see above).
+- Congestion: a design from a different family for a strict test (arrays of other sizes are done, above), take
+  features from the 3_place stage,
   and try the predictor as a cheap filter inside the explorer (skip routing for settings it predicts will congest).
 - The LLM proposer, if the user wants it and provides a key.

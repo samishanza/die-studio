@@ -22,6 +22,7 @@ class SearchSpace:
     split: Callable[[dict], tuple[str, dict]]  # decoded point -> (design folder, flow settings)
     evaluate: Callable[[dict, dict, float], dict]  # (finish metrics, point, period) -> objective values
     description: str
+    hv_targets: tuple[float, ...] = ()  # hypervolume levels for "runs to reach", chosen before the space's studies
 
 
 def _mac8_split(point: dict) -> tuple[str, dict]:
@@ -50,10 +51,11 @@ def _ws_eval(vals: dict, point: dict, period: float) -> dict:
 
 SPACES = {
     "mac8": SearchSpace("mac8", MAC8_SPACE, ("clock_period_ns", "power_w", "die_area_um2"), MAC8_REF,
-                        _mac8_split, _mac8_eval, "mac8: clock period, utilisation, placement density"),
+                        _mac8_split, _mac8_eval, "mac8: clock period, utilisation, placement density",
+                        (0.35, 0.36, 0.37)),
     "wsarray": SearchSpace(
         "wsarray", WS_SPACE, ("ns_per_op", "power_w", "die_area_um2"), np.array([2.0, 12e-3, 400_000.0]),
         _ws_split, _ws_eval,
         "weight-stationary array: size 2x2-4x4, clock period, utilisation, placement density; objectives "
-        "time per operation at peak, total power, die area"),
+        "time per operation at peak, total power, die area", (0.60, 0.62, 0.63)),
 }

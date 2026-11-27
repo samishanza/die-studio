@@ -1,135 +1,268 @@
 {
  "train": [
-  "array4x4",
-  "mac8"
+  "mac8",
+  "ws2x2",
+  "ws3x3"
  ],
- "train_runs": 60,
- "val_runs": 14,
+ "train_runs": 145,
+ "val_runs": 36,
  "test": [
-  "ws8x8",
-  "ws4x4"
+  "ws4x4",
+  "ws8x8"
  ],
+ "test_runs": 62,
  "rows": [
   {
    "model": "RUDY (scaled, no learning)",
    "test": {
-    "ws8x8": {
-     "pearson": 0.2804129721092811,
-     "spearman": 0.26514320016494863,
-     "mae": 0.07222535987051314,
-     "top10_hit": 0.1826182618261826,
-     "gcells": 9091,
-     "pearson_sd": 4.5324665183683945e-17,
-     "spearman_sd": 0.0,
-     "mae_sd": 8.069653052685842e-05,
-     "top10_hit_sd": 2.7755575615628914e-17
-    },
     "ws4x4": {
-     "pearson": 0.3234156171290204,
-     "spearman": 0.29681850105275104,
-     "mae": 0.0624423629299436,
-     "top10_hit": 0.1895734597156398,
-     "gcells": 2115,
-     "pearson_sd": 1.013490324081353e-16,
-     "spearman_sd": 0.0,
-     "mae_sd": 3.706597609632599e-05,
+     "pearson": 0.32285696020042115,
+     "spearman": 0.30298991366930467,
+     "mae": 0.06753791586692821,
+     "top10_hit": 0.1835446220111694,
+     "gcells": 2162.2295081967213,
+     "runs": 61,
+     "pearson_sd": 7.166458808248763e-17,
+     "spearman_sd": 1.2203322831602292e-08,
+     "mae_sd": 2.13245565901662e-05,
      "top10_hit_sd": 0.0
+    },
+    "ws8x8": {
+     "pearson": 0.280412972109281,
+     "spearman": 0.26514320016494863,
+     "mae": 0.06903614516433985,
+     "top10_hit": 0.1826182618261826,
+     "gcells": 9091.0,
+     "runs": 1,
+     "pearson_sd": 9.064933036736789e-17,
+     "spearman_sd": 0.0,
+     "mae_sd": 2.782189999214074e-05,
+     "top10_hit_sd": 2.7755575615628914e-17
     }
    }
   },
   {
    "model": "MLP, cell features",
-   "val_mse": 0.005689162993159615,
+   "val_mse": 0.0067770759622788855,
    "test": {
-    "ws8x8": {
-     "pearson": 0.3185328794220386,
-     "spearman": 0.28726554490623674,
-     "mae": 0.07292772780706205,
-     "top10_hit": 0.20938760542720938,
-     "gcells": 9091,
-     "pearson_sd": 0.013822496710138351,
-     "spearman_sd": 0.00852300703833281,
-     "mae_sd": 0.0023254788702741823,
-     "top10_hit_sd": 0.004244898020825168
-    },
     "ws4x4": {
-     "pearson": 0.4162041490786213,
-     "spearman": 0.35845529771411816,
-     "mae": 0.061209034348223036,
-     "top10_hit": 0.18641390205371247,
-     "gcells": 2115,
-     "pearson_sd": 0.012122431471583447,
-     "spearman_sd": 0.004615056977171727,
-     "mae_sd": 0.0018618782940637772,
-     "top10_hit_sd": 0.009738410747186376
+     "pearson": 0.47973572558089944,
+     "spearman": 0.43563606419883855,
+     "mae": 0.06097402983212038,
+     "top10_hit": 0.23944099186826295,
+     "gcells": 2162.2295081967213,
+     "runs": 61,
+     "pearson_sd": 0.004687708606688804,
+     "spearman_sd": 0.005145787295882452,
+     "mae_sd": 5.324148580029871e-05,
+     "top10_hit_sd": 0.004360050543406887
+    },
+    "ws8x8": {
+     "pearson": 0.432294524135459,
+     "spearman": 0.4086295944156378,
+     "mae": 0.0651323427576934,
+     "top10_hit": 0.25852585258525856,
+     "gcells": 9091.0,
+     "runs": 1,
+     "pearson_sd": 0.0005733482427081876,
+     "spearman_sd": 0.00020561665413764053,
+     "mae_sd": 0.0007220854161159589,
+     "top10_hit_sd": 0.002694708187880294
     }
    }
   },
   {
    "model": "HGNN (hypergraph)",
-   "val_mse": 0.005619266043508395,
+   "val_mse": 0.006665483391684942,
    "test": {
-    "ws8x8": {
-     "pearson": 0.3246716907671104,
-     "spearman": 0.2912429585429496,
-     "mae": 0.06862094595077932,
-     "top10_hit": 0.20975430876420975,
-     "gcells": 9091,
-     "pearson_sd": 0.01960704455603,
-     "spearman_sd": 0.021722290573953175,
-     "mae_sd": 0.0003999666724515466,
-     "top10_hit_sd": 0.011158873527468237
-    },
     "ws4x4": {
-     "pearson": 0.41768088021382715,
-     "spearman": 0.3587288286197514,
-     "mae": 0.05859188096290576,
-     "top10_hit": 0.15955766192733017,
-     "gcells": 2115,
-     "pearson_sd": 0.013830502790892757,
-     "spearman_sd": 0.013779578392987218,
-     "mae_sd": 0.0005641646802076315,
-     "top10_hit_sd": 0.012439190954205077
+     "pearson": 0.48417189661154475,
+     "spearman": 0.441317608270289,
+     "mae": 0.060646142941522374,
+     "top10_hit": 0.2344948781297742,
+     "gcells": 2162.2295081967213,
+     "runs": 61,
+     "pearson_sd": 0.0023274930885508016,
+     "spearman_sd": 0.003845724009971187,
+     "mae_sd": 9.3248276619094e-05,
+     "top10_hit_sd": 0.0016557473196676734
+    },
+    "ws8x8": {
+     "pearson": 0.4401789682529859,
+     "spearman": 0.41493032714067746,
+     "mae": 0.0644897782544432,
+     "top10_hit": 0.25412541254125415,
+     "gcells": 9091.0,
+     "runs": 1,
+     "pearson_sd": 0.002816153433057578,
+     "spearman_sd": 0.0019778530582852424,
+     "mae_sd": 0.00044814935258774135,
+     "top10_hit_sd": 0.0032386361812716704
     }
    }
   },
   {
    "model": "HGNN without location features",
-   "val_mse": 0.006907468617629695,
+   "val_mse": 0.008207839936077065,
    "test": {
-    "ws8x8": {
-     "pearson": 0.20256275456413184,
-     "spearman": 0.20914460536449853,
-     "mae": 0.07370928746062422,
-     "top10_hit": 0.12577924459112577,
-     "gcells": 9091,
-     "pearson_sd": 0.03343372898668516,
-     "spearman_sd": 0.03058676278656827,
-     "mae_sd": 0.0015356982634476702,
-     "top10_hit_sd": 0.007204577449354051
-    },
     "ws4x4": {
-     "pearson": 0.3019872329328898,
-     "spearman": 0.2799406835868633,
-     "mae": 0.0631611810110377,
-     "top10_hit": 0.1721958925750395,
-     "gcells": 2115,
-     "pearson_sd": 0.045066834027622266,
-     "spearman_sd": 0.05118231297414304,
-     "mae_sd": 0.0006997236638525632,
-     "top10_hit_sd": 0.03468325181690387
+     "pearson": 0.3438935092739686,
+     "spearman": 0.32852452949984584,
+     "mae": 0.06734735430208795,
+     "top10_hit": 0.15128974245767812,
+     "gcells": 2162.2295081967213,
+     "runs": 61,
+     "pearson_sd": 0.00820942779447629,
+     "spearman_sd": 0.006838807352720508,
+     "mae_sd": 0.00024264125506237138,
+     "top10_hit_sd": 0.004469052541595488
+    },
+    "ws8x8": {
+     "pearson": 0.26514588210094997,
+     "spearman": 0.25814612612146365,
+     "mae": 0.06873605103185199,
+     "top10_hit": 0.13568023469013565,
+     "gcells": 9091.0,
+     "runs": 1,
+     "pearson_sd": 0.004603343858325221,
+     "spearman_sd": 0.004117669878202291,
+     "mae_sd": 0.0003022662691149331,
+     "top10_hit_sd": 0.004430893279645977
     }
    }
   }
  ],
+ "first_training_set": {
+  "train": [
+   "array4x4",
+   "mac8"
+  ],
+  "train_runs": 49,
+  "rows": [
+   {
+    "model": "RUDY (scaled, no learning)",
+    "test": {
+     "ws4x4": {
+      "pearson": 0.32285696020042104,
+      "spearman": 0.302989925100228,
+      "mae": 0.06813409035460517,
+      "top10_hit": 0.1835446220111694,
+      "gcells": 2162.2295081967213,
+      "runs": 61,
+      "pearson_sd": 7.166458808248763e-17,
+      "spearman_sd": 3.954551736642731e-09,
+      "mae_sd": 0.00011779671820291379,
+      "top10_hit_sd": 0.0
+     },
+     "ws8x8": {
+      "pearson": 0.2804129721092809,
+      "spearman": 0.26514320016494863,
+      "mae": 0.07114822751084493,
+      "top10_hit": 0.1826182618261826,
+      "gcells": 9091.0,
+      "runs": 1,
+      "pearson_sd": 7.850462293418876e-17,
+      "spearman_sd": 0.0,
+      "mae_sd": 0.00021050391586614683,
+      "top10_hit_sd": 2.7755575615628914e-17
+     }
+    }
+   },
+   {
+    "model": "MLP, cell features",
+    "test": {
+     "ws4x4": {
+      "pearson": 0.39899772751099255,
+      "spearman": 0.3463335412846698,
+      "mae": 0.06658708159639677,
+      "top10_hit": 0.21241909523654198,
+      "gcells": 2162.2295081967213,
+      "runs": 61,
+      "pearson_sd": 0.005374294598447413,
+      "spearman_sd": 0.002833115963171446,
+      "mae_sd": 0.0005056673736017262,
+      "top10_hit_sd": 0.0018189807744934023
+     },
+     "ws8x8": {
+      "pearson": 0.31154243845603163,
+      "spearman": 0.27995522236285836,
+      "mae": 0.07200260342004285,
+      "top10_hit": 0.21635496883021635,
+      "gcells": 9091.0,
+      "runs": 1,
+      "pearson_sd": 0.011205339424839493,
+      "spearman_sd": 0.009075423729753116,
+      "mae_sd": 0.0010236359770883984,
+      "top10_hit_sd": 0.003630177827873732
+     }
+    }
+   },
+   {
+    "model": "HGNN (hypergraph)",
+    "test": {
+     "ws4x4": {
+      "pearson": 0.402219316076528,
+      "spearman": 0.34961505642465474,
+      "mae": 0.06476305784796325,
+      "top10_hit": 0.20868049459618213,
+      "gcells": 2162.2295081967213,
+      "runs": 61,
+      "pearson_sd": 0.011244098737764871,
+      "spearman_sd": 0.010171439926432463,
+      "mae_sd": 0.00022027359518690301,
+      "top10_hit_sd": 0.004109316722998673
+     },
+     "ws8x8": {
+      "pearson": 0.3141226546506319,
+      "spearman": 0.28276172610977907,
+      "mae": 0.0693666399696888,
+      "top10_hit": 0.20718738540520718,
+      "gcells": 9091.0,
+      "runs": 1,
+      "pearson_sd": 0.011014418554155166,
+      "spearman_sd": 0.009442539480490555,
+      "mae_sd": 0.0009668642772525732,
+      "top10_hit_sd": 0.0018698274710644551
+     }
+    }
+   },
+   {
+    "model": "HGNN without location features",
+    "test": {
+     "ws4x4": {
+      "pearson": 0.29081415024540247,
+      "spearman": 0.2743490713144808,
+      "mae": 0.07177093544787883,
+      "top10_hit": 0.14416013142488573,
+      "gcells": 2162.2295081967213,
+      "runs": 61,
+      "pearson_sd": 0.01116983247078425,
+      "spearman_sd": 0.020876199121928674,
+      "mae_sd": 0.0018158043219337163,
+      "top10_hit_sd": 0.008253642039446773
+     },
+     "ws8x8": {
+      "pearson": 0.20969840537593545,
+      "spearman": 0.21157642802450252,
+      "mae": 0.0759789468756612,
+      "top10_hit": 0.12797946461312798,
+      "gcells": 9091.0,
+      "runs": 1,
+      "pearson_sd": 0.013318532993688782,
+      "spearman_sd": 0.010217751639741474,
+      "mae_sd": 0.002749870449895329,
+      "top10_hit_sd": 0.0005185968325533921
+     }
+    }
+   }
+  ]
+ },
  "fidelity": "estimate",
  "seeds": 3,
  "label_source": "Routing heatmap after detailed routing, gui::dump_heatmap",
  "notes": [
-  "Learned models beat RUDY on both unseen designs (ws4x4: r 0.42 vs 0.32; ws8x8: 0.32-0.33 vs 0.28).",
-  "The hypergraph network is no better than the per-cell MLP: the difference is inside the spread over three seeds.",
-  "Without location features the hypergraph model falls to r 0.30 / 0.20: connectivity alone carries less than placement density does.",
-  "All correlations are modest (r about 0.3-0.4). Training data is mac8 under 74 flow settings plus array4x4, two small designs; more varied training designs are the obvious next step.",
-  "Features come from the final placement (after clock-tree synthesis and timing repair), so this is a lower bound on how early the prediction could be made."
+  "Test scores are averaged over every routed run of each test design (each run is a placement under different flow settings).",
+  "ws2x2 and ws3x3 come from the same array generator as the ws4x4 and ws8x8 test designs: with them in training, the test measures an unseen size of a seen design family, not an unseen design. first_training_set (mac8 and array4x4 only) is the stricter test on the same runs.",
+  "Training designs capped at 60 runs each, sampled with a fixed seed."
  ]
 }

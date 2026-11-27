@@ -12,8 +12,8 @@ interface Evaluation {
   objectives: Record<string, number> | null;
 }
 interface Study { name: string; space: string; objectives: string[]; strategy: string; budget: number; batch: number; rounds: { round: number; github_run: number; status: string; wall_minutes?: number }[]; evaluations: Evaluation[]; hv_curve: number[]; reference: number[]; source: string }
-interface MlRow { model: string; test: Record<string, { pearson: number; spearman: number; mae: number; top10_hit: number; gcells: number }> }
-interface Ml { train: string[]; test: string[]; rows: MlRow[]; notes: string[]; fidelity: string; label_source: string }
+interface MlRow { model: string; test: Record<string, { pearson: number; spearman: number; mae: number; top10_hit: number; gcells: number; runs?: number }> }
+interface Ml { train: string[]; test: string[]; rows: MlRow[]; notes: string[]; fidelity: string; label_source: string; first_training_set?: { train: string[]; rows: MlRow[] } }
 
 function Legend({ strategies }: { strategies: string[] }) {
   return <div style={{ display: "flex", gap: 14, fontSize: 12, color: INK, flexWrap: "wrap" }}>
@@ -131,7 +131,8 @@ export function DesignSpace() {
   const order = ["grid", "random", "bo"];
   const spaces = [...new Set(studies.map((s) => s.space))];
   const ss = [...studies].filter((s) => s.space === space).sort((a, b) => order.indexOf(a.strategy) - order.indexOf(b.strategy));
-  const minutes = ss.flatMap((s) => s.rounds).reduce((t, r) => t + (r.wall_minutes ?? 0), 0);
+  // one batch job can serve several studies (a shared rerun): count each GitHub run once
+  const minutes = [...new Map(ss.flatMap((s) => s.rounds).map((r) => [r.github_run, r.wall_minutes ?? 0])).values()].reduce((t, m) => t + m, 0);
   return (
     <div style={{ display: "grid", gap: 18 }}>
       {!ss.length && <p style={{ color: MUTED }}>No studies yet. Start one with <code>die explore mac8-bo --strategy bo</code>.</p>}
@@ -165,11 +166,18 @@ export function DesignSpace() {
       </>}
       {ml && <section>
         <h3 style={{ margin: "8px 0 4px" }}>Congestion predictor <span style={{ fontSize: 11, color: MUTED }}>{ml.fidelity}</span></h3>
-        <p style={{ fontSize: 12, color: MUTED, margin: "0 0 6px", maxWidth: 900 }}>Predict OpenROAD's routing-congestion heatmap ({ml.label_source}) from the placement alone. Trained on {ml.train.join(", ")}; tested on designs it never saw: {ml.test.join(", ")}. Scored per GCell.</p>
+        <p style={{ fontSize: 12, color: MUTED, margin: "0 0 6px", maxWidth: 900 }}>Predict OpenROAD's routing-congestion heatmap ({ml.label_source}) from the placement alone. Trained on {ml.train.join(", ")}; tested on {ml.test.map((t) => `${t} (${ml.rows[0].test[t].runs ?? 1} run${(ml.rows[0].test[t].runs ?? 1) === 1 ? "" : "s"})`).join(", ")}, which are not in training. Scored per GCell, averaged over runs.</p>
         <table style={{ borderCollapse: "collapse", fontSize: 12 }}>
           <thead><tr><th style={{ ...cell, color: MUTED }}>Model</th>{ml.test.flatMap((t) => [<th key={`${t}r`} style={{ ...cell, color: MUTED }}>{t} Pearson r</th>, <th key={`${t}k`} style={{ ...cell, color: MUTED }}>{t} top-10% hit</th>, <th key={`${t}m`} style={{ ...cell, color: MUTED }}>{t} MAE</th>])}</tr></thead>
           <tbody>{ml.rows.map((r) => <tr key={r.model}><td style={cell}>{r.model}</td>{ml.test.flatMap((t) => [<td key={`${t}r`} style={cell}>{r.test[t].pearson.toFixed(3)}</td>, <td key={`${t}k`} style={cell}>{(100 * r.test[t].top10_hit).toFixed(0)}%</td>, <td key={`${t}m`} style={cell}>{r.test[t].mae.toFixed(3)}</td>])}</tr>)}</tbody>
         </table>
+        {ml.first_training_set && <>
+          <p style={{ fontSize: 12, color: MUTED, margin: "10px 0 6px", maxWidth: 900 }}>Stricter test, same runs: trained only on {ml.first_training_set.train.join(", ")}, with no array of the test family.</p>
+          <table style={{ borderCollapse: "collapse", fontSize: 12 }}>
+            <thead><tr><th style={{ ...cell, color: MUTED }}>Model</th>{ml.test.map((t) => <th key={t} style={{ ...cell, color: MUTED }}>{t} Pearson r</th>)}</tr></thead>
+            <tbody>{ml.first_training_set.rows.map((r) => <tr key={r.model}><td style={cell}>{r.model}</td>{ml.test.map((t) => <td key={t} style={cell}>{r.test[t].pearson.toFixed(3)}</td>)}</tr>)}</tbody>
+          </table>
+        </>}
         <ul style={{ fontSize: 12, color: INK, maxWidth: 900 }}>{ml.notes.map((n) => <li key={n}>{n}</li>)}</ul>
       </section>}
     </div>

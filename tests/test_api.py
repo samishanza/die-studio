@@ -140,3 +140,21 @@ def test_engine_parameters_are_validated(repo):
     assert c.get(f"/api/runs/{rid}/engines/router?adjustment=0.99").status_code == 422
     assert c.get(f"/api/runs/{rid}/engines/synth?adder=carry_save").status_code == 422
     assert c.get("/api/runs/nope/engines/sta").status_code == 404
+
+
+def test_explore_summary_compares_only_full_budget_studies(repo):
+    from backend.explore.study import Evaluation, Study
+    d = repo / "explore" / "studies"
+
+    def study(name, strategy, budget, seed):
+        ev = [Evaluation(f"r1-{k}", 1, {}, [0.5] * 4, run_id=f"x{k}", admitted=True,
+                         objectives={"ns_per_op": 1.0, "power_w": 6e-3, "die_area_um2": 2e5}) for k in range(budget)]
+        Study(name, "designs/ws2x2", strategy, budget, budget, seed, ev, space="wsarray").save(d / f"{name}.json")
+
+    study("a", "random", 4, 1)
+    study("b", "bo", 4, 1)
+    study("pilot", "random", 2, 9)  # a smaller pilot is not a seed of the comparison
+    out = client(repo).get("/api/explore/summary?space=wsarray").json()
+    assert out["budget"] == 4 and out["final"]["random"]["seeds"] == 1
+    assert set(out["runs_to_reach"]["random"]) == {"0.6", "0.62", "0.63"}
+    assert client(repo).get("/api/explore/summary?space=nope").status_code == 404

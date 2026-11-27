@@ -318,13 +318,17 @@
     0.8567718189414344,
     0.7922874395331289
    ],
-   "github_run": 46000620837,
-   "run_id": null,
-   "admitted": false,
-   "refusal": "not_run",
-   "objectives": null,
-   "setup_wns": null,
-   "flow_seconds": null
+   "github_run": 46016367629,
+   "run_id": "20261127T144416Z-ws3x3-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "ns_per_op": 0.2902222222222222,
+    "power_w": 0.00590918,
+    "die_area_um2": 62155.5
+   },
+   "setup_wns": 0.0813776,
+   "flow_seconds": 275.272
   },
   {
    "key": "r3-0",
@@ -675,6 +679,13 @@
    "github_run": 46008929973,
    "status": "done",
    "wall_minutes": 26.1
+  },
+  {
+   "round": "retry",
+   "github_run": 46016367629,
+   "status": "done",
+   "wall_minutes": 19.6,
+   "note": "reran r2-5: refused by the runner's free-disk guard in its round; one batch job (GitHub run 46016367629) shared by ws-random-s1, s3 and s5"
   }
  ],
  "space": "wsarray"

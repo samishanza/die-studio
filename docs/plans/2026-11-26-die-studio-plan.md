@@ -217,3 +217,17 @@ None open. Answered 2026-11-26: D3 delegated (GitHub-hosted runner), Python 3.11
 - Fixed: CI sim check could never fail (negated grep under bash -e); netlist reader handles buses and
   concatenations; LEF shapes snapped to the 5 nm grid (DRT-0320).
 - Notes: `docs/research/2026-11-27-cim-and-3d.md`. 135 Python tests.
+
+### Phase 7 follow-up (2026-11-27): array size as a search variable; congestion retrained
+- `wsarray` space (2x2-4x4 weight-stationary arrays x clock x utilisation x density; objectives ns/op at peak,
+  power, area). Random vs BO, five seeds, 24 runs each: 240 runs, all admitted, about 1,050 runner minutes.
+  BO 0.641 +- 0.008 vs random 0.636 +- 0.008, p = 0.35 (0.16-0.42 over other reference points): no difference.
+  With no infeasible region, BO's feasibility model has nothing to do; it did find the fastest point (17% faster).
+- Congestion predictor retrained with ws2x2 and ws3x3 runs (training capped at 60 runs per design), tested on all
+  61 ws4x4 runs and ws8x8: r 0.48 / 0.44 vs 0.40 / 0.31 for the first training set on the same runs, RUDY
+  0.32 / 0.28. HGNN still equals the MLP. The test is now an unseen size of a seen family; the stricter result is
+  kept alongside in `explore/ml/congestion.json`.
+- Fixed: runner disk filled after five ws4x4 flows (batch runner now prunes unuploaded intermediates, through the
+  flow image since they are root-owned, never fatally); artifact downloads retry; Design Space summary compares
+  only full-budget studies (the pilot had been counted as a seed) and counts a shared batch's minutes once.
+- 141 Python tests.

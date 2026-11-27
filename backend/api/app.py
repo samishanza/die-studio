@@ -328,16 +328,26 @@ def create_app(repo: Path = REPO, pool: JobPool | None = None) -> FastAPI:
 
     @app.get("/api/explore/summary")
     def explore_summary(space: str = "mac8"):
+        from backend.explore.spaces import SPACES
         from backend.explore.stats import summarise
         from backend.explore.study import Study
-        curves: dict[str, list[list[float]]] = {}
+        if space not in SPACES:
+            raise HTTPException(404, f"unknown space {space}")
+        done = []
         for p in sorted(studies_dir.glob("*.json")) if studies_dir.exists() else []:
             st = Study.load(p)
             if st.space != space:
                 continue
             if len(st.evaluations) == st.budget and all(e.refusal != "not_run" or e.run_id for e in st.evaluations):
+                done.append(st)
+        # compare like with like: only the full-budget studies (a pilot with a smaller budget is not a seed)
+        budget = max((st.budget for st in done), default=0)
+        curves: dict[str, list[list[float]]] = {}
+        for st in done:
+            if st.budget == budget:
                 curves.setdefault(st.strategy, []).append(st.hv_curve())
-        out = summarise(curves) if curves else {"final": {}, "tests": {}, "runs_to_reach": {}}
+        out = summarise(curves, SPACES[space].hv_targets) if curves else {"final": {}, "tests": {}, "runs_to_reach": {}}
+        out["budget"] = budget
         out["fidelity"] = "educational"
         out["source"] = "Die Studio hypervolume of gate-admitted points; exact one-sided Mann-Whitney U across seeds"
         out["curves"] = curves
