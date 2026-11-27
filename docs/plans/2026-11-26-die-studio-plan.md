@@ -93,4 +93,6 @@ None open. Answered 2026-11-26: D3 delegated (GitHub-hosted runner), Python 3.11
   (`backend/gate/gate.py`) admits the real mac8 and refuses on DRC, LVS, route DRC, negative slack, budget, and on
   any missing or non-signoff metric.
 - cocotb testbench runs in CI (`sim` job, Icarus).
-- Acceptance status: met once a run with the gate wired in finishes admitted (next GitHub run).
+- Acceptance: met. GitHub run 45931284135 (`runs/github/45931284135/`), synth..lvs, gate admitted, manifest finished
+  and read-only.
+- Next: Phase 2 (FastAPI backend, run dashboard, WebGL2 Layout2D of the routed mac8), on user approval.
