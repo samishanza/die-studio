@@ -1,0 +1,26 @@
+# Read-only look into the pinned flow image: macro-related ORFS variables, the sky130hd PDN script and a sky130hd
+# example design that uses macros. Output comes back as the `probe` artifact; nothing is run on a design.
+name: probe
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    env:
+      IMAGE: openroad/orfs@sha256:b7be8a1b7be792eface91b4df4a737bee93ec15136a77a03ed0bdf1416905510
+    steps:
+      - run: docker pull "$IMAGE"
+      - run: |
+          mkdir -p out
+          docker run --rm -v "$PWD/out:/out" "$IMAGE" bash -lc '
+            F=/OpenROAD-flow-scripts/flow
+            ls $F/platforms/sky130hd > /out/platform-ls.txt
+            cp $F/platforms/sky130hd/*.tcl /out/ 2>/dev/null
+            ls $F/designs/sky130hd > /out/designs-ls.txt
+            for d in $F/designs/sky130hd/*; do if grep -qE "ADDITIONAL_LEFS|MACRO" $d/config.mk 2>/dev/null; then echo "== $d"; cat $d/config.mk; ls $d; fi; done > /out/macro-designs.txt
+            grep -nE "^(ADDITIONAL_|MACRO_|PDN_TCL|RTLMP|FP_PDN|GDS_ALLOW_EMPTY|SKIP_|HOLD_SLACK|SETUP_SLACK|TNS_END|PLACE_PINS|IO_PLACER|MACRO_PLACE|CDL_FILE|LVS)" -A3 $F/scripts/variables.yaml > /out/variables-macro.txt 2>&1
+            cp $F/scripts/variables.yaml /out/ 2>/dev/null
+            cd /out && sha256sum * > SHA256SUMS
+          '
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with: {name: probe, path: out/}
