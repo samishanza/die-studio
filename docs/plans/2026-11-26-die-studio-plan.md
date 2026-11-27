@@ -182,3 +182,18 @@ None open. Answered 2026-11-26: D3 delegated (GitHub-hosted runner), Python 3.11
 - Caveats: placer limited to 20k cells and about 75 s at 5k cells; synthesis supports synchronous logic only
   (no async reset or latches); layer adjustment 0.5 is assumed, unverified against ORFS; 16x16 DRC/LVS still not run.
 - 106 Python tests.
+
+### Phase 6 (2026-11-27): explorer and ML
+- Flow: per-run settings (`die run --set CLOCK_PERIOD=.. CORE_UTILIZATION=.. PLACE_DENSITY=..`, allowlisted and
+  range-checked; clock period via an SDC copy in the run folder); `batch.yml` runs a list of settings on one
+  runner; `die explore <study> --strategy grid|random|bo` runs a study round by round and resumes from its file.
+- Explorer (`backend/explore/`): grid, random, ParEGO Bayesian optimisation with a slack-based feasibility model,
+  exact hypervolume; the gate decides what counts. Congestion predictor (`backend/ml/`): HGNN vs MLP vs RUDY with
+  a location ablation, NumPy only. View: Design Space (hypervolume per strategy, Pareto projections with refused
+  points, evaluations, predictor table).
+- Results (one seed): hypervolume after 24 mac8 runs: BO 0.379, random 0.363, grid 0.352; BO admitted 22/24 and
+  found the fastest closing clock (6.49 ns). Congestion on unseen ws4x4/ws8x8: learned models r 0.42/0.32 vs RUDY
+  0.32/0.28; HGNN = MLP within noise. Details: `docs/research/2026-11-27-dse-and-ml-first-results.md`.
+- Not done: LLM proposer (no API key; needs the user's go-ahead), RL macro placement (no design has macros),
+  ASAP7 (one PDK). Single seed per strategy.
+- Cost: 13 batch runs, 138 runner minutes. 121 Python tests.
