@@ -70,3 +70,19 @@ export const api3 = {
   saveSource: (design: string, path: string, text: string) =>
     json<{ saved: string }>(`/api/designs/${enc(design)}/sources/${path}`, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }) }),
 };
+
+export interface CompareRow {
+  design: string; run_id: string; rows: number; cols: number; pes: number; dataflow: string; flow_wall_s: number;
+  metrics: Record<string, Metric>; derived: Record<string, Metric>;
+}
+export interface Roofline {
+  design: string; rows: number; cols: number; clock_hz: number; peak_ops: number; edge_bw_bytes: number; ridge_intensity: number;
+  fidelity: Fidelity; assumptions: string;
+  points: { workload: string; gemms: number; macs: number; cycles: number; bytes: number; intensity: number; achieved_ops: number; utilization: number }[];
+}
+export interface Dataflow { rows: number; cols: number; fields: string[]; cycles: { t_ns: number; load: number | null; en: number | null; pe: (number | null)[][][] }[]; truncated: boolean; source: string }
+export const api4 = {
+  compare: () => json<CompareRow[]>("/api/accel/compare"),
+  roofline: (design: string) => json<Roofline>(`/api/accel/roofline?design=${encodeURIComponent(design)}`),
+  dataflow: (id: string) => json<Dataflow>(`/api/runs/${encodeURIComponent(id)}/dataflow`),
+};

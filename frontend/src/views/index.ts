@@ -9,7 +9,8 @@ export const VIEWS = [
   { id: "power", label: "Power", phase: 3 },
   { id: "waves", label: "Waves", phase: 3 },
   { id: "dse", label: "Design Space", phase: 6 },
-  { id: "compare", label: "Compare", phase: 4 },
+  { id: "dataflow", label: "Dataflow", phase: 4 },
+  { id: "compare", label: "Compare & Roofline", phase: 4 },
 ] as const;
 
 export type ViewId = (typeof VIEWS)[number]["id"];

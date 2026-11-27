@@ -155,6 +155,34 @@ def create_app(repo: Path = REPO, pool: JobPool | None = None) -> FastAPI:
             raise HTTPException(404, "this run has no simulation waveform")
         return {"file": vcds[0].name, **parse_vcd(vcds[0])}
 
+    @app.get("/api/accel/compare")
+    def accel_compare():
+        from backend.accel.report import compare
+
+        return compare(repo)
+
+    @app.get("/api/accel/roofline")
+    def accel_roofline(design: str):
+        from backend.accel.report import roofline
+
+        try:
+            return roofline(repo, design)
+        except LookupError as e:
+            raise HTTPException(404, str(e)) from e
+
+    @app.get("/api/runs/{run_id}/dataflow")
+    def dataflow(run_id: str, max_cycles: int = 400):
+        """Per-PE register values at each rising clock edge, from the simulation VCD of a generated array."""
+        vcds = sorted((run_folder(run_id) / "sim").glob("*.vcd"))
+        if not vcds:
+            raise HTTPException(404, "this run has no simulation waveform")
+        from backend.accel.dataflow import frames
+
+        try:
+            return frames(parse_vcd(vcds[0]), max_cycles)
+        except ValueError as e:
+            raise HTTPException(400, str(e)) from e
+
     @app.get("/api/runs/{run_id}/floorplan")
     def floorplan(run_id: str):
         base = sorted((run_folder(run_id) / "orfs" / "results").glob("*/*/base"))

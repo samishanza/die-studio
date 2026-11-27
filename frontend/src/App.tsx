@@ -8,6 +8,8 @@ import { Waves } from "./views/Waves";
 import { Power } from "./views/Power";
 import { Floorplan } from "./views/Floorplan";
 import { RtlEditor } from "./views/RtlEditor";
+import { Compare } from "./views/Compare";
+import { Dataflow } from "./views/Dataflow";
 import type { TimingPath } from "./api";
 
 export function App() {
@@ -19,6 +21,8 @@ export function App() {
     layout2d: <Layout2D runId={runId} />,
     layout3d: <Layout3D runId={runId} path={path} />,
     rtl: <RtlEditor />,
+    compare: <Compare />,
+    dataflow: <Dataflow runId={runId} />,
     waves: <Waves runId={runId} />,
     power: <Power runId={runId} />,
     floorplan: <Floorplan runId={runId} />,
