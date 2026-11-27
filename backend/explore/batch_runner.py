@@ -44,7 +44,7 @@ def main() -> int:
         for k, v in it["set"].items():
             cmd += ["--set", f"{k}={v}"]
         print(f"== {it['key']}: {' '.join(cmd)}", flush=True)
-        p = subprocess.run(cmd, cwd=REPO, text=True, capture_output=True)
+        p = subprocess.run(cmd, cwd=REPO, text=True, capture_output=True, check=False)  # a failure is recorded
         print(p.stdout[-3000:], p.stderr[-2000:], flush=True)
         m = re.search(r"run folder: (\S+)", p.stdout)
         folder = Path(m.group(1)).name if m else None
