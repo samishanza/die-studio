@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -32,6 +33,19 @@ def check_items(items: list) -> list[dict]:
     return out
 
 
+def prune(folder: str) -> None:
+    """Delete a finished run's intermediate files, which the workflow does not upload (same patterns as batch.yml).
+
+    Without this, five ws4x4 runs left the runner just under the flow's free-disk floor and the sixth was refused.
+    """
+    orfs = (REPO / "runs" / folder / "orfs").resolve()
+    if orfs.parent.parent != (REPO / "runs").resolve() or not orfs.is_dir():
+        return
+    shutil.rmtree(orfs / "objects", ignore_errors=True)
+    for f in [*orfs.glob("results/**/[1-5]_*.odb"), *orfs.glob("results/**/6_1_*")]:
+        f.unlink(missing_ok=True)
+
+
 def main() -> int:
     items = check_items(json.loads(os.environ["BATCH"]))
     tag = os.environ.get("TAG", "batch")
@@ -49,6 +63,10 @@ def main() -> int:
         m = re.search(r"run folder: (\S+)", p.stdout)
         folder = Path(m.group(1)).name if m else None  # `die run` prints its folder before the first stage
         results[it["key"]] = {"run_id": folder, "exit": p.returncode, "set": it["set"], "design": it["design"]}
+        if folder is None:  # refused before starting: keep the reason (e.g. the free-disk guard)
+            results[it["key"]]["reason"] = (p.stdout + p.stderr).strip()[-300:]
+        else:
+            prune(folder)
         (REPO / "runs" / f"batch-{tag}.json").write_text(json.dumps(results, indent=1))
     return 0
 

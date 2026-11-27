@@ -1,0 +1,685 @@
+{
+ "name": "ws-bo-s4",
+ "design": "space:wsarray",
+ "strategy": "bo",
+ "budget": 24,
+ "batch": 6,
+ "seed": 4,
+ "evaluations": [
+  {
+   "key": "r1-0",
+   "round": 1,
+   "settings": {
+    "ARRAY": 4,
+    "CLOCK_PERIOD": 10.113,
+    "CORE_UTILIZATION": 59,
+    "PLACE_DENSITY": 0.66
+   },
+   "u": [
+    0.9430561055723676,
+    0.5113275528143616,
+    0.9762437057077041,
+    0.08083602389560218
+   ],
+   "github_run": 45996801875,
+   "run_id": "20261127T121630Z-ws4x4-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "ns_per_op": 0.31603125,
+    "power_w": 0.00512301,
+    "die_area_um2": 103874.0
+   },
+   "setup_wns": 3.4634,
+   "flow_seconds": 330.409
+  },
+  {
+   "key": "r1-1",
+   "round": 1,
+   "settings": {
+    "ARRAY": 3,
+    "CLOCK_PERIOD": 8.765,
+    "CORE_UTILIZATION": 52,
+    "PLACE_DENSITY": 0.614
+   },
+   "u": [
+    0.6073558319950296,
+    0.37648658437727256,
+    0.8019012069858072,
+    0.17452781614402846
+   ],
+   "github_run": 45996801875,
+   "run_id": "20261127T122201Z-ws3x3-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "ns_per_op": 0.48694444444444446,
+    "power_w": 0.00333125,
+    "die_area_um2": 64526.2
+   },
+   "setup_wns": 2.5277,
+   "flow_seconds": 243.73299999999998
+  },
+  {
+   "key": "r1-2",
+   "round": 1,
+   "settings": {
+    "ARRAY": 4,
+    "CLOCK_PERIOD": 10.439,
+    "CORE_UTILIZATION": 56,
+    "PLACE_DENSITY": 0.729
+   },
+   "u": [
+    0.8716352741876564,
+    0.5439414007634982,
+    0.9022150797159884,
+    0.4771535238392063
+   ],
+   "github_run": 45996801875,
+   "run_id": "20261127T122605Z-ws4x4-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "ns_per_op": 0.32621875,
+    "power_w": 0.00520899,
+    "die_area_um2": 109405.0
+   },
+   "setup_wns": 3.65065,
+   "flow_seconds": 300.703
+  },
+  {
+   "key": "r1-3",
+   "round": 1,
+   "settings": {
+    "ARRAY": 3,
+    "CLOCK_PERIOD": 12.889,
+    "CORE_UTILIZATION": 59,
+    "PLACE_DENSITY": 0.732
+   },
+   "u": [
+    0.4304962777294131,
+    0.7889467175443294,
+    0.9841529999311214,
+    0.3697257926524288
+   ],
+   "github_run": 45996801875,
+   "run_id": "20261127T123105Z-ws3x3-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "ns_per_op": 0.7160555555555556,
+    "power_w": 0.00222237,
+    "die_area_um2": 56930.0
+   },
+   "setup_wns": 5.69065,
+   "flow_seconds": 172.16
+  },
+  {
+   "key": "r1-4",
+   "round": 1,
+   "settings": {
+    "ARRAY": 4,
+    "CLOCK_PERIOD": 14.29,
+    "CORE_UTILIZATION": 27,
+    "PLACE_DENSITY": 0.472
+   },
+   "u": [
+    0.9689328693162349,
+    0.9290263877654195,
+    0.1776925857619811,
+    0.6088516168445476
+   ],
+   "github_run": 45996801875,
+   "run_id": "20261127T123358Z-ws4x4-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "ns_per_op": 0.4465625,
+    "power_w": 0.00396784,
+    "die_area_um2": 226076.0
+   },
+   "setup_wns": 6.72424,
+   "flow_seconds": 349.722
+  },
+  {
+   "key": "r1-5",
+   "round": 1,
+   "settings": {
+    "ARRAY": 4,
+    "CLOCK_PERIOD": 14.428,
+    "CORE_UTILIZATION": 47,
+    "PLACE_DENSITY": 0.553
+   },
+   "u": [
+    0.7048647455647425,
+    0.9428036791291672,
+    0.6656574169657534,
+    0.13339575545169313
+   ],
+   "github_run": 45996801875,
+   "run_id": "20261127T123948Z-ws4x4-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "ns_per_op": 0.450875,
+    "power_w": 0.00385861,
+    "die_area_um2": 130224.0
+   },
+   "setup_wns": 6.79866,
+   "flow_seconds": 299.531
+  },
+  {
+   "key": "r2-0",
+   "round": 2,
+   "settings": {
+    "ARRAY": 2,
+    "CLOCK_PERIOD": 9.791,
+    "CORE_UTILIZATION": 59,
+    "PLACE_DENSITY": 0.684
+   },
+   "u": [
+    0.14777809540223197,
+    0.4790863904349504,
+    0.964510037433242,
+    0.17486308540502915
+   ],
+   "github_run": 46001344825,
+   "run_id": "20261127T124840Z-ws2x2-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "ns_per_op": 1.223875,
+    "power_w": 0.00144221,
+    "die_area_um2": 24353.2
+   },
+   "setup_wns": 3.37365,
+   "flow_seconds": 148.09599999999998
+  },
+  {
+   "key": "r2-1",
+   "round": 2,
+   "settings": {
+    "ARRAY": 3,
+    "CLOCK_PERIOD": 8.643,
+    "CORE_UTILIZATION": 51,
+    "PLACE_DENSITY": 0.615
+   },
+   "u": [
+    0.5879387457928089,
+    0.3642654296427932,
+    0.7665835074215881,
+    0.21819068963717747
+   ],
+   "github_run": 46001344825,
+   "run_id": "20261127T125108Z-ws3x3-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "ns_per_op": 0.4801666666666667,
+    "power_w": 0.00346766,
+    "die_area_um2": 65782.0
+   },
+   "setup_wns": 2.37818,
+   "flow_seconds": 275.09099999999995
+  },
+  {
+   "key": "r2-2",
+   "round": 2,
+   "settings": {
+    "ARRAY": 4,
+    "CLOCK_PERIOD": 11.413,
+    "CORE_UTILIZATION": 51,
+    "PLACE_DENSITY": 0.611
+   },
+   "u": [
+    0.9861049648813094,
+    0.6413272684136138,
+    0.7784870002243934,
+    0.20281808294990256
+   ],
+   "github_run": 46001344825,
+   "run_id": "20261127T125543Z-ws4x4-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "ns_per_op": 0.35665625,
+    "power_w": 0.00491863,
+    "die_area_um2": 120066.0
+   },
+   "setup_wns": 4.42416,
+   "flow_seconds": 382.84399999999994
+  },
+  {
+   "key": "r2-3",
+   "round": 2,
+   "settings": {
+    "ARRAY": 4,
+    "CLOCK_PERIOD": 7.184,
+    "CORE_UTILIZATION": 52,
+    "PLACE_DENSITY": 0.651
+   },
+   "u": [
+    0.831155868128442,
+    0.21842423433000346,
+    0.8037940015219835,
+    0.3259835670805744
+   ],
+   "github_run": 46001344825,
+   "run_id": "20261127T130206Z-ws4x4-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "ns_per_op": 0.2245,
+    "power_w": 0.00746472,
+    "die_area_um2": 117769.0
+   },
+   "setup_wns": 1.3244,
+   "flow_seconds": 398.49999999999994
+  },
+  {
+   "key": "r2-4",
+   "round": 2,
+   "settings": {
+    "ARRAY": 3,
+    "CLOCK_PERIOD": 7.758,
+    "CORE_UTILIZATION": 50,
+    "PLACE_DENSITY": 0.575
+   },
+   "u": [
+    0.48948904284410943,
+    0.2757668106844813,
+    0.7600405522292826,
+    0.0986405107929047
+   ],
+   "github_run": 46001344825,
+   "run_id": "20261127T130845Z-ws3x3-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "ns_per_op": 0.431,
+    "power_w": 0.00401679,
+    "die_area_um2": 67088.8
+   },
+   "setup_wns": 1.63771,
+   "flow_seconds": 225.72099999999998
+  },
+  {
+   "key": "r2-5",
+   "round": 2,
+   "settings": {
+    "ARRAY": 3,
+    "CLOCK_PERIOD": 9.64,
+    "CORE_UTILIZATION": 40,
+    "PLACE_DENSITY": 0.452
+   },
+   "u": [
+    0.535750726233587,
+    0.4639760601694375,
+    0.4982002437989861,
+    0.00980137665980163
+   ],
+   "github_run": 46001344825,
+   "run_id": "20261127T131231Z-ws3x3-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "ns_per_op": 0.5355555555555556,
+    "power_w": 0.00329383,
+    "die_area_um2": 83723.4
+   },
+   "setup_wns": 3.16214,
+   "flow_seconds": 220.317
+  },
+  {
+   "key": "r3-0",
+   "round": 3,
+   "settings": {
+    "ARRAY": 3,
+    "CLOCK_PERIOD": 9.81,
+    "CORE_UTILIZATION": 59,
+    "PLACE_DENSITY": 0.719
+   },
+   "u": [
+    0.5269695477599499,
+    0.4810439402036394,
+    0.9626662396966955,
+    0.31688039672710056
+   ],
+   "github_run": 46005759850,
+   "run_id": "20261127T131951Z-ws3x3-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "ns_per_op": 0.545,
+    "power_w": 0.00308635,
+    "die_area_um2": 56930.0
+   },
+   "setup_wns": 3.27338,
+   "flow_seconds": 176.931
+  },
+  {
+   "key": "r3-1",
+   "round": 3,
+   "settings": {
+    "ARRAY": 2,
+    "CLOCK_PERIOD": 11.247,
+    "CORE_UTILIZATION": 51,
+    "PLACE_DENSITY": 0.627
+   },
+   "u": [
+    0.21520054528957422,
+    0.6247081892858676,
+    0.7677907559969221,
+    0.2691216499529311
+   ],
+   "github_run": 46005759850,
+   "run_id": "20261127T132248Z-ws2x2-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "ns_per_op": 1.405875,
+    "power_w": 0.00130224,
+    "die_area_um2": 28121.6
+   },
+   "setup_wns": 4.58931,
+   "flow_seconds": 102.251
+  },
+  {
+   "key": "r3-2",
+   "round": 3,
+   "settings": {
+    "ARRAY": 3,
+    "CLOCK_PERIOD": 12.255,
+    "CORE_UTILIZATION": 60,
+    "PLACE_DENSITY": 0.724
+   },
+   "u": [
+    0.3437423767962543,
+    0.7255446343833067,
+    0.9892602721975724,
+    0.2947279756684018
+   ],
+   "github_run": 46005759850,
+   "run_id": "20261127T132431Z-ws3x3-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "ns_per_op": 0.6808333333333334,
+    "power_w": 0.00237458,
+    "die_area_um2": 55989.0
+   },
+   "setup_wns": 5.27372,
+   "flow_seconds": 168.51200000000003
+  },
+  {
+   "key": "r3-3",
+   "round": 3,
+   "settings": {
+    "ARRAY": 4,
+    "CLOCK_PERIOD": 12.614,
+    "CORE_UTILIZATION": 60,
+    "PLACE_DENSITY": 0.668
+   },
+   "u": [
+    0.7656043741086943,
+    0.7614009491238873,
+    0.9882386166868253,
+    0.07308018615653655
+   ],
+   "github_run": 46005759850,
+   "run_id": "20261127T132719Z-ws4x4-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "ns_per_op": 0.3941875,
+    "power_w": 0.00411021,
+    "die_area_um2": 102154.0
+   },
+   "setup_wns": 5.40898,
+   "flow_seconds": 290.218
+  },
+  {
+   "key": "r3-4",
+   "round": 3,
+   "settings": {
+    "ARRAY": 4,
+    "CLOCK_PERIOD": 5.507,
+    "CORE_UTILIZATION": 58,
+    "PLACE_DENSITY": 0.635
+   },
+   "u": [
+    0.6834520907218363,
+    0.050692907636098794,
+    0.9508256794779449,
+    0.021354468830617868
+   ],
+   "github_run": 46005759850,
+   "run_id": "20261127T133209Z-ws4x4-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "ns_per_op": 0.17209375,
+    "power_w": 0.0101006,
+    "die_area_um2": 105654.0
+   },
+   "setup_wns": 0.181067,
+   "flow_seconds": 286.978
+  },
+  {
+   "key": "r3-5",
+   "round": 3,
+   "settings": {
+    "ARRAY": 3,
+    "CLOCK_PERIOD": 10.343,
+    "CORE_UTILIZATION": 51,
+    "PLACE_DENSITY": 0.608
+   },
+   "u": [
+    0.6092922987684938,
+    0.5342711832087299,
+    0.787188002847456,
+    0.19219571815827807
+   ],
+   "github_run": 46005759850,
+   "run_id": "20261127T133657Z-ws3x3-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "ns_per_op": 0.5746111111111111,
+    "power_w": 0.0029526,
+    "die_area_um2": 65782.0
+   },
+   "setup_wns": 3.72647,
+   "flow_seconds": 188.42
+  },
+  {
+   "key": "r4-0",
+   "round": 4,
+   "settings": {
+    "ARRAY": 4,
+    "CLOCK_PERIOD": 14.642,
+    "CORE_UTILIZATION": 50,
+    "PLACE_DENSITY": 0.559
+   },
+   "u": [
+    0.8261165176307813,
+    0.9642275099119862,
+    0.7590692504852031,
+    0.036059723311019365
+   ],
+   "github_run": 46009229855,
+   "run_id": "20261127T134320Z-ws4x4-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "ns_per_op": 0.4575625,
+    "power_w": 0.00384432,
+    "die_area_um2": 122451.0
+   },
+   "setup_wns": 7.04109,
+   "flow_seconds": 433.66400000000004
+  },
+  {
+   "key": "r4-1",
+   "round": 4,
+   "settings": {
+    "ARRAY": 3,
+    "CLOCK_PERIOD": 14.872,
+    "CORE_UTILIZATION": 59,
+    "PLACE_DENSITY": 0.81
+   },
+   "u": [
+    0.44824566832042234,
+    0.9872347102833523,
+    0.9859330020332259,
+    0.6813799749759343
+   ],
+   "github_run": 46009229855,
+   "run_id": "20261127T135034Z-ws3x3-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "ns_per_op": 0.8262222222222222,
+    "power_w": 0.00201454,
+    "die_area_um2": 56930.0
+   },
+   "setup_wns": 7.22978,
+   "flow_seconds": 246.204
+  },
+  {
+   "key": "r4-2",
+   "round": 4,
+   "settings": {
+    "ARRAY": 4,
+    "CLOCK_PERIOD": 12.048,
+    "CORE_UTILIZATION": 58,
+    "PLACE_DENSITY": 0.685
+   },
+   "u": [
+    0.862941137942974,
+    0.7048171028350527,
+    0.9612071918175256,
+    0.22197599827960013
+   ],
+   "github_run": 46009229855,
+   "run_id": "20261127T135441Z-ws4x4-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "ns_per_op": 0.3765,
+    "power_w": 0.00443488,
+    "die_area_um2": 105654.0
+   },
+   "setup_wns": 4.97248,
+   "flow_seconds": 428.813
+  },
+  {
+   "key": "r4-3",
+   "round": 4,
+   "settings": {
+    "ARRAY": 3,
+    "CLOCK_PERIOD": 10.011,
+    "CORE_UTILIZATION": 55,
+    "PLACE_DENSITY": 0.631
+   },
+   "u": [
+    0.5717941616212309,
+    0.5010757271542372,
+    0.8855038238832161,
+    0.12266964063246022
+   ],
+   "github_run": 46009229855,
+   "run_id": "20261127T140150Z-ws3x3-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "ns_per_op": 0.5561666666666666,
+    "power_w": 0.00307095,
+    "die_area_um2": 61033.7
+   },
+   "setup_wns": 3.42542,
+   "flow_seconds": 220.02699999999996
+  },
+  {
+   "key": "r4-4",
+   "round": 4,
+   "settings": {
+    "ARRAY": 3,
+    "CLOCK_PERIOD": 6.138,
+    "CORE_UTILIZATION": 42,
+    "PLACE_DENSITY": 0.481
+   },
+   "u": [
+    0.5666752937965912,
+    0.11377287572381822,
+    0.5488211717671537,
+    0.04357985761341232
+   ],
+   "github_run": 46009229855,
+   "run_id": "20261127T140530Z-ws3x3-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "ns_per_op": 0.34099999999999997,
+    "power_w": 0.00515682,
+    "die_area_um2": 79763.9
+   },
+   "setup_wns": 0.736608,
+   "flow_seconds": 222.499
+  },
+  {
+   "key": "r4-5",
+   "round": 4,
+   "settings": {
+    "ARRAY": 4,
+    "CLOCK_PERIOD": 12.907,
+    "CORE_UTILIZATION": 32,
+    "PLACE_DENSITY": 0.418
+   },
+   "u": [
+    0.9854209570679806,
+    0.7907206030409183,
+    0.2890151074430576,
+    0.1920688747924585
+   ],
+   "github_run": 46009229855,
+   "run_id": "20261127T140913Z-ws4x4-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "ns_per_op": 0.40334375,
+    "power_w": 0.00420807,
+    "die_area_um2": 190895.0
+   },
+   "setup_wns": 5.5897,
+   "flow_seconds": 388.84
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "github_run": 45996801875,
+   "status": "done",
+   "wall_minutes": 32.5
+  },
+  {
+   "round": 2,
+   "github_run": 46001344825,
+   "status": "done",
+   "wall_minutes": 31.3
+  },
+  {
+   "round": 3,
+   "github_run": 46005759850,
+   "status": "done",
+   "wall_minutes": 24.1
+  },
+  {
+   "round": 4,
+   "github_run": 46009229855,
+   "status": "done",
+   "wall_minutes": 35.5
+  }
+ ],
+ "space": "wsarray"
+}

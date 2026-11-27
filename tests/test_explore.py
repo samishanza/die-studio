@@ -129,3 +129,18 @@ def test_ws_space_decodes_to_designs_and_valid_settings():
     assert counts.min() > 0.8 * counts.max()  # sizes drawn about equally often
     obj = sp.evaluate({"power.total": 1e-3, "design.die.area": 1e5}, {"ARRAY": 4}, 10.0)
     assert obj["ns_per_op"] == pytest.approx(10 / 32)
+
+
+def test_batch_prune_keeps_uploaded_files(tmp_path, monkeypatch):
+    from backend.explore import batch_runner
+    monkeypatch.setattr(batch_runner, "REPO", tmp_path)
+    res = tmp_path / "runs" / "r1" / "orfs" / "results" / "sky130hd" / "d" / "base"
+    res.mkdir(parents=True)
+    (tmp_path / "runs" / "r1" / "orfs" / "objects" / "x").mkdir(parents=True)
+    for n in ("3_place.odb", "6_1_merged.gds", "6_final.odb", "6_final.v", "6_final.gds"):
+        (res / n).write_text("x")
+    batch_runner.prune("r1")
+    assert not (tmp_path / "runs" / "r1" / "orfs" / "objects").exists()
+    assert sorted(p.name for p in res.iterdir()) == ["6_final.gds", "6_final.odb", "6_final.v"]
+    batch_runner.prune("../..")  # anything outside runs/<folder> is left alone
+    assert (res / "6_final.v").exists()
