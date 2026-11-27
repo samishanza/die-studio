@@ -32,7 +32,7 @@ class Space:
         vals = {}
         for d, x in zip(self.dims, np.clip(u, 0, 1)):
             v = d.lo + float(x) * (d.hi - d.lo)
-            vals[d.name] = int(round(v)) if d.integer else round(v, 3)
+            vals[d.name] = round(v) if d.integer else round(v, 3)
         settings = {k: v for k, v in vals.items() if k != "DENSITY_MARGIN"}
         if "DENSITY_MARGIN" in vals:
             settings["PLACE_DENSITY"] = round(min(0.95, vals["CORE_UTILIZATION"] / 100 + vals["DENSITY_MARGIN"]), 3)

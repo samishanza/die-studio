@@ -80,7 +80,7 @@ def build_graph(name: str, def_path: Path, netlist_path: Path, heatmap_csv: Path
     nx, ny = len(xs), len(ys)
     label_grid = np.zeros((ny, nx))
     for x0, y0, _, _, v in hm.bins:
-        label_grid[int(round((y0 - ys[0]) / size)), int(round((x0 - xs[0]) / size))] = v / 100.0
+        label_grid[round((y0 - ys[0]) / size), round((x0 - xs[0]) / size)] = v / 100.0
     comp = d.components
     names = [i for i in nl.instances if i in comp and comp[i].macro in macros]
     idx = {n: k for k, n in enumerate(names)}
@@ -188,7 +188,7 @@ class Net:
 
     def grads(self, g: Graph, X: np.ndarray, t: np.ndarray):
         p = self.p
-        y, (AX, Z1, H1, AH1, Z2, H2, C) = self.forward(g, X)
+        y, (AX, Z1, H1, AH1, Z2, _H2, C) = self.forward(g, X)
         n = len(t)
         dy = 2 * (y - t) / n
         f, hd = X.shape[1], H1.shape[1]

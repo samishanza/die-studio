@@ -51,7 +51,7 @@ def test_gp_interpolates_a_smooth_function():
     y = np.sin(3 * X[:, 0]) + X[:, 1] ** 2
     m, s = GP(X, y).predict(X)
     assert np.max(np.abs(m - y)) < 0.05
-    far, sfar = GP(X, y).predict(np.array([[5.0, 5.0]]))
+    _far, sfar = GP(X, y).predict(np.array([[5.0, 5.0]]))
     assert sfar[0] > s.max()  # uncertainty grows away from the data
 
 

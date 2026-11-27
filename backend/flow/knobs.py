@@ -48,7 +48,7 @@ def validate(settings: dict[str, float]) -> dict[str, float]:
         v = float(v)
         if not knob.lo <= v <= knob.hi:
             raise ValueError(f"{k}={v} outside [{knob.lo}, {knob.hi}]")
-        out[k] = int(round(v)) if knob.integer else round(v, 4)
+        out[k] = round(v) if knob.integer else round(v, 4)
     if "CORE_UTILIZATION" in out and "PLACE_DENSITY" in out and out["PLACE_DENSITY"] * 100 <= out["CORE_UTILIZATION"]:
         raise ValueError("PLACE_DENSITY must exceed CORE_UTILIZATION / 100 (cells cannot spread below the average)")
     return out
