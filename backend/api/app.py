@@ -171,6 +171,20 @@ def create_app(repo: Path = REPO, pool: JobPool | None = None) -> FastAPI:
         except LookupError as e:
             raise HTTPException(404, str(e)) from e
 
+    @app.get("/api/cim/estimates")
+    def cim_estimates():
+        from backend.cim.model import CimConfig, estimate
+        from backend.engines import liberty as lib_mod
+        lib = lib_mod.load(REPO / "backend/pdk/sky130hd/sky130_fd_sc_hd__tt_025C_1v80.lib.gz", cache / "liberty")
+        rows = []
+        for cfg in (CimConfig(16, 4, 4, 4), CimConfig(64, 16, 4, 4), CimConfig(64, 16, 8, 8), CimConfig(128, 32, 4, 4)):
+            e = estimate(cfg, lib)
+            rows.append({k: e[k] for k in ("config", "cells", "area_um2", "min_period_ns", "fmax_mhz",
+                                            "energy_per_cycle_pj", "power_w_at_fmax", "throughput_gops",
+                                            "tops_per_w", "critical_path")})
+        return {"rows": rows, "fidelity": "estimate", "assumptions": e["assumptions"],
+                "source": "Die Studio CIM cost model built from SKY130 HD Liberty cells (backend/cim/model.py)"}
+
     @app.get("/api/runs/{run_id}/dataflow")
     def dataflow(run_id: str, max_cycles: int = 400):
         """Per-PE register values at each rising clock edge, from the simulation VCD of a generated array."""
@@ -301,6 +315,21 @@ def create_app(repo: Path = REPO, pool: JobPool | None = None) -> FastAPI:
     @app.get("/api/explore/studies")
     def studies():
         return [study_summary(p) for p in sorted(studies_dir.glob("*.json"))] if studies_dir.exists() else []
+
+    @app.get("/api/explore/summary")
+    def explore_summary():
+        from backend.explore.stats import summarise
+        from backend.explore.study import Study
+        curves: dict[str, list[list[float]]] = {}
+        for p in sorted(studies_dir.glob("*.json")) if studies_dir.exists() else []:
+            st = Study.load(p)
+            if len(st.evaluations) == st.budget and all(e.refusal != "not_run" or e.run_id for e in st.evaluations):
+                curves.setdefault(st.strategy, []).append(st.hv_curve())
+        out = summarise(curves) if curves else {"final": {}, "tests": {}, "runs_to_reach": {}}
+        out["fidelity"] = "educational"
+        out["source"] = "Die Studio hypervolume of gate-admitted points; exact one-sided Mann-Whitney U across seeds"
+        out["curves"] = curves
+        return out
 
     @app.get("/api/explore/ml")
     def ml_results():

@@ -67,6 +67,29 @@ function RooflineChart({ rf }: { rf: Roofline }) {
   );
 }
 
+interface CimRow { config: { name: string; rows: number; cols: number; w_bits: number; x_bits: number }; area_um2: number; fmax_mhz: number; power_w_at_fmax: number; throughput_gops: number; tops_per_w: number; energy_per_cycle_pj: number }
+
+function CimPanel() {
+  const [d, setD] = useState<{ rows: CimRow[]; assumptions: string[] } | null>(null);
+  useEffect(() => { fetch("/api/cim/estimates").then((r) => r.json()).then(setD).catch(() => setD(null)); }, []);
+  if (!d) return null;
+  const est = (name: string, value: number, unit: string): Metric => ({ name, value, unit, fidelity: "estimate", source: "Die Studio CIM cost model from SKY130 HD Liberty cells" });
+  return (
+    <section>
+      <h3 style={{ margin: "0 0 6px" }}>Digital compute-in-memory macro <span style={{ fontSize: 11, color: MUTED }}>estimate</span></h3>
+      <p style={{ fontSize: 12, color: INK, maxWidth: 820, margin: "0 0 6px" }}>Weights stay in latches beside the adders; inputs stream one bit per cycle. Counted as if built from SKY130 HD standard cells, so these are upper bounds on area and energy that a custom bit-cell layout would beat. Throughput counts 2 ops per multiply-accumulate.</p>
+      <table style={{ borderCollapse: "collapse", fontSize: 13 }}>
+        <thead><tr>{["Macro", "Rows x cols", "Weight x input bits", "Area", "fmax", "Power at fmax", "Throughput", "Efficiency"].map((h) => <th key={h} style={{ ...cell, color: MUTED }}>{h}</th>)}</tr></thead>
+        <tbody>{d.rows.map((r) => <tr key={r.config.name}><td style={cell}>{r.config.name}</td><td style={cell}>{r.config.rows} x {r.config.cols}</td><td style={cell}>{r.config.w_bits} x {r.config.x_bits}</td>
+          <td style={cell}><MetricChip m={est("area", r.area_um2, "um^2")} /></td><td style={cell}><MetricChip m={est("fmax", r.fmax_mhz, "MHz")} /></td>
+          <td style={cell}><MetricChip m={est("power", r.power_w_at_fmax, "W")} /></td><td style={cell}><MetricChip m={est("throughput", r.throughput_gops, "GOP/s")} /></td>
+          <td style={cell}><MetricChip m={est("efficiency", r.tops_per_w, "TOPS/W")} /></td></tr>)}</tbody>
+      </table>
+      <ul style={{ fontSize: 12, color: MUTED, maxWidth: 820 }}>{d.assumptions.map((a) => <li key={a}>{a}</li>)}</ul>
+    </section>
+  );
+}
+
 export function Compare() {
   const [rows, setRows] = useState<CompareRow[]>([]);
   const [sel, setSel] = useState("");
@@ -113,6 +136,7 @@ export function Compare() {
           <p style={{ fontSize: 12, color: MUTED, maxWidth: 800 }}>Assumptions: {rf.assumptions}. Cycle counts come from the array's schedule, which equals the simulated schedule length (tested).</p>
         </>}
       </section>
+      <CimPanel />
     </div>
   );
 }

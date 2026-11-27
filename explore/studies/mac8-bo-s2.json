@@ -1,0 +1,143 @@
+{
+ "name": "mac8-bo-s2",
+ "design": "designs/mac8",
+ "strategy": "bo",
+ "budget": 24,
+ "batch": 6,
+ "seed": 2,
+ "evaluations": [
+  {
+   "key": "r1-0",
+   "round": 1,
+   "settings": {
+    "CLOCK_PERIOD": 6.139,
+    "CORE_UTILIZATION": 33,
+    "PLACE_DENSITY": 0.584
+   },
+   "u": [
+    0.2616121342493164,
+    0.2984911434141233,
+    0.8142257405942803
+   ],
+   "github_run": null,
+   "run_id": null,
+   "admitted": false,
+   "refusal": null,
+   "objectives": null,
+   "setup_wns": null,
+   "flow_seconds": null
+  },
+  {
+   "key": "r1-1",
+   "round": 1,
+   "settings": {
+    "CLOCK_PERIOD": 4.103,
+    "CORE_UTILIZATION": 47,
+    "PLACE_DENSITY": 0.702
+   },
+   "u": [
+    0.0919159421350969,
+    0.600100525965654,
+    0.7285605268117946
+   ],
+   "github_run": null,
+   "run_id": null,
+   "admitted": false,
+   "refusal": null,
+   "objectives": null,
+   "setup_wns": null,
+   "flow_seconds": null
+  },
+  {
+   "key": "r1-2",
+   "round": 1,
+   "settings": {
+    "CLOCK_PERIOD": 5.255,
+    "CORE_UTILIZATION": 22,
+    "PLACE_DENSITY": 0.339
+   },
+   "u": [
+    0.18790107336660344,
+    0.05514662733306819,
+    0.2749693679060381
+   ],
+   "github_run": null,
+   "run_id": null,
+   "admitted": false,
+   "refusal": null,
+   "objectives": null,
+   "setup_wns": null,
+   "flow_seconds": null
+  },
+  {
+   "key": "r1-3",
+   "round": 1,
+   "settings": {
+    "CLOCK_PERIOD": 10.889,
+    "CORE_UTILIZATION": 45,
+    "PLACE_DENSITY": 0.538
+   },
+   "u": [
+    0.6574330148755926,
+    0.562265662780428,
+    0.15006226330533612
+   ],
+   "github_run": null,
+   "run_id": null,
+   "admitted": false,
+   "refusal": null,
+   "objectives": null,
+   "setup_wns": null,
+   "flow_seconds": null
+  },
+  {
+   "key": "r1-4",
+   "round": 1,
+   "settings": {
+    "CLOCK_PERIOD": 8.192,
+    "CORE_UTILIZATION": 50,
+    "PLACE_DENSITY": 0.656
+   },
+   "u": [
+    0.43263079080478717,
+    0.6692972985745202,
+    0.4227846732701278
+   ],
+   "github_run": null,
+   "run_id": null,
+   "admitted": false,
+   "refusal": null,
+   "objectives": null,
+   "setup_wns": null,
+   "flow_seconds": null
+  },
+  {
+   "key": "r1-5",
+   "round": 1,
+   "settings": {
+    "CLOCK_PERIOD": 10.598,
+    "CORE_UTILIZATION": 64,
+    "PLACE_DENSITY": 0.861
+   },
+   "u": [
+    0.6331843992741164,
+    0.9674359524936766,
+    0.6830648223096253
+   ],
+   "github_run": null,
+   "run_id": null,
+   "admitted": false,
+   "refusal": null,
+   "objectives": null,
+   "setup_wns": null,
+   "flow_seconds": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "github_run": 45981030667,
+   "status": "running"
+  }
+ ]
+}

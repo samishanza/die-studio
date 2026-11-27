@@ -23,31 +23,64 @@ function Legend({ strategies }: { strategies: string[] }) {
   </div>;
 }
 
-function HvChart({ studies }: { studies: Study[] }) {
-  const W = 440, H = 220, p = { l: 48, r: 90, t: 20, b: 32 };
-  const n = Math.max(...studies.map((s) => s.hv_curve.length), 1);
-  const hi = Math.max(...studies.flatMap((s) => s.hv_curve), 1e-6);
+interface Summary {
+  final: Record<string, { mean: number; sd: number; values: number[]; seeds: number }>;
+  tests: Record<string, { U: number; p_one_sided: number }>;
+  runs_to_reach: Record<string, Record<string, (number | null)[]>>;
+  curves: Record<string, number[][]>;
+}
+
+function HvBand({ sum }: { sum: Summary }) {
+  const W = 460, H = 230, p = { l: 48, r: 100, t: 20, b: 32 };
+  const keys = ["grid", "random", "bo"].filter((k) => sum.curves[k]?.length);
+  const n = Math.max(...keys.map((k) => sum.curves[k][0].length), 1);
+  const hi = Math.max(...keys.flatMap((k) => sum.curves[k].flat()), 1e-6);
   const X = (i: number) => p.l + (i / Math.max(n - 1, 1)) * (W - p.l - p.r);
   const Y = (v: number) => H - p.b - (v / hi) * (H - p.t - p.b);
+  const stat = (k: string) => Array.from({ length: n }, (_, i) => {
+    const v = sum.curves[k].map((c) => c[i]);
+    return { mean: v.reduce((a, b) => a + b, 0) / v.length, lo: Math.min(...v), hi: Math.max(...v) };
+  });
   const [hover, setHover] = useState<number | null>(null);
+  const ends = keys.map((k) => ({ k, y: Y(stat(k)[n - 1].mean) + 4 })).sort((a, b) => a.y - b.y);
+  for (let i = 1; i < ends.length; i++) ends[i].y = Math.max(ends[i].y, ends[i - 1].y + 13);
   return (
-    <svg width={W} height={H} role="img" aria-label="Hypervolume against evaluations"
+    <svg width={W} height={H} role="img" aria-label="Hypervolume against evaluations, mean and range over seeds"
       onMouseMove={(e) => { const r = (e.currentTarget as SVGSVGElement).getBoundingClientRect(); const i = Math.round(((e.clientX - r.left - p.l) / (W - p.l - p.r)) * (n - 1)); setHover(i >= 0 && i < n ? i : null); }}
       onMouseLeave={() => setHover(null)}>
-      <text x={p.l} y={12} fill={INK} fontSize={12}>Hypervolume of the admitted Pareto front</text>
+      <text x={p.l} y={12} fill={INK} fontSize={12}>Hypervolume: mean over seeds, band = min to max</text>
       {[0, hi / 2, hi].map((v) => <g key={v}><line x1={p.l} x2={W - p.r} y1={Y(v)} y2={Y(v)} stroke={GRID} /><text x={p.l - 6} y={Y(v) + 3} fill={MUTED} fontSize={10} textAnchor="end">{v.toFixed(3)}</text></g>)}
       {[1, Math.ceil(n / 2), n].map((v) => <text key={v} x={X(v - 1)} y={H - p.b + 14} fill={MUTED} fontSize={10} textAnchor="middle">{v}</text>)}
       <text x={(W - p.r + p.l) / 2} y={H - 4} fill={MUTED} fontSize={11} textAnchor="middle">flow evaluations</text>
-      {studies.map((s) => <polyline key={s.name} points={s.hv_curve.map((v, i) => `${X(i)},${Y(v)}`).join(" ")} fill="none" stroke={COLOR[s.strategy] ?? MUTED} strokeWidth={2} />)}
-      {(() => {  // end labels, pushed apart so close final values stay readable
-        const ends = studies.filter((s) => s.hv_curve.length).map((s) => ({ s, y: Y(s.hv_curve[s.hv_curve.length - 1]) + 4 }))
-          .sort((a, b) => a.y - b.y);
-        for (let i = 1; i < ends.length; i++) ends[i].y = Math.max(ends[i].y, ends[i - 1].y + 13);
-        return ends.map(({ s, y }) => <text key={s.name} x={X(s.hv_curve.length - 1) + 6} y={y} fill={INK} fontSize={11}>{LABEL[s.strategy] ?? s.strategy}</text>);
-      })()}
+      {keys.map((k) => { const st = stat(k); return <g key={k}>
+        <path d={`M${st.map((q, i) => `${X(i)},${Y(q.hi)}`).join(" L")} L${st.map((q, i) => `${X(i)},${Y(q.lo)}`).reverse().join(" L")} Z`} fill={COLOR[k]} fillOpacity={0.15} />
+        <polyline points={st.map((q, i) => `${X(i)},${Y(q.mean)}`).join(" ")} fill="none" stroke={COLOR[k]} strokeWidth={2} />
+      </g>; })}
+      {ends.map(({ k, y }) => <text key={k} x={X(n - 1) + 6} y={y} fill={INK} fontSize={11}>{LABEL[k]} ({sum.curves[k].length})</text>)}
       {hover !== null && <g><line x1={X(hover)} x2={X(hover)} y1={p.t} y2={H - p.b} stroke={MUTED} />
-        {studies.map((s, k) => s.hv_curve[hover] !== undefined && <text key={s.name} x={Math.min(X(hover) + 6, W - p.r - 80)} y={p.t + 14 + 13 * k} fill={INK} fontSize={11}>{LABEL[s.strategy]}: {s.hv_curve[hover].toFixed(4)}</text>)}</g>}
+        {keys.map((k, j) => <text key={k} x={Math.min(X(hover) + 6, W - p.r - 90)} y={p.t + 14 + 13 * j} fill={INK} fontSize={11}>{LABEL[k]}: {stat(k)[hover].mean.toFixed(4)}</text>)}</g>}
     </svg>
+  );
+}
+
+function StatsTable({ sum }: { sum: Summary }) {
+  const keys = ["grid", "random", "bo"].filter((k) => sum.final[k]);
+  const targets = Object.keys(sum.runs_to_reach[keys[0]] ?? {});
+  const med = (v: (number | null)[]) => { const ok = v.filter((x): x is number => x !== null).sort((a, b) => a - b); return ok.length ? `${ok[Math.floor((ok.length - 1) / 2)]}${ok.length < v.length ? ` (${v.length - ok.length} never)` : ""}` : "never"; };
+  return (
+    <div style={{ display: "grid", gap: 8 }}>
+      <table style={{ borderCollapse: "collapse", fontSize: 12 }}>
+        <thead><tr>{["Strategy", "Seeds", "Final hypervolume (mean ± sd)", ...targets.map((t) => `Runs to reach ${t} (median)`)].map((h) => <th key={h} style={{ ...cell, color: MUTED }}>{h}</th>)}</tr></thead>
+        <tbody>{keys.map((k) => <tr key={k}><td style={cell}><span style={{ color: COLOR[k] }}>●</span> {LABEL[k]}</td><td style={cell}>{sum.final[k].seeds}</td>
+          <td style={cell}>{sum.final[k].mean.toFixed(4)} ± {sum.final[k].sd.toFixed(4)}</td>
+          {targets.map((t) => <td key={t} style={cell}>{med(sum.runs_to_reach[k][t])}</td>)}</tr>)}</tbody>
+      </table>
+      <table style={{ borderCollapse: "collapse", fontSize: 12 }}>
+        <thead><tr>{["Claim", "U", "one-sided p (exact)"].map((h) => <th key={h} style={{ ...cell, color: MUTED }}>{h}</th>)}</tr></thead>
+        <tbody>{["bo>random", "bo>grid", "random>grid"].filter((t) => sum.tests[t]).map((t) => { const [a, b] = t.split(">"); return (
+          <tr key={t}><td style={cell}>{LABEL[a]} ends higher than {LABEL[b]}</td><td style={cell}>{sum.tests[t].U}</td><td style={cell}>{sum.tests[t].p_one_sided.toFixed(3)}</td></tr>); })}</tbody>
+      </table>
+    </div>
   );
 }
 
@@ -82,9 +115,12 @@ function Projection({ studies, yKey, yLabel, yFmt }: { studies: Study[]; yKey: "
 export function DesignSpace() {
   const [studies, setStudies] = useState<Study[]>([]);
   const [ml, setMl] = useState<Ml | null>(null);
+  const [sum, setSum] = useState<Summary | null>(null);
+  const [only, setOnly] = useState("");
   const [err, setErr] = useState("");
   useEffect(() => {
     fetch("/api/explore/studies").then((r) => r.json()).then(setStudies).catch((e) => setErr(String(e)));
+    fetch("/api/explore/summary").then((r) => r.json()).then(setSum).catch(() => setSum(null));
     fetch("/api/explore/ml").then((r) => (r.ok ? r.json() : null)).then(setMl).catch(() => setMl(null));
   }, []);
   if (err) return <p style={{ color: BAD }}>{err}</p>;
@@ -98,16 +134,19 @@ export function DesignSpace() {
         <p style={{ fontSize: 12, color: MUTED, margin: 0, maxWidth: 900 }}>Each point is a full RTL-to-GDS run of mac8 on GitHub with one setting of clock period, core utilisation and placement density. Objectives (clock period, total power, die area; all smaller is better) come from OpenROAD/OpenSTA's finish report (signoff-tool). A point counts only if the gate admits it (timing met, DRC clean, LVS match). Strategies only propose; the flow decides. {ss.reduce((t, s) => t + s.evaluations.length, 0)} runs, about {minutes.toFixed(0)} runner minutes.</p>
         <Legend strategies={ss.map((s) => s.strategy)} />
         <div style={{ display: "flex", gap: 20, flexWrap: "wrap" }}>
-          <HvChart studies={ss} />
+          {sum && <HvBand sum={sum} />}
           <Projection studies={ss} yKey="power_w" yLabel="Total power" yFmt={(v) => `${(v * 1e6).toFixed(0)} µW`} />
           <Projection studies={ss} yKey="die_area_um2" yLabel="Die area" yFmt={(v) => `${(v / 1000).toFixed(1)}k µm²`} />
         </div>
         <p style={{ fontSize: 12, color: MUTED, margin: 0 }}>Hypervolume is the share of the box up to the reference point ({ss[0].reference[0]} ns, {(ss[0].reference[1] * 1e3).toFixed(1)} mW, {ss[0].reference[2].toLocaleString()} µm², fixed before any run) that the admitted points dominate; computed by Die Studio (educational).</p>
+        {sum && <StatsTable sum={sum} />}
+        <label style={{ fontSize: 12 }}>Evaluations of <select value={only} onChange={(e) => setOnly(e.target.value)}>
+          <option value="">every study</option>{ss.map((s) => <option key={s.name} value={s.name}>{s.name}</option>)}</select></label>
         <table style={{ borderCollapse: "collapse", fontSize: 12 }}>
           <thead><tr>{["Strategy", "Point", "Clock (ns)", "Util %", "Density", "Gate", "Setup WNS", "Power", "Die area", "Run"].map((h) => <th key={h} style={{ ...cell, color: MUTED }}>{h}</th>)}</tr></thead>
-          <tbody>{ss.flatMap((s) => s.evaluations.map((e) => (
+          <tbody>{ss.filter((s) => !only || s.name === only).flatMap((s) => s.evaluations.map((e) => (
             <tr key={`${s.name}-${e.key}`}>
-              <td style={cell}><span style={{ color: COLOR[s.strategy] }}>●</span> {LABEL[s.strategy]}</td><td style={cell}>{e.key}{e.on_front ? " · front" : ""}</td>
+              <td style={cell}><span style={{ color: COLOR[s.strategy] }}>●</span> {s.name}</td><td style={cell}>{e.key}{e.on_front ? " · front" : ""}</td>
               <td style={cell}>{e.settings.CLOCK_PERIOD}</td><td style={cell}>{e.settings.CORE_UTILIZATION}</td><td style={cell}>{e.settings.PLACE_DENSITY}</td>
               <td style={{ ...cell, color: e.admitted ? "#3fb950" : BAD }}>{e.admitted ? "admitted" : e.refusal}</td>
               <td style={cell}>{e.setup_wns?.toFixed(3) ?? "—"}</td>
