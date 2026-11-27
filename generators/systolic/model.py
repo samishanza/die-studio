@@ -23,12 +23,13 @@ class WSModel:
     def step(self, load: bool, en: bool, a_west, w_north) -> np.ndarray:
         """One clock edge. Returns psum_south after the edge."""
         R, C = self.rows, self.cols
+        w_old = self.w  # every register updates on the same edge: compute uses the weights held before it
         if load:
             self.w = np.vstack([np.asarray(w_north, dtype=np.int64)[None, :], self.w[:-1]])
         if en:
             a_in = np.hstack([np.asarray(a_west, dtype=np.int64)[:, None], self.a[:, :-1]])
             psum_in = np.vstack([np.zeros((1, C), dtype=np.int64), self.psum[:-1]])
-            self.psum = psum_in + a_in * self.w
+            self.psum = psum_in + a_in * w_old
             self.a = a_in
         return self.psum[R - 1].copy()
 

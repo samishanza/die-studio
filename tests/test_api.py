@@ -93,3 +93,50 @@ def test_sources_only_writes_files_the_design_names(repo):
 def test_runs_without_extract_say_so(repo):
     r = client(repo).get("/api/runs/20261127T000000Z-mac8-sky130/heatmaps")
     assert r.status_code == 404 and "extract" in r.json()["detail"]
+
+
+def _signoff_run(repo):
+    """Lay the real mac8 sign-off fixture out as a run folder, the way the flow writes it."""
+    import gzip
+    sig = FX / "orfs-mac8-signoff"
+    run = repo / "runs" / "github" / "123" / "20261127T000000Z-mac8-sky130"
+    base = run / "orfs" / "results" / "sky130hd" / "mac8" / "base"
+    logs = run / "orfs" / "logs" / "sky130hd" / "mac8" / "base"
+    ext = run / "orfs" / "reports" / "sky130hd" / "mac8" / "base" / "die_extract"
+    for d in (base, logs, ext):
+        d.mkdir(parents=True, exist_ok=True)
+    for name in ("6_final.v", "6_final.spef", "6_final.def", "1_2_yosys.v"):
+        (base / name).write_bytes(gzip.decompress((sig / f"{name}.gz").read_bytes()))
+    for name in ("6_final.sdc", "1_synth.sdc"):
+        shutil.copy(sig / name, base / name)
+    for name in ("6_report.json", "5_1_grt.json", "5_2_route.json"):
+        shutil.copy(sig / name, logs / name)
+    for name in ("power.txt", "instance_slack.tsv", "heatmap_Routing.csv"):
+        shutil.copy(sig / name, ext / name)
+    return run.name
+
+
+def test_engine_endpoints_put_ours_beside_the_tool(repo):
+    rid = _signoff_run(repo)
+    c = client(repo)
+    assert [r["run_id"] for r in c.get("/api/engines/runs").json()] == [rid]
+    sta = c.get(f"/api/runs/{rid}/engines/sta").json()
+    assert sta["ours"]["setup_wns"]["fidelity"] == "educational" and sta["ref"]["setup_wns"]["fidelity"] == "signoff-tool"
+    assert abs(sta["agreement"]["setup_wns"]) < 0.05
+    pw = c.get(f"/api/runs/{rid}/engines/power").json()
+    assert abs(pw["agreement"]["Total"]) < 0.05
+    rt = c.get(f"/api/runs/{rid}/engines/router").json()
+    assert rt["ref_grt"]["fidelity"] == "estimate" and rt["ref_routed"]["fidelity"] == "signoff-tool"
+    sy = c.get(f"/api/runs/{rid}/engines/synth?adder=ripple&goal=area").json()
+    assert sy["equivalence"]["mismatches"] == 0 and sy["ref"]["wns"]["fidelity"] == "educational"
+    # cached: the second call is read back, not recomputed
+    assert c.get(f"/api/runs/{rid}/engines/sta").json()["seconds"] == sta["seconds"]
+
+
+def test_engine_parameters_are_validated(repo):
+    rid = _signoff_run(repo)
+    c = client(repo)
+    assert c.get(f"/api/runs/{rid}/engines/power?model=magic").status_code == 422
+    assert c.get(f"/api/runs/{rid}/engines/router?adjustment=0.99").status_code == 422
+    assert c.get(f"/api/runs/{rid}/engines/synth?adder=carry_save").status_code == 422
+    assert c.get("/api/runs/nope/engines/sta").status_code == 404

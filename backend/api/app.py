@@ -13,6 +13,7 @@ from fastapi.responses import FileResponse, PlainTextResponse, Response
 from pydantic import BaseModel
 
 from backend.api.jobs import JobPool
+from backend.engines import compare as engines
 from backend.flow.design import Design
 from backend.flow.stages import ORFS_STAGES
 from backend.geometry.layout import build_layout
@@ -215,6 +216,54 @@ def create_app(repo: Path = REPO, pool: JobPool | None = None) -> FastAPI:
             raise HTTPException(400, f"{path} is not a source of {name}")
         (folder / path).write_text(edit.text)
         return {"saved": path, "bytes": len(edit.text.encode())}
+
+    # --- educational engines beside the real tools (Phase 5) ---------------------------------------------------
+    def engine_files(run_id: str) -> engines.RunFiles:
+        try:
+            return engines.RunFiles(run_folder(run_id), cache)
+        except FileNotFoundError as e:
+            raise HTTPException(404, str(e)) from e
+
+    def engine_call(fn, *args, **kw):
+        try:
+            return fn(*args, **kw)
+        except FileNotFoundError as e:
+            raise HTTPException(404, str(e)) from e
+        except (ValueError, NotImplementedError) as e:
+            raise HTTPException(422, str(e)) from e
+
+    @app.get("/api/engines/runs")
+    def engine_runs():
+        out = []
+        for rid, folder in sorted(find_runs(runs_dir).items(), reverse=True):
+            base = sorted((folder / "orfs" / "results").glob("*/*/base"))
+            if base and (base[0] / "6_final.v").exists() and (base[0] / "6_final.spef").exists():
+                has_extract = bool(sorted((folder / "orfs" / "reports").glob("*/*/base/die_extract")))
+                out.append({"run_id": rid, "design": base[0].parent.name, "extract": has_extract})
+        return out
+
+    @app.get("/api/runs/{run_id}/engines/sta")
+    def engine_sta(run_id: str):
+        return engine_call(engines.sta_compare, engine_files(run_id))
+
+    @app.get("/api/runs/{run_id}/engines/power")
+    def engine_power(run_id: str, model: str = "zero_delay"):
+        return engine_call(engines.power_compare, engine_files(run_id), model)
+
+    @app.get("/api/runs/{run_id}/engines/placer")
+    def engine_placer(run_id: str):
+        return engine_call(engines.placer_compare, engine_files(run_id))
+
+    @app.get("/api/runs/{run_id}/engines/router")
+    def engine_router(run_id: str, adjustment: float = 0.5):
+        return engine_call(engines.router_compare, engine_files(run_id), round(adjustment, 2))
+
+    @app.get("/api/runs/{run_id}/engines/synth")
+    def engine_synth(run_id: str, adder: str = "prefix", goal: str = "delay"):
+        rf = engine_files(run_id)
+        folder = design_folder(rf.design)
+        d, _ = Design.load(folder)
+        return engine_call(engines.synth_compare, rf, folder, list(d.sources), d.top, adder, goal)
 
     @app.post("/api/jobs")
     async def start_job(req: JobRequest):

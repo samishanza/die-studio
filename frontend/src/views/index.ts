@@ -11,6 +11,7 @@ export const VIEWS = [
   { id: "dse", label: "Design Space", phase: 6 },
   { id: "dataflow", label: "Dataflow", phase: 4 },
   { id: "compare", label: "Compare & Roofline", phase: 4 },
+  { id: "engines", label: "Engines vs Tools", phase: 5 },
 ] as const;
 
 export type ViewId = (typeof VIEWS)[number]["id"];

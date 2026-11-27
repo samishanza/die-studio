@@ -11,7 +11,7 @@ export function fmt(v: number, unit: string): string {
   if (unit === "1" && v <= 1 && v > 0 && !Number.isInteger(v)) return `${(v * 100).toFixed(1)}%`;
   if (unit === "bool") return v === 1 ? "match" : "MISMATCH";
   const s = Math.abs(v) >= 1000 ? v.toFixed(0) : Number(v.toPrecision(4)).toString();
-  return unit === "1" ? s : `${s} ${unit === "um^2" ? "µm²" : unit}`;
+  return unit === "1" ? s : `${s} ${unit === "um^2" ? "µm²" : unit === "um" ? "µm" : unit}`;
 }
 
 /** Every number is shown with its fidelity tag and its source on hover. */

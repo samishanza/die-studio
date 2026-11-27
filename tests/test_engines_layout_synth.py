@@ -134,3 +134,26 @@ def test_mapping_is_correct_and_timed(rtl, lib):
     # measured: area 3616 vs 3762 um^2, zero-wire setup slack 9.69 vs 10.79 ns at 20 ns
     assert m.area < 1.2 * abc_area
     assert ours.setup_wns > 0
+
+
+def test_ws4x4_gates_match_the_array_model_cycle_by_cycle():
+    """Bit-blasts the generated 4x4 array and steps it against WSModel with random load/en, including both at
+    once (this test found the model using the new weight on such cycles; the hardware uses the old one)."""
+    from generators.systolic.model import WSModel
+
+    ports, cells = synth.flatten(synth.read_rtl([REPO / "designs/ws4x4/src/ws4x4.v"], "ws4x4"), "ws4x4")
+    d = synth.bitblast(ports, cells)
+    model, state, rnd, aw = WSModel(4, 4), {}, random.Random(11), 18
+
+    def pack(xs):
+        return sum((x & 0xFF) << (8 * k) for k, x in enumerate(xs))
+
+    for _ in range(60):
+        a = [rnd.randrange(-128, 128) for _ in range(4)]
+        w = [rnd.randrange(-128, 128) for _ in range(4)]
+        load, en = rnd.random() < 0.3, rnd.random() < 0.8
+        _, state = synth.simulate(d, {"a_west": pack(a), "w_north": pack(w), "load": load, "en": en, "rst": 0}, state)
+        want = model.step(load, en, a, w)
+        out, _ = synth.simulate(d, {"rst": 0}, state)
+        got = [(out["psum_south"] >> (aw * k)) & ((1 << aw) - 1) for k in range(4)]
+        assert got == [int(x) & ((1 << aw) - 1) for x in want]
