@@ -47,7 +47,7 @@ were repaired from their manifests.
 
 The single-seed result above was not enough to trust, so each strategy was rerun with seeds 2-5 (same budget of 24
 runs in rounds of 6). Random and BO draw new points per seed; for grid, seeds 2-5 shift the whole lattice by a
-seeded random fraction of a cell, since a fixed grid has no variance. 60 studies' worth of points: 360 flow runs,
+seeded random fraction of a cell, since a fixed grid has no variance. 12 new studies: 288 more flow runs (360 in all),
 48 more batch jobs, 467 runner minutes.
 
 | strategy | final hypervolume, mean +- sd (5 seeds) | per seed | refused runs per study | fastest admitted clock |

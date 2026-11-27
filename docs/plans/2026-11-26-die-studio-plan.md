@@ -216,4 +216,4 @@ None open. Answered 2026-11-26: D3 delegated (GitHub-hosted runner), Python 3.11
   footprint, 2-5% less wirelength, bonds counted per crossing net. Estimate.
 - Fixed: CI sim check could never fail (negated grep under bash -e); netlist reader handles buses and
   concatenations; LEF shapes snapped to the 5 nm grid (DRT-0320).
-- Notes: `docs/research/2026-11-27-cim-and-3d.md`. 136 Python tests.
+- Notes: `docs/research/2026-11-27-cim-and-3d.md`. 135 Python tests.
