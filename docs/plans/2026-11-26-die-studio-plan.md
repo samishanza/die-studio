@@ -115,3 +115,32 @@ None open. Answered 2026-11-26: D3 delegated (GitHub-hosted runner), Python 3.11
 - 41 Python tests (parsers and layout on real fixtures, API incl. path traversal and WebSocket streaming).
 - Not done: frame-rate measurement (Phase 3 acceptance, with Layout3D); RTL editor and Floorplan views are listed for
   Phase 2 in `views/index.ts` but the plan's Phase 2 scope did not include them; they move to Phase 3.
+
+### Phase 3 (2026-11-27): Layout3D, heatmaps, flythrough, waves (+ RTL editor, Floorplan)
+- New flow stages: `sim` (cocotb + Icarus on the runner, VCD into the run folder; the gate refuses failed or empty
+  simulations) and `extract` (`backend/flow/tcl/extract.tcl` in the ORFS image: OpenSTA paths as JSON and text,
+  per-instance slack and power, power groups, PDNSim IR drop, and OpenROAD heatmaps Placement, Routing, RUDY, Power,
+  IRDrop, Pin). Every step is wrapped in `catch`; all 13 succeed on this image.
+- Layer heights: SKY130 metal stack from the PDK's own figure (`backend/pdk/sky130hd/stack.json`, source and
+  derivation recorded); vias span the gaps between conductors.
+- Views: Layout3D (one instanced draw per layer, custom shader, true-to-scale or exaggerated heights, frame-rate
+  benchmark), heatmap and per-cell slack/power overlays in Layout2D (RUDY tagged `estimate`), Timing (10 worst setup
+  or hold paths, pin table) with a critical-path flythrough in 3D, Waves (canvas VCD viewer), Power (groups and top
+  cells), Floorplan (die, core, rows, IO pins, density), RTL editor (Monaco bundled locally, writes only files the
+  design names).
+- New design `designs/array4x4`: hand-written output-stationary 4x4 systolic array (stand-in for the Phase 4
+  generator) with a cycle-accurate Python model; cocotb GEMM tests pass against the model and against A @ B.
+- Acceptance:
+  - 60 fps on this M2 (Chrome, 6 s orbit, every frame timed): mac8 62,644 boxes, mean 60.0 fps, 5th percentile
+    56.5 fps; array4x4 1,148,001 boxes, mean 60.0 fps, 5th percentile 57.5 fps. The display refresh caps at 60.
+  - Flythrough works (path drawn over the stack, camera above it, arrival time per pin).
+  - Heatmaps match reports (tests): Power heatmap sums to the reported total (mac8 184.493 vs 184.499 uW; array
+    3221.105 vs 3221.133 uW); Placement heatmap area equals stdcell area (4077.67 vs 4077.66; 73425.8 vs 73430.4
+    um^2); IR-drop heatmap maximum equals the reported worst drop (76.643 uV); instance power sums to the total.
+- array4x4 (GitHub run 45937713085): admitted; 25,027 instances, 73,430 um^2, 43.7% utilisation, setup WNS +9.79 ns,
+  hold WNS +0.48 ns at 20 ns, 3.22 mW, 0 DRC, LVS match; route 469 s, whole flow about 11 min.
+- Not done / caveats: power uses default switching activity, not the simulation VCD (RTL net names do not match the
+  gate-level netlist; needs gate-level simulation); the flythrough tube joins pin positions and is not the routed
+  wire; the Schematic view is still unbuilt (not in the Phase 3 plan); no LOD was needed at these sizes, so none
+  was added (revisit for 16x16).
+- 58 Python tests.

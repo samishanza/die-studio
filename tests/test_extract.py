@@ -80,3 +80,20 @@ def test_vcd_reads_mac8_signals(tmp_path):
     assert len(clk["changes"]) > 4000  # >2000 cycles of a 10 ns clock
     acc = next(s for s in v["signals"] if s["name"] == "acc[19:0]")
     assert acc["width"] == 20 and all(set(val) <= set("01xz") for _, val in acc["changes"])
+
+
+ARR = Path(__file__).parent / "fixtures" / "orfs-array4x4-extract"
+
+
+def test_array4x4_heatmaps_match_the_final_report():
+    import json
+
+    rep = json.loads((ARR / "6_report.json").read_text())
+    power = sum(b[4] for b in parse_heatmap(ARR / "heatmap_Power.csv").bins)
+    assert power == pytest.approx(rep["finish__power__total"] * 1e6, rel=1e-4)
+    occupied = sum(area(b) * b[4] / 100 for b in parse_heatmap(ARR / "heatmap_Placement.csv").bins)
+    assert occupied == pytest.approx(rep["finish__design__instance__area__stdcell"], rel=1e-3)
+    ir = parse_heatmap(ARR / "heatmap_IRDrop.csv")
+    assert ir.unit == "uV"
+    worst = rep["finish__design_powergrid__drop__worst__net:VDD__corner:default"]
+    assert max(b[4] for b in ir.bins) == pytest.approx(worst * 1e6, rel=1e-4)
