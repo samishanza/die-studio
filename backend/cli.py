@@ -1,0 +1,99 @@
+"""`die` command line.
+
+  die check                         what this machine can run today
+  die run designs/mac8 --dry-run    show the stage commands without creating a run
+  die run designs/mac8 --executor docker|remote|local [--until synth]
+"""
+
+from __future__ import annotations
+
+import argparse
+import shutil
+import sys
+from pathlib import Path
+
+from backend.flow.design import Design
+from backend.flow.executor import DockerExecutor, LocalExecutor, RemoteExecutor
+from backend.flow.stages import ORFS_STAGES, orfs_command, run_stage
+from backend.store.diskguard import DiskSpaceError, free_gb, require_free
+from backend.store.run import Refusal, Run
+
+REPO = Path(__file__).resolve().parents[1]
+FLOW_NEEDS_GB = 25.0  # image + PDK + a small run (decision D3)
+
+
+def cmd_check(_args) -> int:
+    print(f"free disk: {free_gb(REPO):.1f} GB (flow needs about {FLOW_NEEDS_GB:.0f} GB, floor 5 GB)")
+    for tool in ["docker", "yosys", "verilator", "iverilog", "ssh"]:
+        print(f"{tool:10} {shutil.which(tool) or 'not found'}")
+    return 0
+
+
+def make_executor(args):
+    if args.executor == "docker":
+        return DockerExecutor(REPO)
+    if args.executor == "remote":
+        if not (args.host and args.remote_dir):
+            sys.exit("--executor remote needs --host and --remote-dir")
+        return RemoteExecutor(args.host, args.remote_dir, REPO)
+    return LocalExecutor()
+
+
+def cmd_run(args) -> int:
+    design, folder = Design.load(Path(args.design).resolve())
+    stages = ORFS_STAGES
+    if args.until:
+        names = [s.name for s in stages]
+        if args.until not in names:
+            sys.exit(f"--until must be one of {names}")
+        stages = stages[: names.index(args.until) + 1]
+    ex = make_executor(args)
+    cfg = f"/work/{(folder / design.orfs_config).relative_to(REPO).as_posix()}"
+
+    if args.dry_run:
+        print(f"design {design.name}  hash {design.hash(folder)[:12]}  executor {ex.name}")
+        for st in stages:
+            cmd = orfs_command(st, cfg, "/work/runs/<run-id>/orfs")
+            print(f"[{st.name}{'' if st.verified else ', target unverified'}] {' '.join(ex.wrap(cmd, REPO))}")
+        return 0
+
+    try:
+        require_free(f"start a flow run of {design.name}", FLOW_NEEDS_GB if ex.name == "docker" else 5.0, REPO)
+    except DiskSpaceError as e:
+        print(e, file=sys.stderr)
+        return 2
+
+    run = Run.create(REPO / "runs", design.name, design.pdk, library=design.library,
+                     design_hash=design.hash(folder), executor=ex.name,
+                     image=getattr(ex, "image", None),
+                     parameters={"clock_period_ns": design.clock_period_ns})
+    work_home = f"/work/{(run.folder / 'orfs').relative_to(REPO).as_posix()}"
+    for st in stages:
+        rec = run_stage(run, st, orfs_command(st, cfg, work_home), ex, REPO)
+        print(f"{st.name:10} {rec.status:8} {rec.wall_s or 0:8.1f} s  {rec.log or rec.note}")
+        if rec.status != "ok":
+            run.finish(Refusal(code="stage_failed", reason=f"{st.name}: {rec.note or f'exit {rec.exit_code}'}"))
+            return 1
+    run.finish()
+    print(f"run folder: {run.folder}")
+    return 0
+
+
+def main(argv=None) -> int:
+    p = argparse.ArgumentParser(prog="die")
+    sub = p.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("check").set_defaults(fn=cmd_check)
+    r = sub.add_parser("run")
+    r.add_argument("design")
+    r.add_argument("--executor", choices=["docker", "remote", "local"], default="docker")
+    r.add_argument("--host")
+    r.add_argument("--remote-dir")
+    r.add_argument("--until")
+    r.add_argument("--dry-run", action="store_true")
+    r.set_defaults(fn=cmd_run)
+    args = p.parse_args(argv)
+    return args.fn(args)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

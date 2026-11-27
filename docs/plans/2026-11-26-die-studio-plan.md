@@ -63,3 +63,17 @@ CIM macro as abstract LEF + Liberty, tagged `estimate`; two-tier stacked view.
 - Not done: image pull (refused by disk guard: needs about 25 GB, have 4.6 GB); `npm install`; pre-commit install (not
   on this machine).
 - Next: user answers the three open questions, then Phase 1.
+
+### Phase 1, part 1 (2026-11-26): everything that needs no tools
+- Done: `designs/mac8/` (Verilog MAC with a 20-bit wrapping accumulator, SDC at 50 MHz, ORFS `config.mk`,
+  `design.json`, bit-exact Python reference, cocotb testbench with corner, wrap and random vectors);
+  `backend/store/run.py` (run folders created exclusively, atomic manifest writes, finished manifests read-only);
+  `backend/flow/` (Executor interface with Docker, remote-ssh and local back ends so D3 does not block code; stage
+  runner with disk guard first, logs to files, parser failures recorded); `die check` and `die run` CLI with
+  `--dry-run` and `--until`. 21 tests pass.
+- Measured: `die run designs/mac8` refuses at 3.5 GB free (needs 25 GB) and creates no run folder.
+- Not done, needs tools: running the cocotb testbench (no simulator here); parsers (they must be tested against real
+  tool output saved in `tests/fixtures/`, none exists yet); verifying ORFS paths, `drc`/`lvs` target names and the
+  `config.mk` variables against the pinned image (marked unverified in code).
+- Next: once D3 is answered, run `die run designs/mac8 --until synth`, save the real reports as fixtures, write the
+  Yosys and OpenROAD parsers against them, then continue stage by stage.
