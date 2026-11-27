@@ -19,13 +19,17 @@
     0.07893683553203323,
     0.40063723260319845
    ],
-   "github_run": null,
-   "run_id": null,
+   "github_run": 45981067689,
+   "run_id": "20261127T102200Z-mac8-sky130",
    "admitted": false,
-   "refusal": null,
-   "objectives": null,
-   "setup_wns": null,
-   "flow_seconds": null
+   "refusal": "timing_violated",
+   "objectives": {
+    "clock_period_ns": 3.257,
+    "power_w": 0.00186224,
+    "die_area_um2": 16181.1
+   },
+   "setup_wns": -2.20392,
+   "flow_seconds": 69.026
   },
   {
    "key": "r1-1",
@@ -40,13 +44,17 @@
     0.07893683553203323,
     0.9006372326031984
    ],
-   "github_run": null,
-   "run_id": null,
+   "github_run": 45981067689,
+   "run_id": "20261127T102309Z-mac8-sky130",
    "admitted": false,
-   "refusal": null,
-   "objectives": null,
-   "setup_wns": null,
-   "flow_seconds": null
+   "refusal": "timing_violated",
+   "objectives": {
+    "clock_period_ns": 3.257,
+    "power_w": 0.00187216,
+    "die_area_um2": 16181.1
+   },
+   "setup_wns": -2.2602,
+   "flow_seconds": 59.852000000000004
   },
   {
    "key": "r1-2",
@@ -61,13 +69,17 @@
     0.41227016886536655,
     0.40063723260319845
    ],
-   "github_run": null,
-   "run_id": null,
+   "github_run": 45981067689,
+   "run_id": "20261127T102409Z-mac8-sky130",
    "admitted": false,
-   "refusal": null,
-   "objectives": null,
-   "setup_wns": null,
-   "flow_seconds": null
+   "refusal": "timing_violated",
+   "objectives": {
+    "clock_period_ns": 3.257,
+    "power_w": 0.00172224,
+    "die_area_um2": 10044.0
+   },
+   "setup_wns": -2.22559,
+   "flow_seconds": 58.751999999999995
   },
   {
    "key": "r1-3",
@@ -82,13 +94,17 @@
     0.41227016886536655,
     0.9006372326031984
    ],
-   "github_run": null,
-   "run_id": null,
+   "github_run": 45981067689,
+   "run_id": "20261127T102508Z-mac8-sky130",
    "admitted": false,
-   "refusal": null,
-   "objectives": null,
-   "setup_wns": null,
-   "flow_seconds": null
+   "refusal": "timing_violated",
+   "objectives": {
+    "clock_period_ns": 3.257,
+    "power_w": 0.0017676,
+    "die_area_um2": 10044.0
+   },
+   "setup_wns": -2.27056,
+   "flow_seconds": 60.889
   },
   {
    "key": "r1-4",
@@ -103,13 +119,17 @@
     0.7456035021986999,
     0.40063723260319845
    ],
-   "github_run": null,
-   "run_id": null,
+   "github_run": 45981067689,
+   "run_id": "20261127T102609Z-mac8-sky130",
    "admitted": false,
-   "refusal": null,
-   "objectives": null,
-   "setup_wns": null,
-   "flow_seconds": null
+   "refusal": "timing_violated",
+   "objectives": {
+    "clock_period_ns": 3.257,
+    "power_w": 0.00179622,
+    "die_area_um2": 7305.12
+   },
+   "setup_wns": -2.2194,
+   "flow_seconds": 64.402
   },
   {
    "key": "r1-5",
@@ -124,20 +144,493 @@
     0.7456035021986999,
     0.9006372326031984
    ],
-   "github_run": null,
-   "run_id": null,
+   "github_run": 45981067689,
+   "run_id": "20261127T102714Z-mac8-sky130",
    "admitted": false,
+   "refusal": "timing_violated",
+   "objectives": {
+    "clock_period_ns": 3.257,
+    "power_w": 0.00184938,
+    "die_area_um2": 7305.12
+   },
+   "setup_wns": -2.52608,
+   "flow_seconds": 110.87
+  },
+  {
+   "key": "r2-0",
+   "round": 2,
+   "settings": {
+    "CLOCK_PERIOD": 6.257,
+    "CORE_UTILIZATION": 24,
+    "PLACE_DENSITY": 0.39
+   },
+   "u": [
+    0.2714122917859061,
+    0.07893683553203323,
+    0.40063723260319845
+   ],
+   "github_run": 45982556341,
+   "run_id": "20261127T103248Z-mac8-sky130",
+   "admitted": true,
    "refusal": null,
-   "objectives": null,
-   "setup_wns": null,
-   "flow_seconds": null
+   "objectives": {
+    "clock_period_ns": 6.257,
+    "power_w": 0.000803278,
+    "die_area_um2": 16181.1
+   },
+   "setup_wns": 0.0540896,
+   "flow_seconds": 83.537
+  },
+  {
+   "key": "r2-1",
+   "round": 2,
+   "settings": {
+    "CLOCK_PERIOD": 6.257,
+    "CORE_UTILIZATION": 24,
+    "PLACE_DENSITY": 0.515
+   },
+   "u": [
+    0.2714122917859061,
+    0.07893683553203323,
+    0.9006372326031984
+   ],
+   "github_run": 45982556341,
+   "run_id": "20261127T103411Z-mac8-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "clock_period_ns": 6.257,
+    "power_w": 0.000836417,
+    "die_area_um2": 16181.1
+   },
+   "setup_wns": 0.0577667,
+   "flow_seconds": 84.944
+  },
+  {
+   "key": "r2-2",
+   "round": 2,
+   "settings": {
+    "CLOCK_PERIOD": 6.257,
+    "CORE_UTILIZATION": 39,
+    "PLACE_DENSITY": 0.54
+   },
+   "u": [
+    0.2714122917859061,
+    0.41227016886536655,
+    0.40063723260319845
+   ],
+   "github_run": 45982556341,
+   "run_id": "20261127T103536Z-mac8-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "clock_period_ns": 6.257,
+    "power_w": 0.000707519,
+    "die_area_um2": 10044.0
+   },
+   "setup_wns": 0.0268585,
+   "flow_seconds": 120.619
+  },
+  {
+   "key": "r2-3",
+   "round": 2,
+   "settings": {
+    "CLOCK_PERIOD": 6.257,
+    "CORE_UTILIZATION": 39,
+    "PLACE_DENSITY": 0.665
+   },
+   "u": [
+    0.2714122917859061,
+    0.41227016886536655,
+    0.9006372326031984
+   ],
+   "github_run": 45982556341,
+   "run_id": "20261127T103737Z-mac8-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "clock_period_ns": 6.257,
+    "power_w": 0.000763047,
+    "die_area_um2": 10044.0
+   },
+   "setup_wns": 0.0424922,
+   "flow_seconds": 77.135
+  },
+  {
+   "key": "r2-4",
+   "round": 2,
+   "settings": {
+    "CLOCK_PERIOD": 6.257,
+    "CORE_UTILIZATION": 54,
+    "PLACE_DENSITY": 0.69
+   },
+   "u": [
+    0.2714122917859061,
+    0.7456035021986999,
+    0.40063723260319845
+   ],
+   "github_run": 45982556341,
+   "run_id": "20261127T103854Z-mac8-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "clock_period_ns": 6.257,
+    "power_w": 0.000693238,
+    "die_area_um2": 7305.12
+   },
+   "setup_wns": 0.0384386,
+   "flow_seconds": 75.43600000000002
+  },
+  {
+   "key": "r2-5",
+   "round": 2,
+   "settings": {
+    "CLOCK_PERIOD": 6.257,
+    "CORE_UTILIZATION": 54,
+    "PLACE_DENSITY": 0.815
+   },
+   "u": [
+    0.2714122917859061,
+    0.7456035021986999,
+    0.9006372326031984
+   ],
+   "github_run": 45982556341,
+   "run_id": "20261127T104010Z-mac8-sky130",
+   "admitted": false,
+   "refusal": "timing_violated",
+   "objectives": {
+    "clock_period_ns": 6.257,
+    "power_w": 0.000724273,
+    "die_area_um2": 7305.12
+   },
+   "setup_wns": -0.00211475,
+   "flow_seconds": 138.796
+  },
+  {
+   "key": "r3-0",
+   "round": 3,
+   "settings": {
+    "CLOCK_PERIOD": 9.257,
+    "CORE_UTILIZATION": 24,
+    "PLACE_DENSITY": 0.39
+   },
+   "u": [
+    0.5214122917859061,
+    0.07893683553203323,
+    0.40063723260319845
+   ],
+   "github_run": 45984481252,
+   "run_id": "20261127T104639Z-mac8-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "clock_period_ns": 9.257,
+    "power_w": 0.000447917,
+    "die_area_um2": 16181.1
+   },
+   "setup_wns": 1.77413,
+   "flow_seconds": 65.053
+  },
+  {
+   "key": "r3-1",
+   "round": 3,
+   "settings": {
+    "CLOCK_PERIOD": 9.257,
+    "CORE_UTILIZATION": 24,
+    "PLACE_DENSITY": 0.515
+   },
+   "u": [
+    0.5214122917859061,
+    0.07893683553203323,
+    0.9006372326031984
+   ],
+   "github_run": 45984481252,
+   "run_id": "20261127T104745Z-mac8-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "clock_period_ns": 9.257,
+    "power_w": 0.000463882,
+    "die_area_um2": 16181.1
+   },
+   "setup_wns": 1.75891,
+   "flow_seconds": 67.671
+  },
+  {
+   "key": "r3-2",
+   "round": 3,
+   "settings": {
+    "CLOCK_PERIOD": 9.257,
+    "CORE_UTILIZATION": 39,
+    "PLACE_DENSITY": 0.54
+   },
+   "u": [
+    0.5214122917859061,
+    0.41227016886536655,
+    0.40063723260319845
+   ],
+   "github_run": 45984481252,
+   "run_id": "20261127T104852Z-mac8-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "clock_period_ns": 9.257,
+    "power_w": 0.000429893,
+    "die_area_um2": 10044.0
+   },
+   "setup_wns": 1.79041,
+   "flow_seconds": 66.415
+  },
+  {
+   "key": "r3-3",
+   "round": 3,
+   "settings": {
+    "CLOCK_PERIOD": 9.257,
+    "CORE_UTILIZATION": 39,
+    "PLACE_DENSITY": 0.665
+   },
+   "u": [
+    0.5214122917859061,
+    0.41227016886536655,
+    0.9006372326031984
+   ],
+   "github_run": 45984481252,
+   "run_id": "20261127T104959Z-mac8-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "clock_period_ns": 9.257,
+    "power_w": 0.000408246,
+    "die_area_um2": 10044.0
+   },
+   "setup_wns": 1.7948,
+   "flow_seconds": 66.093
+  },
+  {
+   "key": "r3-4",
+   "round": 3,
+   "settings": {
+    "CLOCK_PERIOD": 9.257,
+    "CORE_UTILIZATION": 54,
+    "PLACE_DENSITY": 0.69
+   },
+   "u": [
+    0.5214122917859061,
+    0.7456035021986999,
+    0.40063723260319845
+   ],
+   "github_run": 45984481252,
+   "run_id": "20261127T105105Z-mac8-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "clock_period_ns": 9.257,
+    "power_w": 0.000407104,
+    "die_area_um2": 7305.12
+   },
+   "setup_wns": 1.83231,
+   "flow_seconds": 65.545
+  },
+  {
+   "key": "r3-5",
+   "round": 3,
+   "settings": {
+    "CLOCK_PERIOD": 9.257,
+    "CORE_UTILIZATION": 54,
+    "PLACE_DENSITY": 0.815
+   },
+   "u": [
+    0.5214122917859061,
+    0.7456035021986999,
+    0.9006372326031984
+   ],
+   "github_run": 45984481252,
+   "run_id": "20261127T105211Z-mac8-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "clock_period_ns": 9.257,
+    "power_w": 0.0004269,
+    "die_area_um2": 7305.12
+   },
+   "setup_wns": 1.83573,
+   "flow_seconds": 68.261
+  },
+  {
+   "key": "r4-0",
+   "round": 4,
+   "settings": {
+    "CLOCK_PERIOD": 12.257,
+    "CORE_UTILIZATION": 24,
+    "PLACE_DENSITY": 0.39
+   },
+   "u": [
+    0.7714122917859061,
+    0.07893683553203323,
+    0.40063723260319845
+   ],
+   "github_run": 45985955422,
+   "run_id": "20261127T105717Z-mac8-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "clock_period_ns": 12.257,
+    "power_w": 0.000338286,
+    "die_area_um2": 16181.1
+   },
+   "setup_wns": 4.17413,
+   "flow_seconds": 55.022999999999996
+  },
+  {
+   "key": "r4-1",
+   "round": 4,
+   "settings": {
+    "CLOCK_PERIOD": 12.257,
+    "CORE_UTILIZATION": 24,
+    "PLACE_DENSITY": 0.515
+   },
+   "u": [
+    0.7714122917859061,
+    0.07893683553203323,
+    0.9006372326031984
+   ],
+   "github_run": 45985955422,
+   "run_id": "20261127T105812Z-mac8-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "clock_period_ns": 12.257,
+    "power_w": 0.000350343,
+    "die_area_um2": 16181.1
+   },
+   "setup_wns": 4.15891,
+   "flow_seconds": 56.809
+  },
+  {
+   "key": "r4-2",
+   "round": 4,
+   "settings": {
+    "CLOCK_PERIOD": 12.257,
+    "CORE_UTILIZATION": 39,
+    "PLACE_DENSITY": 0.54
+   },
+   "u": [
+    0.7714122917859061,
+    0.41227016886536655,
+    0.40063723260319845
+   ],
+   "github_run": 45985955422,
+   "run_id": "20261127T105909Z-mac8-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "clock_period_ns": 12.257,
+    "power_w": 0.000324999,
+    "die_area_um2": 10044.0
+   },
+   "setup_wns": 4.18655,
+   "flow_seconds": 53.849000000000004
+  },
+  {
+   "key": "r4-3",
+   "round": 4,
+   "settings": {
+    "CLOCK_PERIOD": 12.257,
+    "CORE_UTILIZATION": 39,
+    "PLACE_DENSITY": 0.665
+   },
+   "u": [
+    0.7714122917859061,
+    0.41227016886536655,
+    0.9006372326031984
+   ],
+   "github_run": 45985955422,
+   "run_id": "20261127T110003Z-mac8-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "clock_period_ns": 12.257,
+    "power_w": 0.000307345,
+    "die_area_um2": 10044.0
+   },
+   "setup_wns": 4.21027,
+   "flow_seconds": 54.289
+  },
+  {
+   "key": "r4-4",
+   "round": 4,
+   "settings": {
+    "CLOCK_PERIOD": 12.257,
+    "CORE_UTILIZATION": 54,
+    "PLACE_DENSITY": 0.69
+   },
+   "u": [
+    0.7714122917859061,
+    0.7456035021986999,
+    0.40063723260319845
+   ],
+   "github_run": 45985955422,
+   "run_id": "20261127T110057Z-mac8-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "clock_period_ns": 12.257,
+    "power_w": 0.000307462,
+    "die_area_um2": 7305.12
+   },
+   "setup_wns": 4.23231,
+   "flow_seconds": 58.678
+  },
+  {
+   "key": "r4-5",
+   "round": 4,
+   "settings": {
+    "CLOCK_PERIOD": 12.257,
+    "CORE_UTILIZATION": 54,
+    "PLACE_DENSITY": 0.815
+   },
+   "u": [
+    0.7714122917859061,
+    0.7456035021986999,
+    0.9006372326031984
+   ],
+   "github_run": 45985955422,
+   "run_id": "20261127T110156Z-mac8-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "clock_period_ns": 12.257,
+    "power_w": 0.000322413,
+    "die_area_um2": 7305.12
+   },
+   "setup_wns": 4.23573,
+   "flow_seconds": 57.92
   }
  ],
  "rounds": [
   {
    "round": 1,
    "github_run": 45981067689,
-   "status": "running"
+   "status": "done",
+   "wall_minutes": 10.6
+  },
+  {
+   "round": 2,
+   "github_run": 45982556341,
+   "status": "done",
+   "wall_minutes": 13.7
+  },
+  {
+   "round": 3,
+   "github_run": 45984481252,
+   "status": "done",
+   "wall_minutes": 10.6
+  },
+  {
+   "round": 4,
+   "github_run": 45985955422,
+   "status": "done",
+   "wall_minutes": 9.6
   }
  ]
 }

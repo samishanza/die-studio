@@ -36,7 +36,14 @@ def dispatch(repo: Path, workflow: str, inputs: dict[str, str], title: str, *, p
     args = ["workflow", "run", workflow, "--ref", branch]
     for k, v in inputs.items():
         args += ["-f", f"{k}={v}"]
-    _gh(*args)
+    for attempt in range(4):  # a dispatch can fail transiently (GitHub 5xx, network); nothing starts when it does
+        try:
+            _gh(*args)
+            break
+        except subprocess.CalledProcessError as e:
+            if attempt == 3:
+                raise RuntimeError(f"gh workflow run failed four times: {(e.stderr or '').strip()[-300:]}") from e
+            time.sleep(30 * (attempt + 1))
     deadline = time.monotonic() + wait_s
     while time.monotonic() < deadline:
         time.sleep(poll_s)
