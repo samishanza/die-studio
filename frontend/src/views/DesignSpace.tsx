@@ -38,13 +38,13 @@ function HvChart({ studies }: { studies: Study[] }) {
       {[0, hi / 2, hi].map((v) => <g key={v}><line x1={p.l} x2={W - p.r} y1={Y(v)} y2={Y(v)} stroke={GRID} /><text x={p.l - 6} y={Y(v) + 3} fill={MUTED} fontSize={10} textAnchor="end">{v.toFixed(3)}</text></g>)}
       {[1, Math.ceil(n / 2), n].map((v) => <text key={v} x={X(v - 1)} y={H - p.b + 14} fill={MUTED} fontSize={10} textAnchor="middle">{v}</text>)}
       <text x={(W - p.r + p.l) / 2} y={H - 4} fill={MUTED} fontSize={11} textAnchor="middle">flow evaluations</text>
-      {studies.map((s) => {
-        const last = s.hv_curve.length - 1;
-        return <g key={s.name}>
-          <polyline points={s.hv_curve.map((v, i) => `${X(i)},${Y(v)}`).join(" ")} fill="none" stroke={COLOR[s.strategy] ?? MUTED} strokeWidth={2} />
-          {last >= 0 && <text x={X(last) + 6} y={Y(s.hv_curve[last]) + 4} fill={INK} fontSize={11}>{LABEL[s.strategy] ?? s.strategy}</text>}
-        </g>;
-      })}
+      {studies.map((s) => <polyline key={s.name} points={s.hv_curve.map((v, i) => `${X(i)},${Y(v)}`).join(" ")} fill="none" stroke={COLOR[s.strategy] ?? MUTED} strokeWidth={2} />)}
+      {(() => {  // end labels, pushed apart so close final values stay readable
+        const ends = studies.filter((s) => s.hv_curve.length).map((s) => ({ s, y: Y(s.hv_curve[s.hv_curve.length - 1]) + 4 }))
+          .sort((a, b) => a.y - b.y);
+        for (let i = 1; i < ends.length; i++) ends[i].y = Math.max(ends[i].y, ends[i - 1].y + 13);
+        return ends.map(({ s, y }) => <text key={s.name} x={X(s.hv_curve.length - 1) + 6} y={y} fill={INK} fontSize={11}>{LABEL[s.strategy] ?? s.strategy}</text>);
+      })()}
       {hover !== null && <g><line x1={X(hover)} x2={X(hover)} y1={p.t} y2={H - p.b} stroke={MUTED} />
         {studies.map((s, k) => s.hv_curve[hover] !== undefined && <text key={s.name} x={Math.min(X(hover) + 6, W - p.r - 80)} y={p.t + 14 + 13 * k} fill={INK} fontSize={11}>{LABEL[s.strategy]}: {s.hv_curve[hover].toFixed(4)}</text>)}</g>}
     </svg>

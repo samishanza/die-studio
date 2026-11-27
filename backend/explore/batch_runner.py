@@ -47,10 +47,7 @@ def main() -> int:
         p = subprocess.run(cmd, cwd=REPO, text=True, capture_output=True, check=False)  # a failure is recorded
         print(p.stdout[-3000:], p.stderr[-2000:], flush=True)
         m = re.search(r"run folder: (\S+)", p.stdout)
-        folder = Path(m.group(1)).name if m else None
-        if folder is None:  # a failed stage still leaves a folder; find the newest one for this design
-            cands = sorted((REPO / "runs").glob(f"*-{Path(it['design']).name}-*"))
-            folder = cands[-1].name if cands else None
+        folder = Path(m.group(1)).name if m else None  # `die run` prints its folder before the first stage
         results[it["key"]] = {"run_id": folder, "exit": p.returncode, "set": it["set"], "design": it["design"]}
         (REPO / "runs" / f"batch-{tag}.json").write_text(json.dumps(results, indent=1))
     return 0

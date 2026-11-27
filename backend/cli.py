@@ -87,6 +87,7 @@ def cmd_run(args) -> int:
                      image=getattr(ex, "image", None),
                      parameters={"clock_period_ns": settings.get("CLOCK_PERIOD", design.clock_period_ns),
                                  "skipped_stages": args.skip or None, "settings": settings or None})
+    print(f"run folder: {run.folder}", flush=True)  # first, so a failed run can still be found
     work_home = f"/work/{(run.folder / 'orfs').relative_to(REPO).as_posix()}"
     run_sdc = run.folder / "constraint.sdc"
     if "CLOCK_PERIOD" in settings:
@@ -108,7 +109,6 @@ def cmd_run(args) -> int:
     refusal = gate_check(run.manifest) if gated else None
     run.finish(refusal)
     print(f"gate: {'REFUSED ' + refusal.code + ': ' + refusal.reason if refusal else ('admitted' if gated else 'not checked (partial run)')}")
-    print(f"run folder: {run.folder}")
     return 0
 
 
