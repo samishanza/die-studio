@@ -43,6 +43,10 @@ def test_views_parse_and_pins_fit(lib, tmp_path):
     m = macros[cfg.name]
     assert m.cls == "BLOCK" and m.width * m.height >= est["area_um2"] * 0.98
     assert text.count("  PIN ") == sum(w for _, _, w in pin_list(cfg)) + 2  # every bit, plus VPWR and VGND
+    import re
+    for num in re.findall(r"RECT ([-\d. ]+);", text):  # every shape on the 5 nm manufacturing grid
+        for v in num.split():
+            assert abs(float(v) / 0.005 - round(float(v) / 0.005)) < 1e-6, v
     cell = liberty.build(liberty.parse_groups(write_liberty(cfg, est, lib))).cells[cfg.name]
     assert cell.area == pytest.approx(est["area_um2"], rel=1e-3)
     assert any(a.kind == "setup_rising" for a in cell.arcs)

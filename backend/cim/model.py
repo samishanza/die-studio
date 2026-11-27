@@ -166,6 +166,11 @@ def estimate(cfg: CimConfig, lib: Library) -> dict:
 # --- abstract views --------------------------------------------------------------------------------------------------
 
 SITE_W, ROW_H = 0.46, 2.72
+GRID = 0.005  # MANUFACTURINGGRID in the sky130 tech LEF: every LEF coordinate must sit on it
+
+
+def snap(v: float) -> float:
+    return round(round(v / GRID) * GRID, 3)
 
 
 def pin_list(cfg: CimConfig) -> list[tuple[str, str, int]]:
@@ -193,7 +198,7 @@ def write_lef(cfg: CimConfig, est: dict) -> str:
         out = []
         pitch = max(0.92, math.floor((w - 2) / max(len(edge_bits), 1) / 0.46) * 0.46)  # whole met2 tracks
         for k, (name, d) in enumerate(edge_bits):
-            x = 0.92 + k * pitch
+            x = snap(0.92 + k * pitch)
             if x + 0.14 > w:
                 raise ValueError("too many pins for the macro edge; widen the macro")
             y0, y1 = (0.0, 0.48) if y_edge == "bottom" else (h - 0.48, h)
@@ -206,8 +211,8 @@ def write_lef(cfg: CimConfig, est: dict) -> str:
     lines += pins_on(outs, "top")
     for pwr, use, xoff in (("VPWR", "POWER", 0.2), ("VGND", "GROUND", 0.6)):
         lines += [f"  PIN {pwr}", "    DIRECTION INOUT ;", f"    USE {use} ;", "    PORT", "      LAYER met4 ;"]
-        x = xoff * w
-        lines += [f"        RECT {x:.3f} 1.0 {x + 1.6:.3f} {h - 1.0:.3f} ;", "    END", f"  END {pwr}"]
+        x = snap(xoff * w)
+        lines += [f"        RECT {x:.3f} 1.000 {x + 1.6:.3f} {snap(h - 1.0):.3f} ;", "    END", f"  END {pwr}"]
     lines += ["  OBS", "    LAYER li1 ;", f"      RECT 0 0 {w:.2f} {h:.2f} ;", "    LAYER met1 ;",
               f"      RECT 0 0 {w:.2f} {h:.2f} ;", "    LAYER met2 ;", f"      RECT 0.5 0.6 {w - 0.5:.2f} {h - 0.6:.2f} ;",
               "    LAYER met3 ;", f"      RECT 0 0 {w:.2f} {h:.2f} ;", "  END", f"END {cfg.name}", "", "END LIBRARY", ""]

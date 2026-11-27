@@ -757,7 +757,7 @@ MACRO cim_16x4_w4x4
     USE POWER ;
     PORT
       LAYER met4 ;
-        RECT 27.968 1.0 29.568 140.440 ;
+        RECT 27.970 1.000 29.570 140.440 ;
     END
   END VPWR
   PIN VGND
@@ -765,7 +765,7 @@ MACRO cim_16x4_w4x4
     USE GROUND ;
     PORT
       LAYER met4 ;
-        RECT 83.904 1.0 85.504 140.440 ;
+        RECT 83.905 1.000 85.505 140.440 ;
     END
   END VGND
   OBS
