@@ -136,9 +136,11 @@ def cmd_explore(args) -> int:
     else:
         if args.strategy not in STRATEGIES:
             sys.exit(f"--strategy must be one of {STRATEGIES}")
-        if args.design != "designs/mac8":
-            sys.exit("the explorer's search space and reference point are defined for designs/mac8 only")
-        study = Study(args.name, args.design, args.strategy, args.budget, args.batch, args.seed)
+        from backend.explore.spaces import SPACES
+        if args.space not in SPACES:
+            sys.exit(f"--space must be one of {sorted(SPACES)}")
+        study = Study(args.name, f"space:{args.space}", args.strategy, args.budget, args.batch, args.seed,
+                      space=args.space)
     if study.rounds and study.rounds[-1].get("status") == "running":
         sys.exit(f"round {study.rounds[-1]['round']} (GitHub run {study.rounds[-1]['github_run']}) did not finish "
                  "recording; fetch it with `die gh-fetch` and finish the study file by hand")
@@ -186,7 +188,7 @@ def main(argv=None) -> int:
     x = sub.add_parser("explore", help="run a design-space study (each round is a GitHub batch run)")
     x.add_argument("name")
     x.add_argument("--strategy", default="bo")
-    x.add_argument("--design", default="designs/mac8")
+    x.add_argument("--space", default="mac8", help="search space (backend/explore/spaces.py)")
     x.add_argument("--budget", type=int, default=18)
     x.add_argument("--batch", type=int, default=6)
     x.add_argument("--seed", type=int, default=1)

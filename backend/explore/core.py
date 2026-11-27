@@ -21,6 +21,7 @@ class Dim:
     lo: float
     hi: float
     integer: bool = False
+    binned: bool = False  # integer levels with equal shares of the unit interval (a categorical-like choice)
 
 
 @dataclass(frozen=True)
@@ -31,6 +32,10 @@ class Space:
     def decode(self, u: np.ndarray) -> dict[str, float]:
         vals = {}
         for d, x in zip(self.dims, np.clip(u, 0, 1)):
+            if d.binned:
+                levels = int(d.hi - d.lo) + 1
+                vals[d.name] = int(d.lo + min(int(float(x) * levels), levels - 1))
+                continue
             v = d.lo + float(x) * (d.hi - d.lo)
             vals[d.name] = round(v) if d.integer else round(v, 3)
         settings = {k: v for k, v in vals.items() if k != "DENSITY_MARGIN"}

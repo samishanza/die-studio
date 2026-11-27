@@ -9,9 +9,9 @@ const cell: React.CSSProperties = { padding: "4px 8px", borderBottom: `1px solid
 interface Evaluation {
   key: string; round: number; settings: Record<string, number>; github_run: number | null; run_id: string | null;
   admitted: boolean; refusal: string | null; setup_wns: number | null; flow_seconds: number | null; on_front: boolean;
-  objectives: { clock_period_ns: number; power_w: number; die_area_um2: number } | null;
+  objectives: Record<string, number> | null;
 }
-interface Study { name: string; strategy: string; budget: number; batch: number; rounds: { round: number; github_run: number; status: string; wall_minutes?: number }[]; evaluations: Evaluation[]; hv_curve: number[]; reference: number[]; source: string }
+interface Study { name: string; space: string; objectives: string[]; strategy: string; budget: number; batch: number; rounds: { round: number; github_run: number; status: string; wall_minutes?: number }[]; evaluations: Evaluation[]; hv_curve: number[]; reference: number[]; source: string }
 interface MlRow { model: string; test: Record<string, { pearson: number; spearman: number; mae: number; top10_hit: number; gcells: number }> }
 interface Ml { train: string[]; test: string[]; rows: MlRow[]; notes: string[]; fidelity: string; label_source: string }
 
@@ -84,9 +84,12 @@ function StatsTable({ sum }: { sum: Summary }) {
   );
 }
 
+const XLABEL: Record<string, string> = { clock_period_ns: "clock period (ns) ← faster", ns_per_op: "time per operation at peak (ns) ← faster" };
+
 function Projection({ studies, yKey, yLabel, yFmt }: { studies: Study[]; yKey: "power_w" | "die_area_um2"; yLabel: string; yFmt: (v: number) => string }) {
+  const xKey = studies[0]?.objectives[0] ?? "clock_period_ns";
   const W = 400, H = 260, p = { l: 64, r: 12, t: 20, b: 36 };
-  const pts = studies.flatMap((s) => s.evaluations.filter((e) => e.objectives).map((e) => ({ s, e, x: e.objectives!.clock_period_ns, y: e.objectives![yKey] })));
+  const pts = studies.flatMap((s) => s.evaluations.filter((e) => e.objectives).map((e) => ({ s, e, x: e.objectives![xKey], y: e.objectives![yKey] })));
   if (!pts.length) return null;
   const xs = pts.map((q) => q.x), ys = pts.map((q) => q.y);
   const x0 = Math.min(...xs) * 0.9, x1 = Math.max(...xs) * 1.05, y0 = Math.min(...ys) * 0.9, y1 = Math.max(...ys) * 1.05;
@@ -94,14 +97,14 @@ function Projection({ studies, yKey, yLabel, yFmt }: { studies: Study[]; yKey: "
   const Y = (v: number) => H - p.b - ((v - y0) / (y1 - y0)) * (H - p.t - p.b);
   return (
     <svg width={W} height={H} role="img" aria-label={`Clock period against ${yLabel}`}>
-      <text x={p.l} y={12} fill={INK} fontSize={12}>{yLabel} against clock period</text>
-      {[x0, (x0 + x1) / 2, x1].map((v) => <g key={`x${v}`}><line x1={X(v)} x2={X(v)} y1={p.t} y2={H - p.b} stroke={GRID} /><text x={X(v)} y={H - p.b + 14} fill={MUTED} fontSize={10} textAnchor="middle">{v.toFixed(1)}</text></g>)}
+      <text x={p.l} y={12} fill={INK} fontSize={12}>{yLabel} against {xKey === "ns_per_op" ? "time per operation" : "clock period"}</text>
+      {[x0, (x0 + x1) / 2, x1].map((v) => <g key={`x${v}`}><line x1={X(v)} x2={X(v)} y1={p.t} y2={H - p.b} stroke={GRID} /><text x={X(v)} y={H - p.b + 14} fill={MUTED} fontSize={10} textAnchor="middle">{v < 1 ? v.toFixed(3) : v.toFixed(1)}</text></g>)}
       {[y0, (y0 + y1) / 2, y1].map((v) => <g key={`y${v}`}><line x1={p.l} x2={W - p.r} y1={Y(v)} y2={Y(v)} stroke={GRID} /><text x={p.l - 6} y={Y(v) + 3} fill={MUTED} fontSize={10} textAnchor="end">{yFmt(v)}</text></g>)}
-      <text x={(W + p.l) / 2} y={H - 6} fill={MUTED} fontSize={11} textAnchor="middle">clock period (ns) ← faster</text>
+      <text x={(W + p.l) / 2} y={H - 6} fill={MUTED} fontSize={11} textAnchor="middle">{XLABEL[xKey] ?? xKey}</text>
       {pts.map(({ s, e, x, y }) => {
         const c = COLOR[s.strategy] ?? MUTED;
         return <g key={`${s.name}-${e.key}`}>
-          <title>{`${LABEL[s.strategy]} ${e.key}: ${x} ns, ${yFmt(y)}${e.admitted ? "" : ` (refused: ${e.refusal})`}; util ${e.settings.CORE_UTILIZATION}%, density ${e.settings.PLACE_DENSITY}`}</title>
+          <title>{`${LABEL[s.strategy]} ${e.key}: ${x} ns, ${yFmt(y)}${e.settings.ARRAY ? `, ${e.settings.ARRAY}x${e.settings.ARRAY}` : ""}${e.admitted ? "" : ` (refused: ${e.refusal})`}; util ${e.settings.CORE_UTILIZATION}%, density ${e.settings.PLACE_DENSITY}`}</title>
           <circle cx={X(x)} cy={Y(y)} r={10} fill="transparent" />
           {e.admitted
             ? <circle cx={X(x)} cy={Y(y)} r={5} fill={c} stroke={e.on_front ? INK : SURF} strokeWidth={e.on_front ? 2 : 1.5} />
@@ -117,37 +120,41 @@ export function DesignSpace() {
   const [ml, setMl] = useState<Ml | null>(null);
   const [sum, setSum] = useState<Summary | null>(null);
   const [only, setOnly] = useState("");
+  const [space, setSpace] = useState("mac8");
   const [err, setErr] = useState("");
   useEffect(() => {
     fetch("/api/explore/studies").then((r) => r.json()).then(setStudies).catch((e) => setErr(String(e)));
-    fetch("/api/explore/summary").then((r) => r.json()).then(setSum).catch(() => setSum(null));
     fetch("/api/explore/ml").then((r) => (r.ok ? r.json() : null)).then(setMl).catch(() => setMl(null));
   }, []);
+  useEffect(() => { fetch(`/api/explore/summary?space=${space}`).then((r) => r.json()).then(setSum).catch(() => setSum(null)); }, [space]);
   if (err) return <p style={{ color: BAD }}>{err}</p>;
   const order = ["grid", "random", "bo"];
-  const ss = [...studies].sort((a, b) => order.indexOf(a.strategy) - order.indexOf(b.strategy));
+  const spaces = [...new Set(studies.map((s) => s.space))];
+  const ss = [...studies].filter((s) => s.space === space).sort((a, b) => order.indexOf(a.strategy) - order.indexOf(b.strategy));
   const minutes = ss.flatMap((s) => s.rounds).reduce((t, r) => t + (r.wall_minutes ?? 0), 0);
   return (
     <div style={{ display: "grid", gap: 18 }}>
       {!ss.length && <p style={{ color: MUTED }}>No studies yet. Start one with <code>die explore mac8-bo --strategy bo</code>.</p>}
+      {spaces.length > 1 && <label style={{ fontSize: 13 }}>Search space <select value={space} onChange={(e) => { setSpace(e.target.value); setOnly(""); }}>
+        {spaces.map((x) => <option key={x} value={x}>{x === "mac8" ? "mac8: clock, utilisation, density" : "systolic array: size 2x2-4x4, clock, utilisation, density"}</option>)}</select></label>}
       {ss.length > 0 && <>
-        <p style={{ fontSize: 12, color: MUTED, margin: 0, maxWidth: 900 }}>Each point is a full RTL-to-GDS run of mac8 on GitHub with one setting of clock period, core utilisation and placement density. Objectives (clock period, total power, die area; all smaller is better) come from OpenROAD/OpenSTA's finish report (signoff-tool). A point counts only if the gate admits it (timing met, DRC clean, LVS match). Strategies only propose; the flow decides. {ss.reduce((t, s) => t + s.evaluations.length, 0)} runs, about {minutes.toFixed(0)} runner minutes.</p>
+        <p style={{ fontSize: 12, color: MUTED, margin: 0, maxWidth: 900 }}>Each point is a full RTL-to-GDS run on GitHub with one setting of {space === "mac8" ? "mac8's clock period, core utilisation and placement density" : "array size, clock period, core utilisation and placement density"}. Objectives ({space === "mac8" ? "clock period" : "time per operation at peak = clock / (2 x PEs)"}, total power, die area; all smaller is better) come from OpenROAD/OpenSTA's finish report (signoff-tool). A point counts only if the gate admits it (timing met, DRC clean, LVS match). Strategies only propose; the flow decides. {ss.reduce((t, s) => t + s.evaluations.length, 0)} runs, about {minutes.toFixed(0)} runner minutes.</p>
         <Legend strategies={[...new Set(ss.map((s) => s.strategy))]} />
         <div style={{ display: "flex", gap: 20, flexWrap: "wrap" }}>
           {sum && <HvBand sum={sum} />}
           <Projection studies={ss} yKey="power_w" yLabel="Total power" yFmt={(v) => `${(v * 1e6).toFixed(0)} µW`} />
           <Projection studies={ss} yKey="die_area_um2" yLabel="Die area" yFmt={(v) => `${(v / 1000).toFixed(1)}k µm²`} />
         </div>
-        <p style={{ fontSize: 12, color: MUTED, margin: 0 }}>Hypervolume is the share of the box up to the reference point ({ss[0].reference[0]} ns, {(ss[0].reference[1] * 1e3).toFixed(1)} mW, {ss[0].reference[2].toLocaleString()} µm², fixed before any run) that the admitted points dominate; computed by Die Studio (educational).</p>
+        <p style={{ fontSize: 12, color: MUTED, margin: 0 }}>Hypervolume is the share of the box up to the reference point ({ss[0].reference[0]} ns{space === "mac8" ? "" : " per op"}, {(ss[0].reference[1] * 1e3).toFixed(1)} mW, {ss[0].reference[2].toLocaleString()} µm², fixed before any run) that the admitted points dominate; computed by Die Studio (educational).</p>
         {sum && <StatsTable sum={sum} />}
         <label style={{ fontSize: 12 }}>Evaluations of <select value={only} onChange={(e) => setOnly(e.target.value)}>
           <option value="">every study</option>{ss.map((s) => <option key={s.name} value={s.name}>{s.name}</option>)}</select></label>
         <table style={{ borderCollapse: "collapse", fontSize: 12 }}>
-          <thead><tr>{["Strategy", "Point", "Clock (ns)", "Util %", "Density", "Gate", "Setup WNS", "Power", "Die area", "Run"].map((h) => <th key={h} style={{ ...cell, color: MUTED }}>{h}</th>)}</tr></thead>
+          <thead><tr>{["Strategy", "Point", ...(space === "mac8" ? [] : ["Array"]), "Clock (ns)", "Util %", "Density", "Gate", "Setup WNS", "Power", "Die area", "Run"].map((h) => <th key={h} style={{ ...cell, color: MUTED }}>{h}</th>)}</tr></thead>
           <tbody>{ss.filter((s) => !only || s.name === only).flatMap((s) => s.evaluations.map((e) => (
             <tr key={`${s.name}-${e.key}`}>
               <td style={cell}><span style={{ color: COLOR[s.strategy] }}>●</span> {s.name}</td><td style={cell}>{e.key}{e.on_front ? " · front" : ""}</td>
-              <td style={cell}>{e.settings.CLOCK_PERIOD}</td><td style={cell}>{e.settings.CORE_UTILIZATION}</td><td style={cell}>{e.settings.PLACE_DENSITY}</td>
+              {space !== "mac8" && <td style={cell}>{e.settings.ARRAY}x{e.settings.ARRAY}</td>}<td style={cell}>{e.settings.CLOCK_PERIOD}</td><td style={cell}>{e.settings.CORE_UTILIZATION}</td><td style={cell}>{e.settings.PLACE_DENSITY}</td>
               <td style={{ ...cell, color: e.admitted ? "#3fb950" : BAD }}>{e.admitted ? "admitted" : e.refusal}</td>
               <td style={cell}>{e.setup_wns?.toFixed(3) ?? "—"}</td>
               <td style={cell}>{e.objectives ? `${(e.objectives.power_w * 1e6).toFixed(1)} µW` : "—"}</td>

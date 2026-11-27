@@ -113,3 +113,19 @@ def test_shifted_grid_stays_a_grid_in_the_cube():
     g = grid_points(MAC8_SPACE, 24, np.array([0.3, 0.5, 0.9]))
     assert len(g) == 24 and g.min() > 0 and g.max() < 1
     assert len(np.unique(g[:, 0])) * len(np.unique(g[:, 1])) * len(np.unique(g[:, 2])) == 24
+
+
+def test_ws_space_decodes_to_designs_and_valid_settings():
+    from backend.explore.spaces import SPACES
+    sp = SPACES["wsarray"]
+    sizes = []
+    for u in np.random.default_rng(5).random((600, 4)):
+        point = sp.space.decode(u)
+        design, settings = sp.split(point)
+        validate(settings)
+        assert design == f"designs/ws{point['ARRAY']}x{point['ARRAY']}" and "ARRAY" not in settings
+        sizes.append(point["ARRAY"])
+    counts = np.bincount(sizes)[2:]
+    assert counts.min() > 0.8 * counts.max()  # sizes drawn about equally often
+    obj = sp.evaluate({"power.total": 1e-3, "design.die.area": 1e5}, {"ARRAY": 4}, 10.0)
+    assert obj["ns_per_op"] == pytest.approx(10 / 32)

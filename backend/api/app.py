@@ -312,14 +312,13 @@ def create_app(repo: Path = REPO, pool: JobPool | None = None) -> FastAPI:
     studies_dir = repo / "explore" / "studies"
 
     def study_summary(path):
-        from backend.explore.core import MAC8_REF, OBJECTIVES
         from backend.explore.study import Study
         st = Study.load(path)
         front = {e.key for e in st.front()}
         evals = [{**e.__dict__, "on_front": e.key in front} for e in st.evaluations]
         return {"name": st.name, "strategy": st.strategy, "design": st.design, "budget": st.budget, "batch": st.batch,
                 "seed": st.seed, "rounds": st.rounds, "evaluations": evals, "hv_curve": st.hv_curve(),
-                "objectives": list(OBJECTIVES), "reference": MAC8_REF.tolist(),
+                "space": st.space, "objectives": list(st.sp.objectives), "reference": st.sp.ref.tolist(),
                 "fidelity": {"objectives": "signoff-tool", "hypervolume": "educational"},
                 "source": "objectives from each run's finish report (OpenROAD/OpenSTA); admitted by the gate"}
 
@@ -328,12 +327,14 @@ def create_app(repo: Path = REPO, pool: JobPool | None = None) -> FastAPI:
         return [study_summary(p) for p in sorted(studies_dir.glob("*.json"))] if studies_dir.exists() else []
 
     @app.get("/api/explore/summary")
-    def explore_summary():
+    def explore_summary(space: str = "mac8"):
         from backend.explore.stats import summarise
         from backend.explore.study import Study
         curves: dict[str, list[list[float]]] = {}
         for p in sorted(studies_dir.glob("*.json")) if studies_dir.exists() else []:
             st = Study.load(p)
+            if st.space != space:
+                continue
             if len(st.evaluations) == st.budget and all(e.refusal != "not_run" or e.run_id for e in st.evaluations):
                 curves.setdefault(st.strategy, []).append(st.hv_curve())
         out = summarise(curves) if curves else {"final": {}, "tests": {}, "runs_to_reach": {}}

@@ -31,7 +31,7 @@ from cocotb.triggers import FallingEdge, ReadOnly, RisingEdge
 
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO))
-from generators.systolic.model import gemm_schedule  # noqa: E402
+from generators.systolic.model import gemm_schedule
 
 P = json.loads((Path(__file__).resolve().parents[1] / "design.json").read_text())["generator"]
 R, C, ACC = P["rows"], P["cols"], P["acc_width"]
