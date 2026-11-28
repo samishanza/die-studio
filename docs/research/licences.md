@@ -54,4 +54,24 @@ library distribution used by the flow image, any OpenRAM-generated SKY130 macros
 | ORFS example design ibex | not read (sources are in `src/ibex_sv`; the probe looked elsewhere) | | **unverified, do not use** until read |
 | `sky130ram` OpenRAM SRAMs (1rw1r 44x64, 80x64, 64x256, 128x256) | no licence file in the platform folder; README not read | `flow/platforms/sky130ram` | **unverified, do not use** until read (Phase 4) |
 | ORFS AutoTuner 0.0.1 | BSD-3-Clause (pyproject classifier) | `tools/AutoTuner/pyproject.toml` | candidate baseline; its dependencies (Ray, Ax, Optuna, HyperOpt, ...) each need a licence check before install |
-| BoTorch, scikit-learn, Playwright | not yet read | | check before adding (Phases 1, 3, 6) |
+
+## Dependencies added 2026-11-27 (approved by the user; licences read from PyPI and npm metadata before install)
+
+| package | version | licence | use |
+|---|---|---|---|
+| BoTorch | 0.18.1 | MIT | Phase 1 acquisition functions (`ml` extra) |
+| GPyTorch / linear_operator | 1.15.2 / 0.6.1 | MIT / MIT | BoTorch dependencies |
+| PyTorch | 2.15.0 | Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND ISC AND MIT AND Zlib | BoTorch backend; Phase 3 models |
+| SciPy, multipledispatch, threadpoolctl | 1.18.1, 1.0.0, 3.8.0 | BSD-3-Clause, BSD, BSD-3-Clause | BoTorch dependencies |
+| pyre-extensions, ninja | 0.0.32, latest | MIT, Apache-2.0 | BoTorch dependencies |
+| scikit-learn (+ joblib) | 1.9.1 (1.6.0) | BSD-3-Clause | Phase 3 GBDT baseline, metrics |
+| @tanstack/react-router | 1.170.46 | MIT | Phase 6 routing |
+| @tanstack/react-table | 9.3.1 | MIT | Phase 6 tables |
+| @tanstack/react-virtual | 3.14.28 | MIT | Phase 6 long lists |
+| cmdk (+ @radix-ui dialog, primitive, id) | 1.1.1 | MIT | Phase 6 command palette |
+| zod | 4.6.7 | MIT | Phase 6 URL and API schema validation |
+| @playwright/test | 1.65.1 | Apache-2.0 | dev only: screenshot and navigation tests |
+
+A scan of every installed package after install found only permissive licences, apart from three already present
+before this change: certifi (MPL-2.0, unmodified, used as a library), gdstk (BSL-1.0) and caniuse-lite (CC-BY-4.0,
+browser data used by the build tooling). None is GPL.
