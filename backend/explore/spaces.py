@@ -49,6 +49,30 @@ def _ws_eval(vals: dict, point: dict, period: float) -> dict:
     return {"ns_per_op": ns_per_op, "power_w": vals["power.total"], "die_area_um2": vals["design.die.area"]}
 
 
+# Accelerator v2 (Phase 1), space C of docs/research/2026-11-27-accelerator-v2-preregistration.md, section 1. The
+# design variables pick one of the 48 generated folders; the rest are flow settings. lo/hi are unused for `levels`.
+ACCV2_SPACE = Space((
+    Dim("ARRAY", 0, 0, levels=(2, 3, 4, 6)), Dim("DATAFLOW", 0, 0, levels=("ws", "os")),
+    Dim("WIDTH", 0, 0, levels=(4, 8)), Dim("PIPE", 0, 0, levels=(0, 1, 2)),
+    Dim("CLOCK_PERIOD", 2.5, 12.0), Dim("CORE_UTILIZATION", 20, 80, integer=True), Dim("DENSITY_MARGIN", 0.05, 0.30),
+    Dim("MAX_ROUTING_LAYER", 0, 0, levels=(3, 4, 5)), Dim("ABC_AREA", 0, 0, levels=(0, 1)),
+))
+ACCV2_DESIGN_VARS = ("ARRAY", "DATAFLOW", "WIDTH", "PIPE")
+
+
+def _accv2_split(point: dict) -> tuple[str, dict]:
+    n = int(point["ARRAY"])
+    design = f"designs/v2_{point['DATAFLOW']}{n}x{n}_i{int(point['WIDTH'])}_p{int(point['PIPE'])}"
+    return design, {k: v for k, v in point.items() if k not in ACCV2_DESIGN_VARS}
+
+
+def _accv2_eval(vals: dict, point: dict, period: float) -> dict:
+    """Section 3: 2 operations per MAC per PE per cycle at the met clock. W x ns = nJ, so x 1e3 for pJ."""
+    ops = 2 * int(point["ARRAY"]) ** 2
+    return {"pj_per_op": vals["power.total"] * period * 1e3 / ops, "ns_per_op": period / ops,
+            "die_area_um2": vals["design.die.area"]}
+
+
 SPACES = {
     "mac8": SearchSpace("mac8", MAC8_SPACE, ("clock_period_ns", "power_w", "die_area_um2"), MAC8_REF,
                         _mac8_split, _mac8_eval, "mac8: clock period, utilisation, placement density",
@@ -58,4 +82,12 @@ SPACES = {
         _ws_split, _ws_eval,
         "weight-stationary array: size 2x2-4x4, clock period, utilisation, placement density; objectives "
         "time per operation at peak, total power, die area", (0.60, 0.62, 0.63)),
+    # The reference point is fixed from the pilot by the section-4 rule and added by amendment; NaN until then, and
+    # Study refuses to run a study on a space without one.
+    "accv2": SearchSpace(
+        "accv2", ACCV2_SPACE, ("pj_per_op", "ns_per_op", "die_area_um2"), np.full(3, np.nan),
+        _accv2_split, _accv2_eval,
+        "accelerator v2: array 2x2-6x6, weight- or output-stationary, INT4/INT8, 0-2 PE pipeline stages, clock "
+        "period, utilisation, placement density, top routing layer, ABC script; objectives energy and time per "
+        "operation, die area"),
 }

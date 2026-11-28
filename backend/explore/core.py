@@ -22,6 +22,7 @@ class Dim:
     hi: float
     integer: bool = False
     binned: bool = False  # integer levels with equal shares of the unit interval (a categorical-like choice)
+    levels: tuple = ()  # explicit choices, each with an equal share of the unit interval (a categorical variable)
 
 
 @dataclass(frozen=True)
@@ -32,6 +33,9 @@ class Space:
     def decode(self, u: np.ndarray) -> dict[str, float]:
         vals = {}
         for d, x in zip(self.dims, np.clip(u, 0, 1)):
+            if d.levels:
+                vals[d.name] = d.levels[min(int(float(x) * len(d.levels)), len(d.levels) - 1)]
+                continue
             if d.binned:
                 levels = int(d.hi - d.lo) + 1
                 vals[d.name] = int(d.lo + min(int(float(x) * levels), levels - 1))
@@ -47,7 +51,8 @@ class Space:
         vals = dict(settings)
         if "PLACE_DENSITY" in vals and "CORE_UTILIZATION" in vals:
             vals["DENSITY_MARGIN"] = vals["PLACE_DENSITY"] - vals["CORE_UTILIZATION"] / 100
-        return np.array([(vals[d.name] - d.lo) / (d.hi - d.lo) for d in self.dims])
+        return np.array([(d.levels.index(vals[d.name]) + 0.5) / len(d.levels) if d.levels
+                         else (vals[d.name] - d.lo) / (d.hi - d.lo) for d in self.dims])
 
 
 MAC8_SPACE = Space((Dim("CLOCK_PERIOD", 3.0, 15.0), Dim("CORE_UTILIZATION", 20, 65, integer=True),

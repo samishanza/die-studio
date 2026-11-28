@@ -1,6 +1,7 @@
 """Write a complete design folder for a weight-stationary array.
 
     python -m generators.systolic --rows 4 --cols 4 [--period-ns 10] [--util 40]
+    python -m generators.systolic --v2-all      # the 48 accelerator v2 folders of Phase 1
 
 Creates designs/ws<R>x<C>/ with generated Verilog, design.json (recording the generator and its inputs), the ORFS
 config, constraints and a cocotb testbench. Generated files are committed so the flow runner does not need Amaranth.
@@ -102,7 +103,51 @@ def write(rows: int, cols: int, period_ns: float, util: int) -> Path:
     return d
 
 
+V2_SIZES = (2, 3, 4, 6)  # Phase 1 space C (docs/research/2026-11-27-accelerator-v2-preregistration.md, section 1)
+V2_WIDTHS = (4, 8)
+
+
+def write_v2(dataflow: str, n: int, width: int, pipe: int, period_ns: float = 10.0, util: int = 40) -> Path:
+    """An accelerator v2 design folder (generators/systolic/v2.py). No cocotb testbench: every configuration is
+    checked bit-exact against its cycle model in Amaranth's simulator (tests/test_v2_generator.py)."""
+    from generators.systolic import v2
+
+    name = v2.name(dataflow, n, n, width, pipe)
+    d = REPO / "designs" / name
+    (d / "src").mkdir(parents=True, exist_ok=True)
+    (d / "src" / f"{name}.v").write_text(v2.to_verilog(dataflow, n, n, width, pipe))
+    here = Path(__file__).parent
+    (d / "design.json").write_text(json.dumps({
+        "name": name, "top": name, "pdk": "sky130", "library": "sky130_fd_sc_hd", "clock_port": "clk",
+        "clock_period_ns": period_ns, "sources": [f"src/{name}.v"], "constraints": "constraint.sdc",
+        "orfs_config": "config.mk",
+        "generator": {"module": "generators.systolic.v2", "version": 2,
+                      "dataflow": {"ws": "weight-stationary", "os": "output-stationary"}[dataflow],
+                      "rows": n, "cols": n, "width": width, "pipe": pipe, "acc_width": v2.acc_width(n, width),
+                      "amaranth": importlib.metadata.version("amaranth"),
+                      "v2_py_sha256": hashlib.sha256((here / "v2.py").read_bytes()).hexdigest(),
+                      "model_v2_py_sha256": hashlib.sha256((here / "model_v2.py").read_bytes()).hexdigest()},
+    }, indent=2) + "\n")
+    (d / "constraint.sdc").write_text(
+        (REPO / "designs/mac8/constraint.sdc").read_text().replace("mac8", name)
+        .replace("set clk_period 20.0", f"set clk_period {period_ns}").replace("# 50 MHz to start; tighten once the first run closes.\n", ""))
+    (d / "config.mk").write_text(
+        (REPO / "designs/mac8/config.mk").read_text().replace("mac8", name)
+        .replace("CORE_UTILIZATION = 40", f"CORE_UTILIZATION = {util}"))
+    return d
+
+
+def v2_configs():
+    from generators.systolic.v2 import DATAFLOWS, PIPES
+    return [(df, n, w, p) for n in V2_SIZES for df in DATAFLOWS for w in V2_WIDTHS for p in PIPES]
+
+
 def main() -> None:
+    import sys
+    if sys.argv[1:] == ["--v2-all"]:
+        for cfg in v2_configs():
+            print(write_v2(*cfg))
+        return
     p = argparse.ArgumentParser(prog="python -m generators.systolic")
     p.add_argument("--rows", type=int, required=True)
     p.add_argument("--cols", type=int, required=True)

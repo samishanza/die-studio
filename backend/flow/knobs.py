@@ -20,12 +20,18 @@ class Knob:
     integer: bool = False
     make_var: str | None = None  # ORFS make variable; None for the clock period (SDC)
     unit: str = ""
+    fmt: str = "{}"  # how the value is written on the make command line
 
 
 KNOBS = {k.name: k for k in [
     Knob("CLOCK_PERIOD", 2.0, 50.0, unit="ns"),
     Knob("CORE_UTILIZATION", 10, 80, integer=True, make_var="CORE_UTILIZATION", unit="%"),
     Knob("PLACE_DENSITY", 0.2, 0.95, make_var="PLACE_DENSITY"),
+    # Phase 1 (accelerator v2). Both checked in the pinned ORFS 8ba54e723175: MAX_ROUTING_LAYER is read by floorplan,
+    # place, grt, route and final (sky130hd default met5; IO pins sit on met2/met3, the PDN straps on met4/met5);
+    # synth_preamble.tcl tests ABC_AREA as a boolean and logs "Using ABC area script." or "...speed script.".
+    Knob("MAX_ROUTING_LAYER", 3, 5, integer=True, make_var="MAX_ROUTING_LAYER", fmt="met{}"),
+    Knob("ABC_AREA", 0, 1, integer=True, make_var="ABC_AREA"),
 ]}
 
 
@@ -63,7 +69,7 @@ def sdc_with_period(sdc_text: str, period: float) -> str:
 
 
 def make_overrides(settings: dict[str, float], run_sdc: Path | None, run_sdc_in_container: str | None) -> dict[str, str]:
-    over = {KNOBS[k].make_var: str(v) for k, v in settings.items() if KNOBS[k].make_var}
+    over = {KNOBS[k].make_var: KNOBS[k].fmt.format(v) for k, v in settings.items() if KNOBS[k].make_var}
     if "CLOCK_PERIOD" in settings:
         assert run_sdc is not None and run_sdc_in_container is not None
         over["SDC_FILE"] = run_sdc_in_container

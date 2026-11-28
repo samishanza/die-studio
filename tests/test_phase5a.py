@@ -201,7 +201,8 @@ def test_sacct_parsing_keeps_tasks_only(monkeypatch):
 
 # --- studies on FarmShare -------------------------------------------------------------------------------------------
 
-def test_farmshare_round_reruns_infrastructure_failures_at_the_same_point(tmp_path, monkeypatch):
+@pytest.mark.parametrize("lost,minutes", [("NODE_FAIL", [60, 60]), ("TIMEOUT", [60, 330])])
+def test_farmshare_round_reruns_infrastructure_failures_at_the_same_point(tmp_path, monkeypatch, lost, minutes):
     from backend.explore import study as S
     from backend.flow import slurm
 
@@ -214,13 +215,13 @@ def test_farmshare_round_reruns_infrastructure_failures_at_the_same_point(tmp_pa
         def ensure_env(self):
             pass
 
-        def submit(self, items, tag, cpus=2):
-            calls.append((tag, [i["key"] for i in items], [i["set"] for i in items]))
+        def submit(self, items, tag, cpus=2, minutes=330):
+            calls.append((tag, [i["key"] for i in items], [i["set"] for i in items], minutes))
             return str(100 + len(calls))
 
         def wait(self, job, n):
             # first job: task 1 lost with its node; second job: everything finishes
-            return {k: {"state": "NODE_FAIL" if job == "101" and k == 1 else "COMPLETED", "elapsed_s": 600,
+            return {k: {"state": lost if job == "101" and k == 1 else "COMPLETED", "elapsed_s": 600,
                         "cpus": 2} for k in range(n)}
 
         def fetch(self, repo, tag):
@@ -234,10 +235,11 @@ def test_farmshare_round_reruns_infrastructure_failures_at_the_same_point(tmp_pa
             return d
 
     monkeypatch.setattr(slurm, "Venue", V)
-    st = S.Study("t", "space:mac8", "random", 2, 2, 1, venue="farmshare")
+    st = S.Study("t", "space:mac8", "random", 2, 2, 1, venue="farmshare", task_minutes=60)
     path = tmp_path / "t.json"
     S.run_round_farmshare(st, tmp_path, path)
     assert [c[0] for c in calls] == ["t-r1", "t-r1-a2"]
+    assert [c[3] for c in calls] == minutes  # a hit time limit is re-run at the full limit, never refused
     assert calls[1][1] == ["r1-1-a2"] and calls[1][2] == calls[0][2][1:]  # same point, new attempt
     e0, e1 = st.evaluations
     assert e0.refusal == "stage_failed" and e0.attempts == 1

@@ -63,6 +63,7 @@ class Study:
     rounds: list[dict] = field(default_factory=list)  # {round, github_run, minutes}
     space: str = "mac8"
     venue: str = "github"  # github | farmshare
+    task_minutes: int | None = None  # FarmShare first-try Slurm limit (None: TASK_MINUTES); a job_timeout re-runs at it
 
     @property
     def sp(self):
@@ -238,18 +239,23 @@ def run_round_farmshare(study: Study, repo: Path, path: Path, *, cpus: int = 2) 
         e = Evaluation(f"r{rnd}-{k}", rnd, study.sp.space.decode(u), [float(x) for x in u])
         study.evaluations.append(e)
         evals.append(e)
+    from backend.flow.slurm import TASK_MINUTES
+
     v = Venue()
+    minutes = study.task_minutes or TASK_MINUTES
     while evals:
         attempt = max(e.attempts for e in evals)
         tag = f"{study.name}-r{rnd}" + (f"-a{attempt}" if attempt > 1 else "")
         commit = v.sync_code(repo)
         v.ensure_env()
-        job = v.submit(_items(study, evals), tag, cpus=cpus)
+        job = v.submit(_items(study, evals), tag, cpus=cpus, minutes=minutes)
         study.rounds.append({"round": rnd, "slurm_job": job, "tag": tag, "commit": commit, "status": "running",
-                             "keys": [e.key for e in evals], "venue": "farmshare"})
+                             "keys": [e.key for e in evals], "venue": "farmshare", "minutes": minutes})
         study.save(path)
         infra = _collect_farmshare(study, repo, path, rnd, job, tag, evals)
         evals = [e for e in infra if e.attempts < MAX_INFRA_TRIES]
+        if any(e.outcome["code"] == "job_timeout" for e in evals):
+            minutes = TASK_MINUTES  # a short first-try limit never refuses a point: it is re-run at the full limit
         for e in evals:
             e.attempts += 1
 
@@ -274,5 +280,6 @@ def run_study(study: Study, repo: Path, path: Path) -> None:
         else:
             run_round(study, repo, path)
         e = study.counted
-        print(f"{study.name}: {len(e)}/{study.budget} evaluated, {sum(x.admitted for x in e)} admitted, "
-              f"hypervolume {study.hv_curve()[-1]:.4f}", flush=True)
+        hv = f", hypervolume {study.hv_curve()[-1]:.4f}" if np.isfinite(study.sp.ref).all() else ""
+        print(f"{study.name}: {len(e)}/{study.budget} evaluated, {sum(x.admitted for x in e)} admitted{hv}",
+              flush=True)

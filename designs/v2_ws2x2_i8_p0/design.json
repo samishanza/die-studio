@@ -1,0 +1,26 @@
+{
+  "name": "v2_ws2x2_i8_p0",
+  "top": "v2_ws2x2_i8_p0",
+  "pdk": "sky130",
+  "library": "sky130_fd_sc_hd",
+  "clock_port": "clk",
+  "clock_period_ns": 10.0,
+  "sources": [
+    "src/v2_ws2x2_i8_p0.v"
+  ],
+  "constraints": "constraint.sdc",
+  "orfs_config": "config.mk",
+  "generator": {
+    "module": "generators.systolic.v2",
+    "version": 2,
+    "dataflow": "weight-stationary",
+    "rows": 2,
+    "cols": 2,
+    "width": 8,
+    "pipe": 0,
+    "acc_width": 17,
+    "amaranth": "0.5.10",
+    "v2_py_sha256": "e4ee771b615e767c704616e376211034621e7f77af4846e6123de2afea6cde37",
+    "model_v2_py_sha256": "c4b36ff3958a90074a9ddb9d4f56b895037d3fe58f4df82490104dac655ff904"
+  }
+}

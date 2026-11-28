@@ -229,3 +229,18 @@ hash, batch and Slurm recovery from a failed or pre-empted run.
 - **Not done in 5a:** the runtime-knob pilot. With free compute the knobs matter less (mac8 route was 148 s of about
   230 s); it moves to the start of the Phase 1 pilot, where it costs one extra small batch.
 - Next: Phase 1 pilot (48 random points, seed 0) on FarmShare, and Phase 6a in parallel.
+
+### Phase 1, part 1 (2026-11-28): accelerator v2 generator and space; pilot ready
+- Decision 3 taken: the user confirmed space C as pre-registered (sizes to 6x6, INT4/INT8).
+- `generators/systolic/v2.py` (Amaranth): weight- and output-stationary arrays, INT4/INT8/INT16, 0-2 PE pipeline
+  stages; `model_v2.py` cycle models and schedules. The 48 space-C folders are committed as `designs/v2_*`
+  (`python -m generators.systolic --v2-all`); all 48 are bit-exact against model and NumPy in simulation.
+- Space `accv2` in `backend/explore/spaces.py` (categorical `levels` added to `Dim`); knobs `MAX_ROUTING_LAYER`
+  (met3-met5) and `ABC_AREA` checked in the pinned ORFS and added to the allowlist. The reference point is NaN until
+  the pilot fixes it; `die explore` refuses such a space except with `--pilot`.
+- `die explore --minutes`: a short first-try Slurm limit; a `job_timeout` is re-run at 330 minutes (infrastructure,
+  never counted).
+- Pre-registration Amendment 2: generator definitions, pilot mechanics, `GRT_SEED` for the noise floor (the
+  `_FR_GR_SEED` Amendment 1 named does not exist), no runtime knobs in Phase 1 (so no knob pilot).
+- Next: run the pilot (needs an open FarmShare session), then the refusal-rate check and the reference point
+  amendment.

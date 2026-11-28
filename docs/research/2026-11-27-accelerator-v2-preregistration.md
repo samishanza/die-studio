@@ -137,3 +137,33 @@ the results.
 
 **Scope.** 48 evaluations is a small-budget regime (published flow-tuning work uses about 70 to 1,000); conclusions
 are limited to it.
+
+### Amendment 2 (2026-11-28, before any run of this space)
+
+**Space.** The user confirmed space C (section 1) on 2026-11-28; section 1 stands as written. The larger sizes (8x8,
+INT16) are left for a separate, smaller study.
+
+**Generator, as built** (`generators/systolic/v2.py`, cycle models in `model_v2.py`). The 48 design configurations
+(4 sizes x 2 dataflows x 2 widths x 3 pipeline depths) are generated once and committed as `designs/v2_*`; each
+`design.json` records the generator version and the SHA-256 of both generator files, and the run manifest records the
+design hash. Definitions fixed here so they cannot drift during the study:
+- Both dataflows use the same accumulator width (a sum of `rows` worst-case products), so the output-stationary
+  array holds GEMMs with K <= rows, like the weight-stationary one holds K <= rows per tile.
+- Pipeline stages: 0 = one register stage (acc <= acc + a*b); 1 = product registered; 2 = the multiplier split
+  into two half-width multipliers (low half unsigned, high half signed), their sum registered, then the accumulate.
+- Bit-exact check (section 1, "before the study starts"): every one of the 48 configurations, run in Amaranth's
+  simulator, against its cycle model and NumPy, including the all-minimum worst case and partial tiles
+  (`tests/test_v2_generator.py`, 147 tests). The flow's cocotb stage is not run for these designs (batches skip it).
+
+**Pilot mechanics.** The pilot is `die explore accv2-pilot-s0 --space accv2 --strategy random --seed 0 --budget 48
+--batch 48 --venue farmshare --pilot`: one batch of `numpy.random.default_rng(0).random((48, 9))` decoded over the
+nine variables (each categorical level an equal share of its unit interval). Each task first gets a 90-minute Slurm
+limit; a task that hits it is an infrastructure failure (`job_timeout`) and is re-run at the same point with the full
+330 minutes, so a short limit never refuses a point. The 300-minute flow budget (section 3) is unchanged.
+
+**Noise floor variable.** Amendment 1 named `_FR_GR_SEED`; the pinned ORFS (`8ba54e723175`, `variables.yaml`) has no
+such variable. Its global-route seed is `GRT_SEED` ("a random seed for global routing ... for perturbation
+studies"), which the noise floor uses instead; nothing else about the noise floor changes.
+
+**Runtime knobs.** None are used in Phase 1 (plan, "Runtime knobs"): with FarmShare's free compute their saving does
+not pay for the pilot that would clear them, and leaving them out cannot change a result.

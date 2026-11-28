@@ -186,8 +186,13 @@ def cmd_explore(args) -> int:
         from backend.explore.spaces import SPACES
         if args.space not in SPACES:
             sys.exit(f"--space must be one of {sorted(SPACES)}")
+        import numpy as np
+
+        if not np.isfinite(SPACES[args.space].ref).all() and not args.pilot:
+            sys.exit(f"space {args.space} has no reference point yet (fixed from its pilot by amendment); only a "
+                     "--pilot run is allowed")
         study = Study(args.name, f"space:{args.space}", args.strategy, args.budget, args.batch, args.seed,
-                      space=args.space, venue=args.venue)
+                      space=args.space, venue=args.venue, task_minutes=args.minutes)
     if study.venue == "github" and study.rounds and study.rounds[-1].get("status") == "running":
         sys.exit(f"round {study.rounds[-1]['round']} (GitHub run {study.rounds[-1]['github_run']}) did not finish "
                  "recording; fetch it with `die gh-fetch` and finish the study file by hand")
@@ -276,6 +281,9 @@ def main(argv=None) -> int:
     x.add_argument("--seed", type=int, default=1)
     x.add_argument("--venue", default="github", choices=["github", "farmshare"],
                    help="where rounds run (new studies only; a resumed study keeps its venue)")
+    x.add_argument("--minutes", type=int, help="FarmShare first-try Slurm limit per task; a task that hits it is an "
+                   "infrastructure failure and is re-run at the full 330 minutes, so this never refuses a point")
+    x.add_argument("--pilot", action="store_true", help="allow a space without a reference point (its pilot)")
     x.set_defaults(fn=cmd_explore)
     f.set_defaults(fn=cmd_gh_fetch)
     fs = sub.add_parser("fs-run", help="run designs on FarmShare (Slurm array, Apptainer) and fetch slim records")
