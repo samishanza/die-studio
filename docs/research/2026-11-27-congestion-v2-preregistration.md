@@ -51,4 +51,61 @@ Choosing models, features or thresholds on test runs; changing splits or the pri
 except by an amendment that says why.
 
 ## Amendments
-(none yet)
+### Amendment 1 (2026-11-27, before any data)
+
+**Why.** (1) A code read at the pinned OpenROAD commit (`2026-11-27-congestion-label-code-read.md`) shows the "Routing"
+heatmap is global-routing congestion written by the global router; dumped after detailed routing it is still a
+global-route label. (2) Runs within a design family are strongly correlated and there are only five or six families,
+so resampling runs as if independent understates uncertainty, and "20% of training runs" as validation leaks family
+structure. (3) Both strict splits depended on gcd and ibex, whose licences are unread. This amendment replaces the
+Data (label lines), Splits, Metrics and Primary-claim sections; Models and Not-allowed stand.
+
+**Labels (computed by our own code, versioned, from tool outputs).**
+- **GR (primary):** per GCell, global-route demand over capacity read from the database right after `5_1_grt`
+  (stored per run before pruning), separate horizontal and vertical channels, combined by max; overflow H and V kept
+  as extra channels for comparison with the literature's overflow labels.
+- **DR (secondary):** per GCell, routed wire and via usage from the final DEF divided by the GR capacity of that GCell,
+  named "post-detailed-route usage" (never "congestion"), with KLayout DRC-marker density per GCell as a companion map.
+- GCells under macros are masked (excluded from every metric); GCells with zero capacity are excluded.
+- **Hotspots:** per design, the GCells at or above the 90th percentile of the true label (ties included); a design
+  whose label is all zero has no hotspots and is excluded from hotspot metrics (counted and reported); sensitivity at
+  the 5th, 10th and 20th percentile cut-offs.
+
+**Splits (whole families; fallbacks written now).**
+- Families: accelerator (all generated arrays, mac8, array4x4), aes, jpeg, riscv32i, and gcd and ibex only if their
+  licences are read and allow use.
+- **S1:** train accelerator + aes (+ gcd); test jpeg + ibex. **If ibex is unavailable:** test jpeg + riscv32i.
+- **S2 (reverse):** train jpeg + riscv32i (+ ibex); test accelerator + aes (+ gcd).
+- **Leave-one-family-out** over all available families, reported per held-out family.
+- **L (lenient):** train accelerator 2x2-4x4 plus all example designs; test accelerator 6x6 and larger.
+- **Model selection:** inner leave-one-family-out validation inside each training set; nothing is tuned on runs of a
+  family that appears in the test set.
+
+**Metrics.** Per test run, then averaged per family, then **macro-averaged across families** (every per-family value
+and the worst family are always shown): top-10% hotspot recall (headline), PR-AUC at the 90th-percentile hotspot
+threshold, per-design Spearman (also the validation selection criterion, so a near-constant predictor cannot win),
+NRMSE, SSIM. SKY130 numbers are never compared numerically with CircuitNet or other nodes.
+
+**Uncertainty.** **Cluster bootstrap:** resample families, then runs within each family (10,000 resamples);
+95% intervals on the **paired difference** between two models (an interval excluding zero), replacing
+"non-overlapping intervals".
+
+**Claims.**
+- **Primary (non-inferiority):** on the GR label at the `3_place` stage, the best graph model is no worse than both
+  scaled RUDY and GBDT on macro-averaged top-10% recall in S1 and S2: the lower bound of the cluster-bootstrap 95%
+  interval of (graph - baseline) is above -0.02.
+- **Secondary:** superiority of the best graph model over the best of {U-Net, GBDT, MLP} on the same metric (interval
+  above zero), in S1 and S2; and the same comparison on the DR label.
+- With five or six families, these are estimates with family-level uncertainty, not established wins; results are
+  framed that way.
+
+**Additional pre-registered analyses (no claims).**
+- **Stability:** move 1% and 5% of cells within their GCells (random and adversarial-by-gradient where the model allows)
+  and report the change in each metric.
+- **Skip-routing decision curve:** for thresholds on each model's predicted hotspot fraction, and for a scaled-RUDY
+  threshold rule, the fraction of runs whose routing would be skipped, the false-skip rate (runs skipped that the gate
+  would have admitted), and the minutes saved (measured `3_place`-to-route times).
+
+**CircuitNet.** Code BSD-3-Clause; the dataset has no stated licence and its labels come from another tool (Innovus
+global routing) at other nodes, so it is not used for pre-training. Used only, if its licence allows, as a
+reproduction check that our U-Net and FCN implementations approach its published FCN baseline on its own data.

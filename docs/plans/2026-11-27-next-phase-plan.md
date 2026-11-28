@@ -1,170 +1,165 @@
-# Die Studio, next phase: harder exploration, stronger congestion ML, macros, navigation (plan)
+# Die Studio, next phase: harder exploration, stronger congestion ML, macros, navigation (plan, revision 2)
 
 Supersedes the Phase 1-7 plan (`2026-11-26-die-studio-plan.md`, kept for its Handoffs). Phase 0 audit:
-`docs/research/2026-11-27-next-phase-audit.md`. Pre-registrations: `docs/research/2026-11-27-accelerator-v2-preregistration.md`
-(Phase 1), `docs/research/2026-11-27-congestion-v2-preregistration.md` (Phase 3).
+`docs/research/2026-11-27-next-phase-audit.md`. Pre-registrations, each with Amendment 1:
+`docs/research/2026-11-27-accelerator-v2-preregistration.md` (Phase 1) and
+`docs/research/2026-11-27-congestion-v2-preregistration.md` (Phase 3). Label code read:
+`docs/research/2026-11-27-congestion-label-code-read.md`.
 
-Rules on top of CLAUDE.md: pre-register before running; at least 5 seeds, exact or permutation tests, Holm within a
-study, every hypervolume claim re-checked over at least 5 scaled reference points; ML splits hold out whole design
-families; every study reports runner minutes, run counts and refusals; no external services or paid APIs without
-consent (the LLM proposer stays behind a flag, default off); licences read before use; ask before pushing, making
-anything public, or spending more Actions minutes than the current monthly level.
+Revision 2 (2026-11-27) follows a methods and cost review. It moves flow runs off GitHub-hosted runners, sizes the
+studies at 10 seeds with paired tests, fixes the congestion label, and puts infrastructure and amendments before any
+pilot. Facts below marked *(review)* come from that review and were not re-checked here; everything else was checked
+against the pinned image, the source code or official docs in this session.
 
-## Decisions needed before Phase 1 runs
+Rules on top of CLAUDE.md: pre-register before running, changes by dated amendment; at least 10 seeds for exploration
+claims, exact or permutation tests, a fixed claim order or Holm within a study, effect sizes with intervals; ML splits
+hold out whole design families, with family-level (cluster) uncertainty; every study reports CPU or runner minutes,
+run counts and refusals; no external services or paid APIs without consent (the LLM proposer stays behind a flag,
+default off); licences read before use; ask before pushing, making anything public, or spending money.
 
-1. **Actions budget.** At the requested size the program needs roughly 70,000 runner minutes (table below); GitHub
-   Pro includes 3,000 a month, about 1,000 of which remain in November. Options: (a) reduce the Phase 1 space, (b)
-   defer DRC/LVS to front candidates, (c) pay for overage (list price about $0.006-0.008 a minute, to be checked on
-   the billing page), (d) make the repository public (standard hosted runners are free for public repositories;
-   your call, and I will not do it), (e) spread the work over several months of included minutes.
-2. **Artifact storage.** Pro includes 2 GB of Actions storage; this month's uploads are well above that and current
-   usage is unknown to me (needs the billing page). Proposed: keep full run artifacts 14 days (layouts fetched on
-   demand within that window) and keep slim records (manifest, reports, features) in the repo or locally forever.
-3. **AutoTuner as a baseline.** It is in the image as source only; its dependencies are not installed, the image's
-   Python is 3.14 (Ray support unverified), and it tunes flow parameters of a single design against one scalar
-   score. Proposed: use AutoTuner's own search algorithm and score, at the version in the pinned image, as a
-   proposer inside our evaluation loop, labelled exactly that; if it cannot be installed, report it as not run.
-4. **New dependencies** (main session only, licences recorded first): BoTorch (MIT) with PyTorch (BSD-3) for
-   qNEHVI and the U-Net; scikit-learn (BSD-3) for gradient-boosted trees; Playwright (Apache-2.0) as a dev
-   dependency using the installed Chrome. About 1 GB in `.venv` and `node_modules`; 12 GB free.
+## Compute venue
 
-## Cost estimate (runner minutes)
+The work needs about 23,000 two-core-minute equivalents (table below). The question is where, not whether.
 
-Per-run times are from measured runs (audit section 3); anything not yet run is a model and marked so. Batch overhead
-is taken as 10% once jobs are packed by predicted cost (Phase 5). Ranges are about -40% / +60%.
+| option | cost for this plan | status |
+|---|---|---|
+| **Stanford FarmShare** (Slurm array jobs running the pinned image under Apptainer) | $0 | recommended; three checks pending (below) |
+| AWS spot VM as a self-hosted Actions runner (8 vCPU, four 2-thread jobs) | about $12 plus disk *(review)* | fallback; needs your spend approval |
+| GitHub-hosted runners, paid | about $132 at $0.006/min *(review)* | fallback |
+| Public repository, hosted runners | $0 compute; storage still billed | your call only; not planned |
+| Spread over Pro's included minutes | $0, about 8 months | too slow |
 
-| phase | full spec | reduced spec (C) | basis |
-|---|---|---|---|
-| 5 infrastructure | 200 | 200 | a few small validation batches |
-| 1 pilot (48 random points, to finish, no DRC/LVS) | 800 | 250 | modelled from ws2-8 times x width factor (INT4 0.4, INT16 4, unverified) |
-| 1 studies (5 strategies x 5 seeds x 48 runs = 1,200 runs) | 46,000 (A) / 30,000 (B, deferred DRC/LVS) | 8,000 | mean modelled 35 min/run (A), 15.5 + front checks (B), 6 (C) |
-| 2 multi-fidelity (2 live arms x 5 seeds; filter also replayed on Phase 1 data at no cost) | 18,000 / 12,000 | 3,200 | one Phase-1 arm each |
-| 3 congestion data (example designs, 12 settings each, to route; Phase 1 runs reused) | 1,000 | 1,000 | example-design times unverified |
-| 4 macros (integration, then 3 placers x 5 seeds x 16 evaluations; RL stretch extra) | 5,000 (+1,200) | 5,000 (+1,200) | macro-design time unverified |
-| 6 frontend | 0 | 0 | Playwright runs locally |
-| **total** | **about 71,000 (A) / 49,000 (B)** | **about 17,600** | |
+**FarmShare, checked in its public docs:** intended for "coursework and unsponsored research" (this project is
+unsponsored; sponsored research is excluded); Apptainer is a module and `apptainer pull` from Docker Hub is supported;
+home quota 50 GB; scratch at `/scratch/users/$USER`, files untouched for 90 days are purged, quota not stated.
+**Not stated in the docs, so to be checked on a login node:** per-user Slurm limits (the review quotes 128 running jobs
+and 256 CPUs), the normal partition's maximum wall time (default 2 hours; a `long` QoS exists), and whether compute
+nodes have outbound internet. The image is pulled once on a login node into a SIF file.
 
-- A = the space as requested (2x2 to 8x8, INT4/8/16, full gate on every run).
-- B = same space; every run goes to route, finish and STA (timing, overflow and stage failures are still gated),
-  and DRC/LVS runs only on points that would enter the final front, which are dropped if they fail. KLayout LVS was
-  half of the 8x8 run time.
-- C = sizes 2x2, 3x3, 4x4, 6x6, widths INT4/INT8, full gate; the other variables as requested. Still expected to
-  have an infeasible region (2.5 ns lower clock bound); the pilot checks.
-- An 8x8 INT16 run may approach GitHub's 6-hour job limit (unverified). Runs that exceed a fixed 300-minute flow
-  budget are refused with the gate's existing `budget` code and count as refused (pre-registered).
+**Pattern:** a Slurm array job per study round, one task per point, each running `die run` inside the SIF with
+`NUM_CORES=2`, writing the same run folders and manifests as the Actions batch runner; a small sync step copies slim
+records back. No long-lived service on a login node. The laptop orchestrates and analyses only (the image is x86 and
+the disk has 12 GB free). GitHub-hosted runners stay for CI and small validation batches, capped around 1,500 minutes a
+month.
 
-Recommendation: **C for the main comparison**, with 8x8 and INT16 added later as a separate, smaller study if the
-budget allows. It keeps the statistical design intact (5 seeds, 48 runs, all strategies) at a quarter of the cost.
+**Storage.** Pro includes 1 GB of Actions artifact storage *(review; the plan earlier assumed 2 GB)*. Full-run
+artifacts on Actions are kept 1-3 days; slim records (manifest, reports, `features.npz`, gzipped final DEF/V/SPEF) are
+kept indefinitely in the repo or a dataset store; on FarmShare, full run folders live in scratch under the disk guard.
 
-## Statistical power (applies to Phases 1 and 2)
+## Decisions needed
 
-With 5 seeds per arm, the exact one-sided Mann-Whitney test has a smallest p of 0.004. Holm over the four claims
-against random needs p < 0.0125 for the first claim: **a method can only "win" if it beats random in at least 24 of
-the 25 seed pairs** (Vargha-Delaney A12 >= 0.96), and must repeat that at 4 of 5 scaled reference points. The mac8
-BO-vs-random result (A12 0.84, p = 0.048) would be reported as a tie under these rules. Ten seeds (smallest p
-0.000005) would detect smaller effects at twice the cost. The plan keeps 5 and reports A12 with every test, so a
-moderate effect is visible even when it is not a "win".
+1. **FarmShare checks** (on a login node, a few minutes): `sacctmgr show qos format=name,maxwall,maxjobspu,maxtrespu`;
+   `module load apptainer && apptainer --version`; a test `apptainer pull` of the pinned image into scratch; and
+   `curl -sI https://github.com` from an interactive compute job. I cannot log in for you (SUNet and Duo). If any check
+   fails, the fallback is the AWS spot runner, which needs your spend approval.
+2. **New dependencies** (main session only, licences recorded first): BoTorch v0.18.1 (MIT, checked) with PyTorch;
+   scikit-learn; Playwright (dev, using the installed Chrome); TanStack Router, Table and Virtual, cmdk, Zod (frontend).
+3. **Space size.** Section 1 of the Phase 1 pre-registration is still the reduced space C (sizes to 6x6, INT4/INT8).
+   With free compute, 8x8 and INT16 become affordable, but an 8x8 INT16 run may exceed FarmShare's normal wall time;
+   recommendation: run C as pre-registered, then the larger sizes as a separate, smaller study.
+
+## Cost (two-core-minute equivalents)
+
+Per-run times are measured where available (audit section 3) and modelled otherwise; ranges about -40% / +60%.
+
+| phase | runs | minutes |
+|---|---|---|
+| 5 infrastructure and knob pilot | about 60 small runs | 500 |
+| 1 pilot (48 random points) and noise floor (10 configurations x 3) | 78 | 400 |
+| 1 studies: 10 seeds x (12 shared + 5 arms x 36) | 1,920 | 11,500 |
+| 2 multi-fidelity: 2 arms x 10 seeds x 36 (Phase 1's shared batches reused) | 720 | 3,000 |
+| 3 congestion data: example designs x 12 settings, to route (Phase 1 runs reused) | about 60 | 1,000 |
+| 4 macros: integration, then 3 placers x 5 seeds x 16 (RL stretch extra 1,200) | about 250 | 5,000 |
+| 6 frontend | 0 | 0 |
+| **total** | | **about 21,400 (22,600 with RL)** |
+
+## Runtime knobs: guilty until a pilot clears them
+
+All exist in the pinned flow's `variables.yaml`. `NUM_CORES=2` whenever jobs share a node (OpenROAD does not limit
+itself across jobs). Candidates to cut time: `DETAILED_ROUTE_END_ITERATION`, `SKIP_REPORT_METRICS`, and
+`SYNTH_NETLIST_FILES` with `CACHED_REPORTS` (synthesis reuse; mainly pays off in Phase 3's fixed-design sweeps, since
+ABC is timing-driven and Phase 1's clock is continuous). A knob is admitted only if, on a small set of configurations
+run with and without it, the gate verdict and objectives are identical and the label maps match within the measured
+noise floor; `SKIP_REPORT_METRICS` also needs a check that the gate does not read its output. Knobs that change the
+layout (`TNS_END_PERCENT`, `SKIP_LAST_GASP`, `ROUTING_LAYER_ADJUSTMENT`, non-routability-driven placement) are either
+part of one fixed recipe for the whole dataset or not used. `WRITE_ODB_AND_SDC_EACH_STAGE` stays at its default:
+Phase 3 needs `3_place.odb`.
+
+DRC/LVS deferral (only for points that would enter the final front) is the largest single saving (KLayout LVS was half
+the 8x8 run) but changes what "admitted" means during a study; it is not in the pre-registration and is not used for
+Phase 1 unless added by amendment before the pilot.
 
 ## Order
 
-1. **Phase 5a** (first, everything else gets cheaper): `die run` structured JSON lines; packed matrix jobs; slim
-   artifacts with features computed on the runner; `3_place.def` export; failure taxonomy; infrastructure failures
-   re-run automatically.
-2. **Phase 1** pilot and **Phase 6a** (information architecture, deep links, palette), in parallel lanes.
-3. Phase 1 studies (after the budget decision), then Phase 3, then Phase 2, then Phase 4; Phase 6b alongside.
+1. **Phase 5a** (infrastructure first): `die run --json` structured stage lines; a Slurm/Apptainer executor beside the
+   Actions batch runner, producing identical manifests; slim records with features computed where the run happens;
+   `3_place.def` export and the GR label grid saved right after `5_1_grt`; failure taxonomy (infrastructure failures
+   re-run, never counted); resumable studies with provenance; the knob pilot; tests listed in Phase 5 below.
+2. **Amendments are done** (this revision). Then the **Phase 1 pilot** and **Phase 6a** (URLs, palette) in parallel
+   lanes.
+3. Phase 1 studies, then Phase 3, then Phase 2, then Phase 4; Phase 6b alongside.
 
-Lanes (git worktrees): exploration (1-2), ML (3), macros (4), infrastructure (5), frontend (6). Only the main
-session changes `backend/model/` (new: Study, Point and refusal-code types for deep links) or adds dependencies.
+Lanes (git worktrees): exploration (1-2), ML (3), macros (4), infrastructure (5), frontend (6). Only the main session
+changes `backend/model/` (new: Study, Point and refusal-code types for deep links) or adds dependencies.
 
-## Phase 5a: infrastructure first
+## Phase 1: accelerator v2
 
-- `die run --json`: one JSON line per stage (`run_dir`, `stage`, `status`, `wall_s`, `exit`), the batch runner reads
-  that instead of scraping text. Tests for a failed and a refused run.
-- Packed matrix: a round is split into jobs of about 45 predicted minutes (cost model fitted on recorded runs),
-  run as a GitHub Actions matrix; one artifact per job. Measure wall time and runner minutes against one job per
-  round on the same points.
-- On the runner, before upload: export `3_place.def` from `3_place.odb` (OpenROAD `write_def`, checked against the
-  image's command help) and compute ML features and labels for both stages into a small `features.npz`; upload a
-  slim artifact (manifest, reports, logs, features, final DEF/V/SPEF gzipped) and a full artifact (everything,
-  short retention). The study fetch downloads only the slim one.
-- Failure taxonomy in `backend/model/`: timing, legalisation (`DPL-0038` etc.), CTS, route overflow, DRC, LVS,
-  budget, stage crash, infrastructure (runner lost, download failed, disk guard). Infrastructure failures are
-  re-run at the same point and never count against a strategy; the study JSON keeps the history.
-- Resumable studies with provenance per point (strategy, seed, a hash of the proposer state and inputs).
-- Tests: hypervolume against a reference implementation (an independent slicing implementation and the Monte Carlo
-  check from the audit); reference-point scaling; exact tests and Holm; multi-fidelity decisions; split leakage;
-  batch-runner recovery.
-- Acceptance: one packed matrix round of mixed sizes completes with a slim artifact under 10 MB per run, features
-  present for both stages, and the minute comparison recorded.
-
-## Phase 1: accelerator v2, a space where exploration can matter (pre-registered)
-
-- Generator: output-stationary dataflow next to weight-stationary, INT4/INT8/INT16, 0-2 pipeline stages per PE,
-  6x6 and 8x8 sizes; every configuration bit-exact against its cycle model in tests, and in cocotb on CI for the
-  configurations the space can reach. Designs are generated on the runner from the point's settings, with the
-  generator version and a design hash in the manifest.
-- Knobs added to the allowlist: `MAX_ROUTING_LAYER` (met3, met4, met5) and `ABC_AREA` (0 or 1), both confirmed in the
-  pinned image's `variables.yaml`.
-- Objectives: energy per operation (power x clock period / operations per cycle), time per operation, die area.
-  Power comes from OpenSTA with the flow's default switching activity, which is the same for every width and
-  dataflow; the results say so.
-- Strategies: random, ParEGO (current), qNEHVI with a feasibility model (BoTorch), AutoTuner's search algorithm
-  (decision 3), cost-aware BO (expected improvement per expected runner minute, with a GP on log run time).
-- Pilot of 48 random points first; if fewer than 20% or more than 50% are refused, adjust the bounds once, record the
-  change as a dated amendment, and pilot again.
-- Acceptance and metrics: in the pre-registration.
+Space, objectives, pilot and reference-point rule as in the pre-registration; arms, seeds, shared initial batch, tests
+and claim order as in its Amendment 1 (10 seeds, 12 shared evaluations, paired exact sign-flip tests on log
+hypervolume regret, fixed sequence H1 qLogNEHVI > random, H2 cost-aware BO faster to 90% of HV* than qLogNEHVI, H3
+qLogNEHVI > AutoTuner). Generator work: output-stationary dataflow, INT4/INT8/INT16, 0-2 PE pipeline stages, 6x6 and
+8x8, each bit-exact against its cycle model; designs generated where the run happens, with generator version and design
+hash in the manifest. Knobs added: `MAX_ROUTING_LAYER`, `ABC_AREA`.
 
 ## Phase 2: multi-fidelity exploration
 
-- Fidelities: synthesis (area, logic depth), placement plus global-route estimate (HPWL, RUDY, congestion
-  prediction, pre-route slack), full flow. Their runtime and correlation with final metrics are measured on Phase 1
-  runs at no extra cost (every full run records every stage).
-- Two live arms, 5 seeds each, same space and minute budget as a Phase 1 study: multi-fidelity BO (successive
-  halving screen first, a multi-fidelity GP if time allows), and BO with the congestion filter (skip routing when
-  the predictor says it will fail).
-- The filter threshold is chosen on Phase 1 seeds 1-2 only and frozen before testing on seeds 3-5 by replay, then
-  in the live arm.
-- Acceptance: at least 30% fewer runner minutes to reach 90% of the best hypervolume, with false skips at most 5%.
-  A separate pre-registration is written before this phase's runs.
+Fidelities: synthesis; placement plus global-route estimate; full flow. Their runtime and correlation with final
+metrics come from Phase 1 runs at no extra cost. Two live arms, 10 seeds, same shared initial batches: multi-fidelity
+BO (successive-halving screen first) and BO with the congestion filter; the filter threshold is chosen on Phase 1 seeds
+1-3 by replay and frozen. Acceptance: at least 30% fewer CPU-minutes to reach 90% of HV*, false skips at most 5%. Its
+own pre-registration is written before its runs.
 
-## Phase 3: congestion prediction done properly (pre-registered)
+## Phase 3: congestion prediction
 
-- Features from `3_place` and from the final placement, reported side by side.
-- Data: example designs aes, jpeg, riscv32i (licences read), gcd and ibex only once their licences are read;
-  12 utilisation and density settings each, to route plus extract; Phase 1 runs for the accelerator families.
-- Models: scaled RUDY, gradient-boosted trees (per GCell), U-Net on stacked maps, MLP, HGNN, an LHNN-style lattice
-  hypergraph, and an HGNN with positional and structural encodings.
-- CircuitNet: desk check of licence, label definition and size first; downloaded only if the licence allows our
-  use and it fits the disk guard.
-- Splits, metrics and acceptance: in the pre-registration.
+As in the pre-registration and its Amendment 1: GR label primary (global-route demand/capacity after `5_1_grt`, H/V,
+max), DR usage label secondary; features at `3_place` and final placement; families aes, jpeg, riscv32i, accelerator
+(gcd and ibex only once licences are read), fallback splits fixed; cluster bootstrap, macro-averaged per family;
+non-inferiority to scaled RUDY and GBDT primary, superiority secondary; stability and skip-routing decision-curve
+analyses. CircuitNet only as a reproduction check, not as training data.
 
 ## Phase 4: macros
 
-- `sky130ram` SRAMs from the pinned image, after reading their licence (the folder's README; upstream source
-  unverified). If no licence can be confirmed, fall back to a black-box macro tagged `estimate`, as with the CIM
-  macro.
-- Accelerator buffers selectable as flop register files or SRAM; one SRAM design through the full flow with DRC and
-  LVS against the macro's own GDS and LVS netlist.
-- Macro placement: OpenROAD's RTL-MP (as in the pinned image), our simulated annealing, and a small RL placer
-  (stretch), same evaluation budget, reward from post-route wirelength, overflow and WNS. A pre-registration is
-  written before the runs.
-- Export routed macro runs in chip-tdl's shared label format (read its format; no changes to chip-tdl).
+`sky130ram` OpenRAM SRAMs from the pinned image after their licence is read (otherwise a black-box macro tagged
+`estimate`); buffers selectable as flop register files or SRAM; one SRAM design through DRC and LVS; macro placement:
+RTL-MP, simulated annealing, small RL (stretch), equal budget, reward from post-route wirelength, overflow and WNS, its
+own pre-registration first; export routed macro runs in chip-tdl's label format (no changes to chip-tdl).
+
+## Phase 5: infrastructure (remaining after 5a)
+
+Parallel execution measured (wall time vs CPU-minutes); caching of the image (SIF) and synthesis; tests: hypervolume
+against an independent implementation (plus the audit's Monte Carlo check), reference-point scaling, the exact tests
+and the fixed-sequence procedure, the cluster bootstrap, multi-fidelity decisions, split leakage by family and design
+hash, batch and Slurm recovery from a failed or pre-empted run.
 
 ## Phase 6: navigation and UX
 
-- 6a: a router with a stable URL for every object (project, design, study, point, run, stage, artifact, model),
-  breadcrumbs, a sidebar hierarchy, a Cmd-K palette over designs, studies, runs, cells, nets and docs, a job panel.
-  Clicking a point in any plot or table opens its run.
-- 6b: study view (Pareto projections with a switchable third objective, hypervolume vs runs and vs runner minutes
-  with seed bands, a sortable and filterable point table, refusal codes, side-by-side comparison); run view (summary
-  card, stage timeline, tabs for layout, timing, power, congestion with tool and predicted heatmaps and their
-  error, logs; each number linked to its report line); models view; results notes generated from study and model
-  data and rendered in the app; one token system, empty states, skeletons, `?` shortcuts overlay, filters in the URL.
-- Budgets: first meaningful paint under 2 s (production build), Layout 3D at 60 fps on ws8x8, tables virtualised
-  above 1,000 rows.
-- Acceptance: study to a point's routed layout in at most 3 clicks (today 4-5 plus two manual look-ups), every
-  view reachable by URL and palette, Playwright screenshots of every view in the handoff, a recording of study to
-  point to run to layout.
+- **Router:** TanStack Router: every object (project, design, study, point, run, stage, artifact, model) has a typed,
+  validated URL (Zod schemas for search params); short links via `stripSearchParams`; filters and selections live in
+  the URL.
+- **Layout deep links:** the viewer's camera is controlled state (target and zoom in design units), so a link
+  reproduces the view; pans update the URL with `replace`, selections with `push`.
+- **Runs table:** TanStack Table with TanStack Virtual (fixed row heights), filterable and groupable, with checkbox
+  selection feeding Compare.
+- **Command palette:** cmdk over designs, studies, runs, cells, nets and docs; past a few thousand items, own filtering
+  and virtualisation.
+- **Sidebar:** tree pattern (WAI-ARIA) to Project > Design > Study only; runs and points are reached from tables.
+- **Study view, run view, models view, generated results notes:** as before.
+- **Budgets:** Core Web Vitals on the production build: LCP <= 2.5 s (local goal 2 s), INP <= 200 ms, CLS <= 0.1;
+  Layout 3D at 60 fps on ws8x8; tables virtualised above 1,000 rows.
+- **Acceptance:** study to a point's routed layout in at most 3 clicks (today 4-5 plus two manual look-ups); every
+  view reachable by URL and palette; Playwright tests load each view and compare screenshots
+  (`toHaveScreenshot`, `maxDiffPixelRatio`) with WebGL canvases masked and the viewers tested through exposed state;
+  a recording of study to point to run to layout.
 
 ## Handoffs
 
@@ -177,3 +172,22 @@ session changes `backend/model/` (new: Study, Point and refusal-code types for d
 - No existing run kept `3_place`; Phase 5a adds the export before any Phase 1 run.
 - Navigation baseline: 4-5 clicks plus two manual look-ups from a study to a layout, no URLs.
 - Next: user decisions 1-4 above, then Phase 5a.
+
+### Phase 0, revision 2 (2026-11-27): venue, statistics and label fixed before any run
+- Congestion label settled by reading OpenROAD at the pinned commit (`93e80ffb`): the "Routing" heatmap is
+  global-routing congestion (max H/V usage/capacity, written by grt) even when dumped after detailed routing. Erratum
+  added to the first-results note; label description corrected in code and `congestion.json`; numbers unchanged.
+- Power re-simulated: at n = 5 a paired test can never pass Holm's first step; 10 paired seeds give 90% power at a
+  moderate effect (A12 ~ 0.76) at alpha 0.05. Phase 1 Amendment 1: 10 seeds, 12 shared initial evaluations, paired
+  exact sign-flip tests on log hypervolume regret, fixed claim sequence, A12 and Hodges-Lehmann intervals, minimum
+  effect A12 0.71; reference-point scalings become a robustness table.
+- AutoTuner at the pinned ORFS commit: HyperOpt TPE, seed 42, `points_to_evaluate` supported; its default score is
+  effective clock period only (power and area ignored); the weighted PPA score exists only in `ppa-improv` mode.
+- BoTorch v0.18.1 (MIT) has `qLogNoisyExpectedHypervolumeImprovement`, `qLogNParEGO`, `MixedSingleTaskGP` and a
+  mixed-space optimiser.
+- Phase 3 Amendment 1: GR label primary and DR usage label secondary, both built in our code; family-level cluster
+  bootstrap and macro-averaging; non-inferiority primary; fallback splits written; stability and skip-routing
+  analyses; CircuitNet only as a reproduction check.
+- Compute: FarmShare recommended ($0; Apptainer available; unsponsored research allowed per its docs); Slurm limits,
+  wall time and compute-node internet to be checked on a login node. AWS spot runner as fallback.
+- Next: user runs the FarmShare checks (or approves the AWS fallback) and approves the dependencies; then Phase 5a.

@@ -85,4 +85,55 @@ Changing the space, objectives, reference point, metric or test after the first 
 amendment that says why, and never to rescue a claim. A claim that fails is reported as failed.
 
 ## Amendments
-(none yet)
+### Amendment 1 (2026-11-27, before any run of this space)
+
+**Why.** A methods review found that the design above cannot detect anything but an overwhelming effect: with 5
+seeds and Holm over four claims, a "win" needs A12 >= 0.96; and simply pairing seeds at n = 5 makes a win impossible
+(smallest exact sign-flip p = 1/32 = 0.031 > 0.0125). Re-simulated here (normal outcomes, exact tests): at a moderate
+effect (d = 1.0, A12 ~ 0.76) unpaired Mann-Whitney at n = 5 has 13% power at alpha 0.0125 and 40% at 0.05; a paired
+sign-flip test at n = 10 with within-seed correlation 0.5 has 67% at 0.0125 and **90% at 0.05**. Moving the flow off
+GitHub-hosted runners (plan, "Compute venue") makes 10 seeds affordable. This amendment replaces sections 5-8; sections
+1-4 and 9 stand (the space is still subject to the plan's budget decision).
+
+**5'. Strategies, budget, seeds.**
+- Arms: random; **qLogNParEGO** and **qLogNEHVI** (BoTorch v0.18.1, `qLogNParEGO` and
+  `qLogNoisyExpectedHypervolumeImprovement`, both with outcome constraints), sharing one surrogate setup
+  (`MixedSingleTaskGP` for the categorical knobs, the same feasibility model on setup slack, the same mixed-space
+  optimiser), so a difference reflects the acquisition function, not constraint handling; **AutoTuner** (pinned
+  ORFS `tools/AutoTuner`, version 0.0.1 at ORFS `8ba54e723`): HyperOpt TPE (`HyperOptSearch`), its default
+  `calculate_score` (effective clock period x (100 / trial) + DRC penalty; power and area ignored), seed = 42 + study
+  seed; **cost-aware BO**: qLogNEHVI x probability of feasibility / predicted CPU-minutes (GP on log run time).
+- 48 evaluations per study, rounds of 6, **seeds 1-10** per arm.
+- **Shared initial batch:** per seed, the first 12 evaluations (two rounds of 6, a scrambled-Sobol design over the
+  encoded space, seeded by the study seed) are run once and reused by every arm, including random and AutoTuner (via
+  `points_to_evaluate`). Arms differ only in evaluations 13-48.
+- **Noise floor:** 10 configurations from the pilot, each run 3 times with different global-route seeds
+  (`_FR_GR_SEED`, if the pinned flow honours it; otherwise reported as not measured), to estimate run-to-run
+  variation of objectives and gate verdicts.
+
+**6'. Primary claims, in a fixed sequence** (each tested at one-sided alpha 0.05 only if every earlier one was
+rejected; this controls the familywise error rate):
+- **H1.** qLogNEHVI ends with lower log hypervolume regret than random.
+- **H2.** Cost-aware BO reaches 90% of HV* in fewer CPU-minutes than qLogNEHVI.
+- **H3.** qLogNEHVI ends with lower log hypervolume regret than AutoTuner.
+- Test for each: **paired one-sided exact sign-flip permutation test** over the 10 seeds (2^10 sign assignments) on the
+  per-seed difference. Sensitivity: exact unpaired Mann-Whitney U.
+- **Regret:** log10(HV* - HV), with HV computed at the section-4 reference point and HV* the hypervolume of the union
+  of every admitted point from every study of this space. A study that admits nothing has HV = 0 (maximal regret)
+  and ranks last. A study that never reaches 90% of HV* ranks last for H2.
+- **Effect sizes:** A12 and the Hodges-Lehmann shift with a 95% confidence interval for every claim, against a
+  pre-registered minimum effect of interest of A12 >= 0.71. A significant result below that is reported as not
+  practically meaningful.
+
+**7'. Robustness (no longer gates).** The five scaled reference points of section 6 are reported as a robustness
+table for each claim (same normalised space), not as extra significance requirements.
+
+**8'. Reported without tests.** ParEGO comparisons (exploratory); hypervolume after 12, 24, 36, 48 evaluations;
+hypervolume against cumulative CPU-minutes with seed bands; time to first admitted point and admitted fraction per arm;
+refusals by code; runner or CPU minutes and run counts per study; which configurations reach the front.
+**AutoTuner fairness check:** whether qLogNEHVI also beats AutoTuner on AutoTuner's own scalar (its best effective
+clock period); AutoTuner optimises one scalar, so judging it by hypervolume is a structural disadvantage, stated with
+the results.
+
+**Scope.** 48 evaluations is a small-budget regime (published flow-tuning work uses about 70 to 1,000); conclusions
+are limited to it.

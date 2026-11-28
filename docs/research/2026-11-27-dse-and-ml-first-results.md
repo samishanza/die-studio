@@ -118,6 +118,12 @@ summary also counted the 6-run pilot as a random seed; it now compares only full
 
 ## Routing-congestion prediction
 
+> **Erratum (added 2026-11-27, after a code read).** The label below is OpenROAD's "Routing" heatmap, which is
+> *global-routing* congestion (max of horizontal and vertical demand over capacity per GCell, written by the global
+> router) read from the database after detailed routing. It is not a detailed-routing quantity, despite the wording
+> "after detailed routing" in this section. The numbers are unchanged. Details:
+> `2026-11-27-congestion-label-code-read.md`.
+
 **Task.** From a placement, predict OpenROAD's routing-congestion heatmap (after detailed routing). Nodes are cells,
 hyperedges are nets; features per cell: size, pins, mean fanout, GCell cell and pin density, RUDY and smoothed
 RUDY, distance to the die centre, core utilisation. Label: the heatmap value in the cell's GCell. Scored per GCell

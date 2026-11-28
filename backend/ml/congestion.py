@@ -1,7 +1,8 @@
 """Routing-congestion prediction from a placement: a small hypergraph neural network, with an ablation.
 
-Graph: nodes are standard cells, hyperedges are nets. Label of a cell: OpenROAD's routing-congestion heatmap value
-(percent of routing resources used) in the GCell holding it, after detailed routing. Features describe the
+Graph: nodes are standard cells, hyperedges are nets. Label of a cell: OpenROAD's "Routing" heatmap value in the
+GCell holding it: global-routing congestion, max of H/V usage over capacity in percent, written by the global router
+and read from 6_final.odb (docs/research/2026-11-27-congestion-label-code-read.md). Features describe the
 placement only, so the model can be asked before routing. Predictions are `estimate` fidelity.
 
 Models compared:

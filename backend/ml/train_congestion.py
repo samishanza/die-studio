@@ -125,7 +125,8 @@ def main() -> int:
     out["first_training_set"] = {"train": first["train"], "train_runs": first["train_runs"],
                                  "rows": [{"model": r["model"], "test": r["test"]} for r in first["rows"]]}
     out.update(fidelity="estimate", seeds=3,
-               label_source="Routing heatmap after detailed routing, gui::dump_heatmap",
+               label_source=("OpenROAD 'Routing' heatmap = global-routing congestion (max H/V usage/capacity per "
+                             "GCell, written by grt), dumped with gui::dump_heatmap from 6_final.odb"),
                notes=[
                    ("Test scores are averaged over every routed run of each test design (each run is a placement under "
                    "different flow settings)."),

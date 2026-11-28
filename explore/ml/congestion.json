@@ -259,7 +259,7 @@
  },
  "fidelity": "estimate",
  "seeds": 3,
- "label_source": "Routing heatmap after detailed routing, gui::dump_heatmap",
+ "label_source": "OpenROAD 'Routing' heatmap = global-routing congestion (max H/V usage/capacity per GCell, written by grt), dumped with gui::dump_heatmap from 6_final.odb; see docs/research/2026-11-27-congestion-label-code-read.md",
  "notes": [
   "Test scores are averaged over every routed run of each test design (each run is a placement under different flow settings).",
   "ws2x2 and ws3x3 come from the same array generator as the ws4x4 and ws8x8 test designs: with them in training, the test measures an unseen size of a seen design family, not an unseen design. first_training_set (mac8 and array4x4 only) is the stricter test on the same runs.",
