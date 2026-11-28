@@ -22,7 +22,7 @@ jobs:
           df -h /
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
-      - run: pip install -e .
+      - run: pip install -e . numpy
       - run: docker pull "$IMAGE"
       - name: Run the batch
         env:

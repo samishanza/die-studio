@@ -2,21 +2,26 @@
 
   die check                         what this machine can run today
   die run designs/mac8 --dry-run    show the stage commands without creating a run
-  die run designs/mac8 --executor docker|remote|local [--until synth]
+  die run designs/mac8 --executor docker|apptainer|remote|local [--until synth] [--json]
   die gh-run designs/mac8 [--until synth]   run on a GitHub x86 runner and download the run folder
   die gh-fetch <github-run-id>              download a finished GitHub run
+  die fs-run designs/mac8 [--set K=V] [--cpus 2] [--repeat 3] --tag T
+                                            run on FarmShare (Slurm + Apptainer) and copy slim records back
 """
 
 from __future__ import annotations
 
 import argparse
+import json
+import os
+import platform
 import shutil
 import sys
 from pathlib import Path
 
 from backend.flow.collect import parser_for
 from backend.flow.design import Design
-from backend.flow.executor import DockerExecutor, LocalExecutor, RemoteExecutor
+from backend.flow.executor import ApptainerExecutor, DockerExecutor, LocalExecutor, RemoteExecutor
 from backend.flow.knobs import make_overrides, parse_settings, sdc_with_period
 from backend.flow.stages import ORFS_STAGES, orfs_command, run_stage, sim_command
 from backend.gate.gate import check as gate_check
@@ -38,6 +43,11 @@ def cmd_check(_args) -> int:
 def make_executor(args):
     if args.executor == "docker":
         return DockerExecutor(REPO)
+    if args.executor == "apptainer":
+        sif = args.sif or os.environ.get("DIE_SIF")
+        if not sif or not Path(sif).is_file():
+            sys.exit("--executor apptainer needs --sif (or DIE_SIF) naming the pulled image file")
+        return ApptainerExecutor(REPO, Path(sif))
     if args.executor == "remote":
         if not (args.host and args.remote_dir):
             sys.exit("--executor remote needs --host and --remote-dir")
@@ -45,7 +55,32 @@ def make_executor(args):
     return LocalExecutor()
 
 
+class Events:
+    """`die run` output: human lines by default; with --json, one JSON object per line on stdout, which the batch
+    runners read instead of matching text. Events: start, stage, refused, gate."""
+
+    def __init__(self, as_json: bool):
+        self.as_json = as_json
+
+    def __call__(self, event: str, text: str, **fields) -> None:
+        if self.as_json:
+            print(json.dumps({"event": event, **fields}), flush=True)
+        else:
+            print(text, flush=True)
+
+
+def runtime_info() -> dict:
+    """Where a run happened: kept in the manifest's parameters for cost accounting, never used as an objective."""
+    info = {"host": platform.node(), "cpus": len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity")
+            else os.cpu_count()}
+    for k in ("SLURM_JOB_ID", "SLURM_ARRAY_JOB_ID", "SLURM_ARRAY_TASK_ID", "GITHUB_RUN_ID"):
+        if os.environ.get(k):
+            info[k.lower()] = os.environ[k]
+    return info
+
+
 def cmd_run(args) -> int:
+    emit = Events(args.json)
     design, folder = Design.load(Path(args.design).resolve())
     stages = ORFS_STAGES
     if args.until:
@@ -80,15 +115,19 @@ def cmd_run(args) -> int:
     try:
         require_free(f"start a flow run of {design.name}", FLOW_NEEDS_GB if ex.name == "docker" else 5.0, REPO)
     except DiskSpaceError as e:
-        print(e, file=sys.stderr)
+        emit("refused", str(e), code="disk_guard", reason=str(e))
+        if not args.json:
+            print(e, file=sys.stderr)
         return 2
 
     run = Run.create(REPO / "runs", design.name, design.pdk, library=design.library,
                      design_hash=design.hash(folder), executor=ex.name,
                      image=getattr(ex, "image", None),
                      parameters={"clock_period_ns": settings.get("CLOCK_PERIOD", design.clock_period_ns),
-                                 "skipped_stages": args.skip or None, "settings": settings or None})
-    print(f"run folder: {run.folder}", flush=True)  # first, so a failed run can still be found
+                                 "skipped_stages": args.skip or None, "settings": settings or None,
+                                 "runtime": runtime_info()})
+    emit("start", f"run folder: {run.folder}", run_id=run.manifest.run_id,  # first, so a failed run can be found
+         folder=str(run.folder))
     work_home = f"/work/{(run.folder / 'orfs').relative_to(REPO).as_posix()}"
     run_sdc = run.folder / "constraint.sdc"
     if "CLOCK_PERIOD" in settings:
@@ -101,16 +140,24 @@ def cmd_run(args) -> int:
         else:
             rec = run_stage(run, st, orfs_command(st, cfg, work_home, overrides=overrides), ex, REPO,
                             parser_for(st.name))
-        print(f"{st.name:10} {rec.status:8} {rec.wall_s or 0:8.1f} s  {rec.log or rec.note}")
+        emit("stage", f"{st.name:10} {rec.status:8} {rec.wall_s or 0:8.1f} s  {rec.log or rec.note}",
+             stage=st.name, status=rec.status, exit_code=rec.exit_code, wall_s=rec.wall_s, note=rec.note)
+        if rec.status != "ok" and st.optional:
+            continue  # recorded in the manifest; a missing Phase 3 file never refuses a design
         if rec.status != "ok":
-            run.finish(Refusal(code="stage_failed", reason=f"{st.name}: {rec.note or f'exit {rec.exit_code}'}"))
+            refusal = Refusal(code="stage_failed", reason=f"{st.name}: {rec.note or f'exit {rec.exit_code}'}")
+            run.finish(refusal)
+            emit("gate", f"gate: REFUSED {refusal.code}: {refusal.reason}", admitted=False, code=refusal.code,
+                 reason=refusal.reason, stage=st.name, exit_code=rec.exit_code)
             return 1
 
     run.manifest = cap_manifest(run.manifest, REPO / "designs")  # an estimated macro caps every metric
     gated = any(st.name == "lvs" for st in stages)
     refusal = gate_check(run.manifest) if gated else None
     run.finish(refusal)
-    print(f"gate: {'REFUSED ' + refusal.code + ': ' + refusal.reason if refusal else ('admitted' if gated else 'not checked (partial run)')}")
+    emit("gate", f"gate: {'REFUSED ' + refusal.code + ': ' + refusal.reason if refusal else ('admitted' if gated else 'not checked (partial run)')}",
+         admitted=(refusal is None) if gated else None, code=refusal.code if refusal else None,
+         reason=refusal.reason if refusal else None)
     return 0
 
 
@@ -140,8 +187,8 @@ def cmd_explore(args) -> int:
         if args.space not in SPACES:
             sys.exit(f"--space must be one of {sorted(SPACES)}")
         study = Study(args.name, f"space:{args.space}", args.strategy, args.budget, args.batch, args.seed,
-                      space=args.space)
-    if study.rounds and study.rounds[-1].get("status") == "running":
+                      space=args.space, venue=args.venue)
+    if study.venue == "github" and study.rounds and study.rounds[-1].get("status") == "running":
         sys.exit(f"round {study.rounds[-1]['round']} (GitHub run {study.rounds[-1]['github_run']}) did not finish "
                  "recording; fetch it with `die gh-fetch` and finish the study file by hand")
     try:
@@ -149,6 +196,39 @@ def cmd_explore(args) -> int:
     except DiskSpaceError as e:
         print(e, file=sys.stderr)
         return 2
+    return 0
+
+
+def cmd_fs_run(args) -> int:
+    from backend.explore.batch_runner import check_items
+    from backend.flow.slurm import NoSession, run_batch
+
+    try:
+        settings = parse_settings(args.set or [])
+    except ValueError as e:
+        sys.exit(f"--set: {e}")
+    items = []
+    for d in args.designs:
+        _, folder = Design.load(Path(d).resolve())
+        for r in range(args.repeat):
+            key = f"{folder.name}-{r}" if args.repeat > 1 else folder.name
+            items.append({"key": key, "design": folder.relative_to(REPO).as_posix(), "set": settings})
+    items = check_items(items)
+    try:
+        dest, prov = run_batch(REPO, items, args.tag, cpus=args.cpus, mem_gb=args.mem, until=args.until,
+                               minutes=args.minutes,
+                               on_submit=lambda job, commit: print(f"submitted Slurm job {job} from {commit}",
+                                                                   flush=True))
+    except NoSession as e:
+        print(e, file=sys.stderr)
+        return 2
+    from backend.flow.slurm import read_results
+    for key, r in read_results(dest / "batch").items():
+        o = r.get("outcome", {})
+        t = prov["tasks"].get(key, {})
+        print(f"{key:24} {o.get('kind', '?'):9} {o.get('code') or '':16} {t.get('elapsed_s', 0) / 60:6.1f} min  "
+              f"{t.get('node', '')}  {r.get('run_id')}")
+    print(f"records in {dest}")
     return 0
 
 
@@ -169,7 +249,9 @@ def main(argv=None) -> int:
     sub.add_parser("check").set_defaults(fn=cmd_check)
     r = sub.add_parser("run")
     r.add_argument("design")
-    r.add_argument("--executor", choices=["docker", "remote", "local"], default="docker")
+    r.add_argument("--executor", choices=["docker", "apptainer", "remote", "local"], default="docker")
+    r.add_argument("--sif", help="Apptainer image file (default: env DIE_SIF)")
+    r.add_argument("--json", action="store_true", help="one JSON event per line on stdout")
     r.add_argument("--host")
     r.add_argument("--remote-dir")
     r.add_argument("--until")
@@ -192,8 +274,20 @@ def main(argv=None) -> int:
     x.add_argument("--budget", type=int, default=18)
     x.add_argument("--batch", type=int, default=6)
     x.add_argument("--seed", type=int, default=1)
+    x.add_argument("--venue", default="github", choices=["github", "farmshare"],
+                   help="where rounds run (new studies only; a resumed study keeps its venue)")
     x.set_defaults(fn=cmd_explore)
     f.set_defaults(fn=cmd_gh_fetch)
+    fs = sub.add_parser("fs-run", help="run designs on FarmShare (Slurm array, Apptainer) and fetch slim records")
+    fs.add_argument("designs", nargs="+")
+    fs.add_argument("--tag", required=True)
+    fs.add_argument("--set", action="append", metavar="NAME=VALUE")
+    fs.add_argument("--cpus", type=int, default=2)
+    fs.add_argument("--mem", type=int, default=8, help="GB per task")
+    fs.add_argument("--repeat", type=int, default=1, help="identical runs per design (noise floor, determinism)")
+    fs.add_argument("--until", default="gr_label")
+    fs.add_argument("--minutes", type=int, default=330, help="Slurm time limit per task (shorter starts sooner)")
+    fs.set_defaults(fn=cmd_fs_run)
     args = p.parse_args(argv)
     return args.fn(args)
 

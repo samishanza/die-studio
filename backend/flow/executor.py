@@ -78,6 +78,28 @@ class DockerExecutor:
 
 
 @dataclass
+class ApptainerExecutor:
+    """The pinned ORFS image as an Apptainer SIF (on FarmShare, under Slurm). Same mount and working directory as
+    DockerExecutor, so stage commands and manifests are identical. `--cleanenv --containall` keeps the host's
+    environment, home and /tmp out of the container, as Docker does; the image's own environment is kept.
+    The SIF was pulled by digest, so `image` records that digest, not the SIF path."""
+    repo: Path
+    sif: Path
+    image: str = ORFS_IMAGE
+    apptainer: str = "apptainer"
+    name: str = "apptainer"
+
+    def wrap(self, command: list[str], workdir: Path) -> list[str]:
+        rel = workdir.resolve().relative_to(self.repo.resolve()).as_posix()
+        return [self.apptainer, "exec", "--cleanenv", "--containall",
+                "--bind", f"{self.repo.resolve()}:/work", "--pwd", f"/work/{rel}",
+                str(self.sif), "bash", "-lc", shlex.join(command)]
+
+    def run(self, command, workdir, log, timeout_s):
+        return _run_logged(self.wrap(command, workdir), log, timeout_s)
+
+
+@dataclass
 class RemoteExecutor:
     """An x86 Linux host over ssh (D3 option 2). The repo is synced to `remote_dir` before and back after."""
     host: str

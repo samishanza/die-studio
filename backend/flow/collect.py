@@ -65,12 +65,22 @@ def parse_lvs(log: Path, run: Run) -> list[Metric]:
                    source="KLayout LVS, ORFS sky130hd deck", stage="lvs")]
 
 
-def parse_extract(log: Path, run: Run) -> list[Metric]:
-    """The extract step only writes files for the views; record which of its steps this OpenROAD build supports."""
-    status = orfs_dir(run, "reports") / "die_extract" / "status.txt"
-    ok = sum(1 for line in status.read_text().splitlines() if "\tOK" in line)
-    return [Metric(name="extract_steps_ok", value=ok, unit="1", fidelity=Fidelity.SIGNOFF_TOOL,
-                   source="die extract.tcl status.txt", stage="extract")]
+def steps_parser(stage: str):
+    """Our Tcl steps only write files; record how many of their steps succeeded (and how many failed)."""
+    def parse(log: Path, run: Run) -> list[Metric]:
+        status = orfs_dir(run, "reports") / f"die_{stage}" / "status.txt"
+        lines = status.read_text().splitlines()
+        src = f"die {stage}.tcl status.txt"
+        out = [Metric(name=f"{stage}_steps_ok", value=sum("\tOK" in x for x in lines), unit="1",
+                      fidelity=Fidelity.SIGNOFF_TOOL, source=src, stage=stage)]
+        if stage != "extract":
+            out.append(Metric(name=f"{stage}_steps_failed", value=sum("\tFAIL" in x for x in lines), unit="1",
+                              fidelity=Fidelity.SIGNOFF_TOOL, source=src, stage=stage))
+        return out
+    return parse
+
+
+parse_extract = steps_parser("extract")
 
 
 def parse_sim(log: Path, run: Run) -> list[Metric]:
@@ -86,7 +96,8 @@ def parse_sim(log: Path, run: Run) -> list[Metric]:
                    stage="sim")]
 
 
-_PARSERS = {"sim": parse_sim, "synth": parse_synth, "finish": parse_finish, "drc": parse_drc, "lvs": parse_lvs, "extract": parse_extract}
+_PARSERS = {"sim": parse_sim, "synth": parse_synth, "finish": parse_finish, "drc": parse_drc, "lvs": parse_lvs, "extract": parse_extract,
+            "place_def": steps_parser("place_def"), "gr_label": steps_parser("gr_label")}
 
 
 def parser_for(stage: str):

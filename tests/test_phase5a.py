@@ -1,0 +1,256 @@
+"""Phase 5a: Apptainer executor, `die run --json`, failure taxonomy, slim records, Slurm plumbing."""
+
+import json
+import shutil
+import subprocess
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+from backend.flow.executor import ORFS_IMAGE, ApptainerExecutor, DockerExecutor
+from backend.flow.failures import FLOW_BUDGET_S, classify
+from backend.flow.stages import ORFS_STAGES, orfs_command
+
+FX = Path(__file__).parent / "fixtures" / "orfs-mac8-extract"
+
+
+# --- executor and stages --------------------------------------------------------------------------------------------
+
+def test_apptainer_runs_the_same_command_in_the_same_place_as_docker(tmp_path):
+    cmd = ["make", "-C", "/OpenROAD-flow-scripts/flow", "synth"]
+    a = ApptainerExecutor(tmp_path, tmp_path / "orfs.sif").wrap(cmd, tmp_path / "runs")
+    d = DockerExecutor(tmp_path).wrap(cmd, tmp_path / "runs")
+    assert a[-3:] == d[-3:] == ["bash", "-lc", "make -C /OpenROAD-flow-scripts/flow synth"]
+    assert f"{tmp_path.resolve()}:/work" in a and "/work/runs" in a
+    assert "--cleanenv" in a and "--containall" in a  # no host environment, home or /tmp inside
+    assert ApptainerExecutor(tmp_path, tmp_path / "x.sif").image == ORFS_IMAGE
+
+
+def test_label_stages_run_our_scripts_after_extract_and_are_optional():
+    names = [s.name for s in ORFS_STAGES]
+    assert names[-3:] == ["extract", "place_def", "gr_label"]
+    for st in ORFS_STAGES[-2:]:
+        assert st.optional
+        cmd = orfs_command(st, "/c.mk", "/w")
+        assert f"RUN_SCRIPT=/work/backend/flow/tcl/{st.name}.tcl" in cmd and f"RUN_LOG_NAME_STEM=die_{st.name}" in cmd
+    assert "RUN_LOG_NAME_STEM=die_extract" in orfs_command(ORFS_STAGES[-3], "/c.mk", "/w")
+
+
+def test_label_scripts_load_the_right_stage_and_name_real_settings():
+    tcl = Path(__file__).parents[1] / "backend" / "flow" / "tcl"
+    assert "load_design 5_1_grt.odb" in (tcl / "gr_label.tcl").read_text()
+    assert "load_design 3_place.odb" in (tcl / "place_def.tcl").read_text()
+    # setting names and values as registered by grt RoutingCongestionDataSource at OpenROAD 93e80ffb
+    gr = (tcl / "gr_label.tcl").read_text()
+    for word in ("Direction", "Type", "All", "Horizontal", "Vertical", "Congestion", "Usage", "Capacity"):
+        assert word in gr
+
+
+# --- failure taxonomy -----------------------------------------------------------------------------------------------
+
+START = {"event": "start", "run_id": "r"}
+
+
+def stage(name, status="ok", code=0):
+    return {"event": "stage", "stage": name, "status": status, "exit_code": code}
+
+
+def gate(admitted, code=None):
+    return {"event": "gate", "admitted": admitted, "code": code, "reason": "x"}
+
+
+def test_admitted_and_gate_refusals_count():
+    assert classify([START, stage("lvs"), gate(True)], flow_seconds=600).kind == "admitted"
+    o = classify([START, stage("lvs"), gate(False, "timing_violated")])
+    assert (o.kind, o.code, o.counts) == ("refused", "timing_violated", True)
+
+
+def test_tool_failure_counts_but_machinery_failure_is_rerun():
+    tool = classify([START, stage("route", "failed", 2), gate(False, "stage_failed")])
+    assert (tool.kind, tool.code) == ("refused", "stage_failed")
+    for code, expect in ((127, "executor_missing"), (255, "container"), (125, "container")):
+        o = classify([START, stage("synth", "failed", code), gate(False, "stage_failed")])
+        assert (o.kind, o.code, o.counts) == ("infra", expect, False)
+    o = classify([START, stage("synth", "failed", 1), gate(False, "stage_failed")], log_tail="FATAL: image not found")
+    assert o.code == "container"
+
+
+def test_disk_guard_is_infrastructure_wherever_it_bites():
+    assert classify([{"event": "refused", "code": "disk_guard", "reason": "3 GB"}]).code == "disk_guard"
+    o = classify([START, stage("route", "refused", None), gate(False, "stage_failed")])
+    assert (o.kind, o.code) == ("infra", "disk_guard")
+
+
+def test_budget_is_a_refusal_and_slurm_losses_are_reruns():
+    assert classify([START, stage("route", "failed", 124), gate(False, "stage_failed")]).code == "budget"
+    over = classify([START, stage("lvs"), gate(True)], flow_seconds=FLOW_BUDGET_S + 1)
+    assert (over.kind, over.code) == ("refused", "budget")
+    for state, code in (("NODE_FAIL", "node_lost"), ("PREEMPTED", "node_lost"), ("OUT_OF_MEMORY", "out_of_memory"),
+                        ("CANCELLED by 123", "node_lost"), ("TIMEOUT", "job_timeout")):
+        o = classify([START, stage("synth")], slurm_state=state)
+        assert (o.kind, o.code) == ("infra", code)
+    assert classify([]).code == "no_record"
+    killed = classify([START, stage("route", "failed", 137), gate(False, "stage_failed")], slurm_state="OUT_OF_MEMORY")
+    assert (killed.kind, killed.code) == ("infra", "out_of_memory")
+
+
+# --- die run --json -------------------------------------------------------------------------------------------------
+
+def test_die_run_json_events_on_a_refused_start(tmp_path, monkeypatch, capsys):
+    from backend import cli
+    from backend.store import diskguard
+
+    monkeypatch.setattr(cli, "require_free", lambda *a, **k: (_ for _ in ()).throw(
+        diskguard.DiskSpaceError(3, 25, "start")))
+    assert cli.main(["run", "designs/mac8", "--json", "--until", "synth", "--skip", "sim"]) == 2
+    lines = [json.loads(x) for x in capsys.readouterr().out.splitlines()]
+    assert len(lines) == 1 and lines[0]["event"] == "refused" and lines[0]["code"] == "disk_guard"
+    assert "3.0 GB free" in lines[0]["reason"]
+
+
+def test_batch_item_reads_events_and_classifies(tmp_path, monkeypatch):
+    from backend.explore import batch_runner
+
+    monkeypatch.setattr(batch_runner, "REPO", tmp_path)
+    (tmp_path / "runs" / "r1" / "logs").mkdir(parents=True)
+    out = "\n".join(["noise from a tool", json.dumps(START | {"run_id": "r1"}),
+                     json.dumps(stage("synth", "ok") | {"wall_s": 60}), json.dumps(stage("lvs") | {"wall_s": 30}),
+                     json.dumps(gate(True))])
+    monkeypatch.setattr(batch_runner.subprocess, "run",
+                        lambda *a, **k: subprocess.CompletedProcess(a, 0, stdout=out, stderr=""))
+    monkeypatch.setattr(batch_runner, "prune", lambda f: None)
+    r = batch_runner.run_item({"key": "k", "design": "designs/mac8", "set": {}}, "gr_label", slim=False)
+    assert r["run_id"] == "r1" and r["outcome"] == {"kind": "admitted", "code": None, "detail": ""}
+    assert len(r["events"]) == 4
+
+
+# --- slim records ---------------------------------------------------------------------------------------------------
+
+def _fake_run(tmp_path):
+    run = tmp_path / "run"
+    rep = run / "orfs" / "reports" / "sky130hd" / "mac8" / "base"
+    res = run / "orfs" / "results" / "sky130hd" / "mac8" / "base"
+    for d in ("die_place_def", "die_gr_label", "die_extract"):
+        (rep / d).mkdir(parents=True)
+    res.mkdir(parents=True)
+    shutil.copy(FX / "heatmap_RUDY.csv", rep / "die_place_def" / "heatmap_RUDY.csv")
+    shutil.copy(FX / "heatmap_Routing.csv", rep / "die_gr_label" / "routing_All_Congestion.csv")
+    (rep / "die_place_def" / "3_place.def").write_text("VERSION 5.8 ;\n")
+    (res / "6_final.def").write_text("VERSION 5.8 ;\n" * 100)
+    return run
+
+
+def test_slim_record_has_gzipped_results_and_the_maps_unchanged(tmp_path):
+    from backend.flow.slim import heatmap_grid, make_slim
+    from backend.parsers.extract import parse_heatmap
+
+    run = _fake_run(tmp_path)
+    wrote = make_slim(run)
+    assert {"slim/6_final.def.gz", "slim/3_place.def.gz", "slim/features.npz"} <= set(wrote)
+    z = np.load(run / "slim" / "features.npz")
+    g = z["grt/routing_All_Congestion"]
+    bins = parse_heatmap(FX / "heatmap_Routing.csv").bins
+    assert np.nansum(g) == pytest.approx(sum(b[4] for b in bins))  # values re-gridded, not changed
+    assert np.count_nonzero(~np.isnan(g)) == len(bins)
+    _grid, origin = heatmap_grid(FX / "heatmap_Routing.csv")
+    assert origin[2] == pytest.approx(bins[0][2] - bins[0][0])
+
+
+# --- Slurm plumbing -------------------------------------------------------------------------------------------------
+
+class FakeVenue:
+    def __init__(self, sacct=""):
+        self.scripts, self.sacct = [], sacct
+
+    def __call__(self, script, **k):
+        self.scripts.append(script)
+        if script.startswith("echo "):
+            return "/scratch/users/u/die-studio\n"
+        if "sacct" in script:
+            return self.sacct
+        return "4242\n"
+
+
+def test_submit_writes_items_and_an_array_job(monkeypatch):
+    from backend.flow.slurm import TASK_MINUTES, Venue
+
+    v = Venue()
+    fake = FakeVenue()
+    monkeypatch.setattr(v, "ssh", fake)
+    items = [{"key": "a", "design": "designs/mac8", "set": {}}, {"key": "b", "design": "designs/mac8", "set": {}}]
+    assert v.submit(items, "t1", cpus=2) == "4242"
+    s = fake.scripts[-1]
+    assert "#!/bin/bash -l" in s and "module load apptainer" in s and "#SBATCH --array=0-1" in s
+    assert f"#SBATCH --time={TASK_MINUTES}" in s and "#SBATCH -c 2" in s
+    assert "--index $SLURM_ARRAY_TASK_ID --executor apptainer" in s
+    assert json.dumps(items) in s
+
+
+def test_sacct_parsing_keeps_tasks_only(monkeypatch):
+    from backend.flow.slurm import Venue
+
+    v = Venue()
+    monkeypatch.setattr(v, "ssh", FakeVenue(
+        "4242_0|COMPLETED|1500|49:00.5|2|wheat-08|0:0\n4242_1|NODE_FAIL|20|00:10|2|wheat-09|0:0\n"
+        "4242_[2-3]|PENDING|0||2|None assigned|0:0\n"))
+    t = v.states("4242")
+    assert set(t) == {0, 1} and t[0]["elapsed_s"] == 1500 and t[1]["state"] == "NODE_FAIL"
+
+
+# --- studies on FarmShare -------------------------------------------------------------------------------------------
+
+def test_farmshare_round_reruns_infrastructure_failures_at_the_same_point(tmp_path, monkeypatch):
+    from backend.explore import study as S
+    from backend.flow import slurm
+
+    calls = []
+
+    class V:
+        def sync_code(self, repo):
+            return "abc"
+
+        def ensure_env(self):
+            pass
+
+        def submit(self, items, tag, cpus=2):
+            calls.append((tag, [i["key"] for i in items], [i["set"] for i in items]))
+            return str(100 + len(calls))
+
+        def wait(self, job, n):
+            # first job: task 1 lost with its node; second job: everything finishes
+            return {k: {"state": "NODE_FAIL" if job == "101" and k == 1 else "COMPLETED", "elapsed_s": 600,
+                        "cpus": 2} for k in range(n)}
+
+        def fetch(self, repo, tag):
+            d = tmp_path / tag
+            (d / "batch").mkdir(parents=True, exist_ok=True)
+            for key in calls[-1][1]:
+                if tag.endswith("r1") and key == "r1-1":
+                    continue  # the lost task wrote nothing
+                (d / "batch" / f"{key}.json").write_text(json.dumps(
+                    {"run_id": None, "outcome": {"kind": "refused", "code": "stage_failed", "detail": ""}}))
+            return d
+
+    monkeypatch.setattr(slurm, "Venue", V)
+    st = S.Study("t", "space:mac8", "random", 2, 2, 1, venue="farmshare")
+    path = tmp_path / "t.json"
+    S.run_round_farmshare(st, tmp_path, path)
+    assert [c[0] for c in calls] == ["t-r1", "t-r1-a2"]
+    assert calls[1][1] == ["r1-1-a2"] and calls[1][2] == calls[0][2][1:]  # same point, new attempt
+    e0, e1 = st.evaluations
+    assert e0.refusal == "stage_failed" and e0.attempts == 1
+    assert e1.attempts == 2 and e1.counts and e1.refusal == "stage_failed"
+    assert [r["slurm_job"] for r in st.rounds] == ["101", "102"] and st.rounds[0]["infra"] == ["r1-1"]
+    assert st.rounds[0]["cpu_minutes"] == 40.0
+    again = S.Study.load(path)
+    assert again.venue == "farmshare" and again.evaluations[1].attempts == 2
+
+
+def test_infrastructure_failures_never_enter_the_record():
+    from backend.explore.study import Evaluation, Study
+
+    st = Study("t", "space:mac8", "random", 4, 2, 1)
+    st.evaluations = [Evaluation("a", 1, {}, [0.5] * 5, outcome={"kind": "infra", "code": "node_lost"}),
+                      Evaluation("b", 1, {}, [0.5] * 5, outcome={"kind": "refused", "code": "timing_violated"})]
+    assert [e.key for e in st.counted] == ["b"] and len(st.hv_curve()) == 1

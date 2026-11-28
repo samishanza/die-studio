@@ -41,6 +41,14 @@ class Evaluation:
     objectives: dict | None = None  # clock_period_ns, power_w, die_area_um2
     setup_wns: float | None = None
     flow_seconds: float | None = None
+    slurm_job: str | None = None
+    outcome: dict | None = None  # backend/flow/failures.py: {kind, code, detail}
+    attempts: int = 1  # infrastructure failures are re-run at the same point; this counts tries
+
+    @property
+    def counts(self) -> bool:
+        """False for an infrastructure failure: such a point is never part of the study's record."""
+        return not (self.outcome and self.outcome.get("kind") == "infra")
 
 
 @dataclass
@@ -54,6 +62,7 @@ class Study:
     evaluations: list[Evaluation] = field(default_factory=list)
     rounds: list[dict] = field(default_factory=list)  # {round, github_run, minutes}
     space: str = "mac8"
+    venue: str = "github"  # github | farmshare
 
     @property
     def sp(self):
@@ -72,8 +81,12 @@ class Study:
         tmp.replace(path)
 
     # --- proposals ----------------------------------------------------------------------------------------------
+    @property
+    def counted(self) -> list[Evaluation]:
+        return [e for e in self.evaluations if e.counts]
+
     def propose(self) -> np.ndarray:
-        done = len(self.evaluations)
+        done = len(self.counted)
         q = min(self.batch, self.budget - done)
         rng = np.random.default_rng(self.seed + 1000 * len(self.rounds))
         if self.strategy == "grid":  # seed 1: the endpoint lattice; other seeds: the lattice shifted at random
@@ -81,12 +94,12 @@ class Study:
             return grid_points(self.sp.space, self.budget, shift)[done:done + q]
         if self.strategy == "random" or (self.strategy == "bo" and done < self.batch):
             return random_points(self.sp.space, q, rng)  # BO starts from one random batch
-        X = np.array([e.u for e in self.evaluations])
-        ok = np.array([e.objectives is not None for e in self.evaluations])
-        F = np.array([[e.objectives[k] for k in self.sp.objectives] if e.objectives else [np.nan] * 3
-                      for e in self.evaluations])
-        slack = np.array([e.setup_wns if e.setup_wns is not None else -1.0 for e in self.evaluations])
-        feasible = np.array([e.admitted for e in self.evaluations]) & ok
+        ev = self.counted
+        X = np.array([e.u for e in ev])
+        ok = np.array([e.objectives is not None for e in ev])
+        F = np.array([[e.objectives[k] for k in self.sp.objectives] if e.objectives else [np.nan] * 3 for e in ev])
+        slack = np.array([e.setup_wns if e.setup_wns is not None else -1.0 for e in ev])
+        feasible = np.array([e.admitted for e in ev]) & ok
         return parego_batch(self.sp.space, X, F, feasible, slack, self.sp.ref, q, rng)
 
     # --- results ------------------------------------------------------------------------------------------------
@@ -99,8 +112,9 @@ class Study:
 
     def hv_curve(self) -> list[float]:
         out = []
-        for n in range(1, len(self.evaluations) + 1):
-            feas = [e for e in self.evaluations[:n] if e.admitted and e.objectives]
+        ev = self.counted
+        for n in range(1, len(ev) + 1):
+            feas = [e for e in ev[:n] if e.admitted and e.objectives]
             F = np.array([[e.objectives[k] for k in self.sp.objectives] for e in feas]) if feas else np.zeros((0, 3))
             out.append(hypervolume(F, self.sp.ref) / float(np.prod(self.sp.ref)))
         return out
@@ -155,9 +169,110 @@ def run_round(study: Study, repo: Path, path: Path) -> None:
     study.save(path)
 
 
+MAX_INFRA_TRIES = 3
+
+
+def _apply(e: Evaluation, r: dict, dest: Path, space: str) -> None:
+    """Fill an evaluation from one batch result (backend/explore/batch_runner.run_item) and its fetched manifest."""
+    e.outcome = r.get("outcome")
+    m = dest / r["run_id"] / "manifest.json" if r.get("run_id") else None
+    if e.outcome and e.outcome["kind"] != "infra" and m and m.exists():
+        x = read_evaluation(m, space, e.settings)
+        e.run_id, e.admitted, e.refusal = x["run_id"], x["admitted"], x["refusal"]
+        e.objectives, e.setup_wns, e.flow_seconds = x.get("objectives"), x["setup_wns"], x["flow_seconds"]
+        if e.outcome["kind"] == "refused" and e.outcome["code"] == "budget":
+            e.admitted, e.refusal, e.objectives = False, "budget", None
+    else:
+        e.run_id, e.admitted, e.objectives = r.get("run_id"), False, None
+        e.refusal = (e.outcome or {}).get("code") or "no_record"
+
+
+def _items(study: Study, evals: list[Evaluation]) -> list[dict]:
+    out = []
+    for e in evals:
+        design, settings = study.sp.split(e.settings)
+        out.append({"key": f"{e.key}-a{e.attempts}" if e.attempts > 1 else e.key, "design": design, "set": settings})
+    return out
+
+
+def _collect_farmshare(study: Study, repo: Path, path: Path, rnd: int, job: str, tag: str,
+                       evals: list[Evaluation]) -> list[Evaluation]:
+    """Wait for a submitted round, fetch it, fill evaluations; return those that hit infrastructure failures."""
+    from backend.flow.failures import classify
+    from backend.flow.slurm import Venue, read_results
+
+    v = Venue()
+    tasks = v.wait(job, len(evals))
+    dest = v.fetch(repo, tag)
+    results = read_results(dest / "batch")
+    items = _items(study, evals)
+    infra = []
+    for k, (e, it) in enumerate(zip(evals, items)):
+        e.slurm_job = job
+        r = results.get(it["key"])
+        state = tasks.get(k, {}).get("state")
+        if r is None:  # the task died before writing its result
+            o = classify([], slurm_state=state)
+            r = {"outcome": {"kind": o.kind, "code": o.code, "detail": o.detail}}
+        _apply(e, r, dest, study.space)
+        if e.outcome and e.outcome["kind"] == "infra":
+            infra.append(e)
+    rec = next(x for x in study.rounds if x["round"] == rnd and x.get("slurm_job") == job)
+    rec.update(status="done", cpu_minutes=round(sum(t.get("elapsed_s", 0) * t.get("cpus", 0)
+                                                   for t in tasks.values()) / 60, 1),
+               wall_minutes=round(max((t.get("elapsed_s", 0) for t in tasks.values()), default=0) / 60, 1),
+               infra=[e.key for e in infra])
+    study.save(path)
+    return infra
+
+
+def run_round_farmshare(study: Study, repo: Path, path: Path, *, cpus: int = 2) -> None:
+    """One round on FarmShare. Infrastructure failures are re-run at the same point (same key, attempt + 1) up to
+    MAX_INFRA_TRIES; after that they stay recorded as infrastructure failures and are never counted as refusals."""
+    from backend.flow.slurm import Venue
+
+    U = study.propose()
+    rnd = len({x["round"] for x in study.rounds}) + 1
+    evals = []
+    for k, u in enumerate(U):
+        e = Evaluation(f"r{rnd}-{k}", rnd, study.sp.space.decode(u), [float(x) for x in u])
+        study.evaluations.append(e)
+        evals.append(e)
+    v = Venue()
+    while evals:
+        attempt = max(e.attempts for e in evals)
+        tag = f"{study.name}-r{rnd}" + (f"-a{attempt}" if attempt > 1 else "")
+        commit = v.sync_code(repo)
+        v.ensure_env()
+        job = v.submit(_items(study, evals), tag, cpus=cpus)
+        study.rounds.append({"round": rnd, "slurm_job": job, "tag": tag, "commit": commit, "status": "running",
+                             "keys": [e.key for e in evals], "venue": "farmshare"})
+        study.save(path)
+        infra = _collect_farmshare(study, repo, path, rnd, job, tag, evals)
+        evals = [e for e in infra if e.attempts < MAX_INFRA_TRIES]
+        for e in evals:
+            e.attempts += 1
+
+
+def resume_farmshare(study: Study, repo: Path, path: Path) -> None:
+    """A round interrupted after submission (laptop asleep, session closed): collect it from its Slurm job."""
+    rec = study.rounds[-1]
+    evals = [e for e in study.evaluations if e.key in rec["keys"]]
+    print(f"resuming round {rec['round']} from Slurm job {rec['slurm_job']}", flush=True)
+    infra = _collect_farmshare(study, repo, path, rec["round"], rec["slurm_job"], rec["tag"], evals)
+    if infra:
+        print(f"{len(infra)} infrastructure failures in the resumed round are recorded, not re-run; "
+              "they are not counted", flush=True)
+
+
 def run_study(study: Study, repo: Path, path: Path) -> None:
-    while len(study.evaluations) < study.budget:
-        run_round(study, repo, path)
-        e = study.evaluations
+    if study.venue == "farmshare" and study.rounds and study.rounds[-1].get("status") == "running":
+        resume_farmshare(study, repo, path)
+    while len(study.counted) < study.budget:
+        if study.venue == "farmshare":
+            run_round_farmshare(study, repo, path)
+        else:
+            run_round(study, repo, path)
+        e = study.counted
         print(f"{study.name}: {len(e)}/{study.budget} evaluated, {sum(x.admitted for x in e)} admitted, "
               f"hypervolume {study.hv_curve()[-1]:.4f}", flush=True)

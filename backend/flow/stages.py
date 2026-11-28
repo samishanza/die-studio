@@ -22,6 +22,8 @@ class Stage:
     timeout_s: float = 3600
     verified: bool = False  # True once the target has been checked against the pinned image
     host: bool = False  # runs on the host (the GitHub runner), not in the ORFS image: simulation
+    script: str | None = None  # our Tcl script for ORFS `make run`, under backend/flow/tcl/
+    optional: bool = False  # a failure is recorded but does not stop the run or refuse the design
 
 
 # The probe found make targets synth, finish, gds, drc and lvs in the pinned image; `verified` means the stage has
@@ -36,13 +38,17 @@ ORFS_STAGES = [
     Stage("finish", "finish", verified=True),
     Stage("drc", "drc", verified=True),
     Stage("lvs", "lvs", verified=True),
-    Stage("extract", "run", needs_gb=5.0, timeout_s=1800),  # our script; see backend/flow/tcl/extract.tcl
+    Stage("extract", "run", needs_gb=5.0, timeout_s=1800, script="extract.tcl"),
+    # Phase 3 inputs, written before the intermediate ODBs are pruned: the 3_place DEF and tool feature maps, and the
+    # global-route label grids read right after 5_1_grt (docs/research/2026-11-27-congestion-label-code-read.md).
+    Stage("place_def", "run", needs_gb=2.0, timeout_s=1800, script="place_def.tcl", optional=True),
+    Stage("gr_label", "run", needs_gb=2.0, timeout_s=1800, script="gr_label.tcl", optional=True),
 ]
 
 Parser = Callable[[Path, Run], list[Metric]]
 
 
-EXTRACT_SCRIPT = "/work/backend/flow/tcl/extract.tcl"
+TCL_DIR = "/work/backend/flow/tcl"
 
 
 def orfs_command(stage: Stage, design_config: str, work_home: str, flow_dir: str = ORFS_FLOW_DIR,
@@ -51,8 +57,8 @@ def orfs_command(stage: Stage, design_config: str, work_home: str, flow_dir: str
     `overrides` are make variables given on the command line, which take precedence over the design's config.mk."""
     cmd = ["make", "-C", flow_dir, f"DESIGN_CONFIG={design_config}", f"WORK_HOME={work_home}",
            *(f"{k}={v}" for k, v in sorted((overrides or {}).items())), stage.target]
-    if stage.name == "extract":
-        cmd += [f"RUN_SCRIPT={EXTRACT_SCRIPT}", "RUN_LOG_NAME_STEM=die_extract"]
+    if stage.script:
+        cmd += [f"RUN_SCRIPT={TCL_DIR}/{stage.script}", f"RUN_LOG_NAME_STEM=die_{stage.name}"]
     return cmd
 
 
