@@ -42,3 +42,16 @@ Checked 2026-11-26 from each project's GitHub licence metadata and, where GitHub
 
 Not yet checked (check before adding): React, Vite, TypeScript, Icarus/Verilator macOS builds, the exact SKY130 cell
 library distribution used by the flow image, any OpenRAM-generated SKY130 macros, ruff, pytest.
+
+## Next-phase candidates (read 2026-11-27 from the pinned image, probe run 46089881613; not yet in use)
+
+| item | licence as read | source | status |
+|---|---|---|---|
+| ORFS example design aes (`aes_cipher_top`) | BSD-style 2-clause terms, ASICs World Services (OpenCores aes_core) | `flow/designs/src/aes/LICENSE` and file headers | usable for Phase 3 once added |
+| ORFS example design jpeg (`jpeg_encoder`) | same BSD-style terms (OpenCores video_systems) | `flow/designs/src/jpeg/LICENSE` | usable for Phase 3 once added |
+| ORFS example design riscv32i | Apache-2.0 | `flow/designs/src/riscv32i/LICENSE` | usable for Phase 3 once added |
+| ORFS example design gcd | no licence stated (README: generated with PyMTL, derived from opencelerity.org) | `flow/designs/src/gcd/README.md` | **unverified, do not use** until a licence is found |
+| ORFS example design ibex | not read (sources are in `src/ibex_sv`; the probe looked elsewhere) | | **unverified, do not use** until read |
+| `sky130ram` OpenRAM SRAMs (1rw1r 44x64, 80x64, 64x256, 128x256) | no licence file in the platform folder; README not read | `flow/platforms/sky130ram` | **unverified, do not use** until read (Phase 4) |
+| ORFS AutoTuner 0.0.1 | BSD-3-Clause (pyproject classifier) | `tools/AutoTuner/pyproject.toml` | candidate baseline; its dependencies (Ray, Ax, Optuna, HyperOpt, ...) each need a licence check before install |
+| BoTorch, scikit-learn, Playwright | not yet read | | check before adding (Phases 1, 3, 6) |
