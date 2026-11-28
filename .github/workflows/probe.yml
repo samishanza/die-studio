@@ -1,5 +1,6 @@
-# Read-only look into the pinned flow image: macro-related ORFS variables, the sky130hd PDN script and a sky130hd
-# example design that uses macros. Output comes back as the `probe` artifact; nothing is run on a design.
+# Read-only look into the pinned flow image. Nothing is run on a design; output comes back as the `probe` artifact.
+# 2026-11-27 (Phase 7): macro variables, sky130hd PDN, example macro designs.
+# 2026-11-28 (next-phase Phase 0): AutoTuner, the sky130ram platform, and the example designs' sources and licences.
 name: probe
 on: workflow_dispatch
 jobs:
@@ -12,13 +13,16 @@ jobs:
       - run: |
           mkdir -p out
           docker run --rm -v "$PWD/out:/out" "$IMAGE" bash -lc '
-            F=/OpenROAD-flow-scripts/flow
-            ls $F/platforms/sky130hd > /out/platform-ls.txt
-            cp $F/platforms/sky130hd/*.tcl /out/ 2>/dev/null
-            ls $F/designs/sky130hd > /out/designs-ls.txt
-            for d in $F/designs/sky130hd/*; do if grep -qE "ADDITIONAL_LEFS|MACRO" $d/config.mk 2>/dev/null; then echo "== $d"; cat $d/config.mk; ls $d; fi; done > /out/macro-designs.txt
-            grep -nE "^(ADDITIONAL_|MACRO_|PDN_TCL|RTLMP|FP_PDN|GDS_ALLOW_EMPTY|SKIP_|HOLD_SLACK|SETUP_SLACK|TNS_END|PLACE_PINS|IO_PLACER|MACRO_PLACE|CDL_FILE|LVS)" -A3 $F/scripts/variables.yaml > /out/variables-macro.txt 2>&1
-            cp $F/scripts/variables.yaml /out/ 2>/dev/null
+            R=/OpenROAD-flow-scripts; F=$R/flow
+            ls -la $R > /out/root-ls.txt
+            { ls -la $R/tools 2>&1; echo "## AutoTuner"; ls -la $R/tools/AutoTuner 2>&1; find $R/tools/AutoTuner -maxdepth 3 -name "*.txt" -o -maxdepth 3 -name "pyproject.toml" -o -maxdepth 3 -name "setup.py" 2>/dev/null; } > /out/tools-ls.txt
+            for f in $(find $R/tools/AutoTuner -maxdepth 3 \( -name "requirements*.txt" -o -name pyproject.toml -o -name setup.py \) 2>/dev/null); do echo "== $f"; cat $f; done > /out/autotuner-reqs.txt
+            { python3 --version; python3 -c "import ray; print(\"ray\", ray.__version__)" 2>&1; python3 -c "import optuna; print(\"optuna\", optuna.__version__)" 2>&1; cat $R/.git/HEAD 2>&1; git -C $R describe --tags 2>&1; } > /out/python-and-version.txt
+            find $F/platforms/sky130ram -maxdepth 3 | head -200 > /out/sky130ram-files.txt
+            find $F/platforms/sky130ram -maxdepth 3 -iname "*licen*" -exec sh -c "echo == {}; head -40 {}" \; > /out/sky130ram-licence.txt 2>&1
+            for d in gcd aes ibex jpeg riscv32i; do echo "== $d"; cat $F/designs/sky130hd/$d/config.mk 2>&1; ls $F/designs/src/$d 2>&1 | head -40; done > /out/designs-config.txt
+            for d in gcd aes ibex jpeg riscv32i; do find $F/designs/src/$d -maxdepth 2 \( -iname "*licen*" -o -iname "copying*" -o -iname "readme*" \) -exec sh -c "echo == {}; head -30 {}" \; ; done > /out/designs-licences.txt 2>&1
+            for d in gcd aes ibex jpeg; do echo "== $d"; head -25 $(ls $F/designs/src/$d/*.v $F/designs/src/$d/*.sv 2>/dev/null | head -1) 2>&1; done > /out/designs-headers.txt
             cd /out && sha256sum * > SHA256SUMS
           '
           ls -la out
