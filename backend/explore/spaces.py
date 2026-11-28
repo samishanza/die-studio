@@ -51,12 +51,18 @@ def _ws_eval(vals: dict, point: dict, period: float) -> dict:
 
 # Accelerator v2 (Phase 1), space C of docs/research/2026-11-27-accelerator-v2-preregistration.md, section 1. The
 # design variables pick one of the 48 generated folders; the rest are flow settings. lo/hi are unused for `levels`.
-ACCV2_SPACE = Space((
-    Dim("ARRAY", 0, 0, levels=(2, 3, 4, 6)), Dim("DATAFLOW", 0, 0, levels=("ws", "os")),
-    Dim("WIDTH", 0, 0, levels=(4, 8)), Dim("PIPE", 0, 0, levels=(0, 1, 2)),
-    Dim("CLOCK_PERIOD", 2.5, 12.0), Dim("CORE_UTILIZATION", 20, 80, integer=True), Dim("DENSITY_MARGIN", 0.05, 0.30),
-    Dim("MAX_ROUTING_LAYER", 0, 0, levels=(3, 4, 5)), Dim("ABC_AREA", 0, 0, levels=(0, 1)),
-))
+def _accv2(clock_lo: float) -> Space:
+    return Space((
+        Dim("ARRAY", 0, 0, levels=(2, 3, 4, 6)), Dim("DATAFLOW", 0, 0, levels=("ws", "os")),
+        Dim("WIDTH", 0, 0, levels=(4, 8)), Dim("PIPE", 0, 0, levels=(0, 1, 2)),
+        Dim("CLOCK_PERIOD", clock_lo, 12.0), Dim("CORE_UTILIZATION", 20, 80, integer=True),
+        Dim("DENSITY_MARGIN", 0.05, 0.30),
+        Dim("MAX_ROUTING_LAYER", 0, 0, levels=(3, 4, 5)), Dim("ABC_AREA", 0, 0, levels=(0, 1)),
+    ))
+
+
+ACCV2_SPACE = _accv2(1.0)  # pre-registration Amendment 5 (the seed-0 pilot refused 8%, below the 20-50% band)
+ACCV2_S0_SPACE = _accv2(2.5)  # as first pre-registered; only the seed-0 pilot used it
 ACCV2_DESIGN_VARS = ("ARRAY", "DATAFLOW", "WIDTH", "PIPE")
 
 
@@ -84,6 +90,9 @@ SPACES = {
         "time per operation at peak, total power, die area", (0.60, 0.62, 0.63)),
     # The reference point is fixed from the pilot by the section-4 rule and added by amendment; NaN until then, and
     # Study refuses to run a study on a space without one.
+    "accv2_s0": SearchSpace(
+        "accv2_s0", ACCV2_S0_SPACE, ("pj_per_op", "ns_per_op", "die_area_um2"), np.full(3, np.nan),
+        _accv2_split, _accv2_eval, "accelerator v2 as first pre-registered (clock 2.5-12 ns): the seed-0 pilot only"),
     "accv2": SearchSpace(
         "accv2", ACCV2_SPACE, ("pj_per_op", "ns_per_op", "die_area_um2"), np.full(3, np.nan),
         _accv2_split, _accv2_eval,

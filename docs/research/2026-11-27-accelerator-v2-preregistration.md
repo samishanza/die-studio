@@ -195,3 +195,28 @@ an implementation error, not the pre-registered rule.
 **Fix.** Batch evaluations now run `die run --flow-budget-min 300`: each stage's limit is whatever is left of the 300
 minutes (optional label stages keep their own shorter limit and never refuse a point). r1-24 is re-run at the same
 position (tag `...-fix2`); its earlier attempts stay in `history`. No other pilot point reached a per-stage limit.
+
+### Amendment 5 (2026-11-28, after the seed-0 pilot, before any study round): clock bound
+
+**Seed-0 pilot result (section 2).** 48 points (space as in section 1, with the fixes of Amendments 3 and 4): 44
+admitted, 4 refused (8.3%), no infrastructure failures counted. Below the 20-50% band.
+
+| key | configuration | clock (ns) | util (%) | top layer | refusal | detail |
+|---|---|---|---|---|---|---|
+| r1-18 | 3x3 OS INT8 p0 | 5.063 | 72 | met4 | timing_violated | setup WNS -0.385 ns |
+| r1-21 | 4x4 WS INT8 p1 | 3.345 | 79 | met3 | stage_failed | CTS: `DPL-0038 Utilization greater than 100%` |
+| r1-24 | 6x6 WS INT8 p2 | 11.196 | 28 | met3 | budget | LVS stage limit; re-run under Amendment 4 pending |
+| r1-40 | 6x6 OS INT4 p0 | 3.19 | 21 | met3 | timing_violated | setup WNS -0.016 ns |
+
+If the r1-24 re-run is admitted the fraction is 6.3%; either way the pilot fails the band. Timing closed at every
+other point, down to 2.819 ns (6x6 OS INT4 p2, WNS +0.52 ns).
+
+**Adjustment (the one allowed, clock bound first; chosen by the user).** The clock period range becomes **1.0-12 ns**
+(was 2.5-12). The knob allowlist floor drops from 2.0 to 1.0 ns. No other bound changes. Space `accv2` now has this
+range; the seed-0 pilot keeps its original space under the name `accv2_s0`, so its stored positions still decode as
+they were run.
+
+**Next.** The pilot is repeated with seed 100 (`die explore accv2-pilot-s100 --space accv2 --strategy random --seed
+100 --budget 48 --batch 48 --venue farmshare --minutes 90 --pilot`). The reference point (section 4) and the cost
+model come from that pilot. Section 2 gives no rule for a second miss; if the seed-100 pilot is also outside the band,
+the study goes ahead on this space and the miss is reported, because the bounds may change only once.

@@ -1,6 +1,6 @@
 {
  "name": "accv2-pilot-s0",
- "design": "space:accv2",
+ "design": "space:accv2_s0",
  "strategy": "random",
  "budget": 48,
  "batch": 48,
@@ -2436,7 +2436,7 @@
    "infra": []
   }
  ],
- "space": "accv2",
+ "space": "accv2_s0",
  "venue": "farmshare",
  "task_minutes": 90
 }

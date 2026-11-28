@@ -24,7 +24,7 @@ class Knob:
 
 
 KNOBS = {k.name: k for k in [
-    Knob("CLOCK_PERIOD", 2.0, 50.0, unit="ns"),
+    Knob("CLOCK_PERIOD", 1.0, 50.0, unit="ns"),
     Knob("CORE_UTILIZATION", 10, 80, integer=True, make_var="CORE_UTILIZATION", unit="%"),
     Knob("PLACE_DENSITY", 0.2, 0.95, make_var="PLACE_DENSITY"),
     # Phase 1 (accelerator v2). Both checked in the pinned ORFS 8ba54e723175: MAX_ROUTING_LAYER is read by floorplan,
