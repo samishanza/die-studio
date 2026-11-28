@@ -122,7 +122,7 @@ def test_accv2_space_points_name_committed_designs_and_allowed_knobs():
         seen.add(design)
     assert len(seen) > 40
     over = make_overrides(validate({"MAX_ROUTING_LAYER": 3, "ABC_AREA": 1}), None, None)
-    assert over == {"MAX_ROUTING_LAYER": "met3", "ABC_AREA": "1"}
+    assert over == {"MAX_ROUTING_LAYER": "met3", "ABC_AREA": "1", "MIN_CLK_ROUTING_LAYER": "met2"}
     with pytest.raises(ValueError):
         validate({"MAX_ROUTING_LAYER": 2})
     assert not np.isfinite(sp.ref).any()  # fixed from the pilot by amendment, never before

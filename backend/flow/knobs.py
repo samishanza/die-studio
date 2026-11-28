@@ -70,6 +70,11 @@ def sdc_with_period(sdc_text: str, period: float) -> str:
 
 def make_overrides(settings: dict[str, float], run_sdc: Path | None, run_sdc_in_container: str | None) -> dict[str, str]:
     over = {KNOBS[k].make_var: KNOBS[k].fmt.format(v) for k, v in settings.items() if KNOBS[k].make_var}
+    if settings.get("MAX_ROUTING_LAYER") == 3:
+        # sky130hd sets MIN_CLK_ROUTING_LAYER = met3, and a met3 cap then leaves global routing no clock layer range
+        # (floorplan fails with ODB-0137, Phase 1 pilot 2026-11-28). With routing capped at met3 the clock may also
+        # use met2; met4 and met5 keep the platform default. Pre-registration Amendment 3.
+        over["MIN_CLK_ROUTING_LAYER"] = "met2"
     if "CLOCK_PERIOD" in settings:
         assert run_sdc is not None and run_sdc_in_container is not None
         over["SDC_FILE"] = run_sdc_in_container

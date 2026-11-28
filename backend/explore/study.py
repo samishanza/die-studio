@@ -44,6 +44,7 @@ class Evaluation:
     slurm_job: str | None = None
     outcome: dict | None = None  # backend/flow/failures.py: {kind, code, detail}
     attempts: int = 1  # infrastructure failures are re-run at the same point; this counts tries
+    history: list = field(default_factory=list)  # earlier attempts replaced by a recorded re-run (see rerun_points)
 
     @property
     def counts(self) -> bool:
@@ -230,8 +231,6 @@ def _collect_farmshare(study: Study, repo: Path, path: Path, rnd: int, job: str,
 def run_round_farmshare(study: Study, repo: Path, path: Path, *, cpus: int = 2) -> None:
     """One round on FarmShare. Infrastructure failures are re-run at the same point (same key, attempt + 1) up to
     MAX_INFRA_TRIES; after that they stay recorded as infrastructure failures and are never counted as refusals."""
-    from backend.flow.slurm import Venue
-
     U = study.propose()
     rnd = len({x["round"] for x in study.rounds}) + 1
     evals = []
@@ -239,13 +238,18 @@ def run_round_farmshare(study: Study, repo: Path, path: Path, *, cpus: int = 2) 
         e = Evaluation(f"r{rnd}-{k}", rnd, study.sp.space.decode(u), [float(x) for x in u])
         study.evaluations.append(e)
         evals.append(e)
-    from backend.flow.slurm import TASK_MINUTES
+    _run_evals(study, repo, path, rnd, evals, cpus=cpus)
+
+
+def _run_evals(study: Study, repo: Path, path: Path, rnd: int, evals: list[Evaluation], *, cpus: int = 2,
+               label: str = "") -> None:
+    from backend.flow.slurm import TASK_MINUTES, Venue
 
     v = Venue()
     minutes = study.task_minutes or TASK_MINUTES
     while evals:
         attempt = max(e.attempts for e in evals)
-        tag = f"{study.name}-r{rnd}" + (f"-a{attempt}" if attempt > 1 else "")
+        tag = f"{study.name}-r{rnd}{label}" + (f"-a{attempt}" if attempt > 1 else "")
         commit = v.sync_code(repo)
         v.ensure_env()
         job = v.submit(_items(study, evals), tag, cpus=cpus, minutes=minutes)
@@ -258,6 +262,21 @@ def run_round_farmshare(study: Study, repo: Path, path: Path, *, cpus: int = 2) 
             minutes = TASK_MINUTES  # a short first-try limit never refuses a point: it is re-run at the full limit
         for e in evals:
             e.attempts += 1
+
+
+def rerun_points(study: Study, repo: Path, path: Path, keys: list[str], reason: str) -> None:
+    """Re-run evaluations at the same point after a recorded flow-setup fix (a pre-registration amendment). The
+    earlier attempt moves to `history` with the reason; the point keeps its key, round and unit-cube position."""
+    evals = [e for e in study.evaluations if e.key in set(keys)]
+    if len(evals) != len(set(keys)):
+        raise ValueError("unknown evaluation keys")
+    for e in evals:
+        e.history.append({"attempts": e.attempts, "run_id": e.run_id, "slurm_job": e.slurm_job, "outcome": e.outcome,
+                          "refusal": e.refusal, "reason": reason})
+        e.attempts += 1
+        e.run_id, e.admitted, e.refusal, e.objectives, e.outcome = None, False, None, None, None
+    n = sum(1 for r in study.rounds if "-fix" in r.get("tag", "")) + 1
+    _run_evals(study, repo, path, evals[0].round, evals, label=f"-fix{n}")
 
 
 def resume_farmshare(study: Study, repo: Path, path: Path) -> None:

@@ -204,6 +204,17 @@ def cmd_explore(args) -> int:
     return 0
 
 
+def cmd_explore_rerun(args) -> int:
+    from backend.explore.study import Study, rerun_points
+
+    path = REPO / "explore" / "studies" / f"{args.name}.json"
+    study = Study.load(path)
+    if study.venue != "farmshare":
+        sys.exit("re-runs are implemented for FarmShare studies only")
+    rerun_points(study, REPO, path, args.keys, args.reason)
+    return 0
+
+
 def cmd_fs_run(args) -> int:
     from backend.explore.batch_runner import check_items
     from backend.flow.slurm import NoSession, run_batch
@@ -285,6 +296,11 @@ def main(argv=None) -> int:
                    "infrastructure failure and is re-run at the full 330 minutes, so this never refuses a point")
     x.add_argument("--pilot", action="store_true", help="allow a space without a reference point (its pilot)")
     x.set_defaults(fn=cmd_explore)
+    xr = sub.add_parser("explore-rerun", help="re-run study points at the same position after a recorded setup fix")
+    xr.add_argument("name")
+    xr.add_argument("--keys", nargs="+", required=True)
+    xr.add_argument("--reason", required=True, help="why (cite the pre-registration amendment)")
+    xr.set_defaults(fn=cmd_explore_rerun)
     f.set_defaults(fn=cmd_gh_fetch)
     fs = sub.add_parser("fs-run", help="run designs on FarmShare (Slurm array, Apptainer) and fetch slim records")
     fs.add_argument("designs", nargs="+")

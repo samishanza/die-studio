@@ -275,3 +275,32 @@ def test_compare_runs_ignores_runtime_metrics_and_finds_differences():
     assert compare(man(100, 5), man(100, 9))["different"] == []
     d = compare(man(100, 5), man(101, 5))["different"]
     assert d == [{"stage": "finish", "metric": "design.die.area", "a": 100.0, "b": 101.0}]
+
+
+def test_met3_cap_lets_the_clock_use_met2_only_there():
+    from backend.flow.knobs import make_overrides, validate
+
+    assert make_overrides(validate({"MAX_ROUTING_LAYER": 3}), None, None)["MIN_CLK_ROUTING_LAYER"] == "met2"
+    for top in (4, 5):
+        assert "MIN_CLK_ROUTING_LAYER" not in make_overrides(validate({"MAX_ROUTING_LAYER": top}), None, None)
+
+
+def test_rerun_points_keeps_the_point_and_records_the_earlier_attempt(tmp_path, monkeypatch):
+    from backend.explore import study as S
+
+    st = S.Study("t", "space:mac8", "random", 2, 2, 1, venue="farmshare")
+    st.evaluations = [S.Evaluation("r1-0", 1, {"CLOCK_PERIOD": 5.0}, [0.5] * 3, run_id="x", refusal="stage_failed",
+                                   outcome={"kind": "refused", "code": "stage_failed", "detail": "floorplan"})]
+    seen = {}
+
+    def fake(study, repo, path, rnd, evals, label=""):
+        seen.update(rnd=rnd, label=label, keys=[e.key for e in evals], items=S._items(study, evals))
+
+    monkeypatch.setattr(S, "_run_evals", fake)
+    S.rerun_points(st, tmp_path, tmp_path / "t.json", ["r1-0"], "Amendment 3")
+    e = st.evaluations[0]
+    assert seen["rnd"] == 1 and seen["label"] == "-fix1" and seen["items"][0]["key"] == "r1-0-a2"
+    assert e.history[0]["refusal"] == "stage_failed" and e.history[0]["reason"] == "Amendment 3"
+    assert e.refusal is None and e.u == [0.5] * 3 and e.settings == {"CLOCK_PERIOD": 5.0}
+    with pytest.raises(ValueError):
+        S.rerun_points(st, tmp_path, tmp_path / "t.json", ["nope"], "x")

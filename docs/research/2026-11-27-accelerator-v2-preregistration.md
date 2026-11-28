@@ -167,3 +167,20 @@ studies"), which the noise floor uses instead; nothing else about the noise floo
 
 **Runtime knobs.** None are used in Phase 1 (plan, "Runtime knobs"): with FarmShare's free compute their saving does
 not pay for the pilot that would clear them, and leaving them out cannot change a result.
+
+### Amendment 3 (2026-11-28, during the pilot, before any study round)
+
+**What the pilot found.** Every pilot point with the top routing layer at met3 failed at floorplan with
+`[ERROR ODB-0137] In argument -clock_layers, min routing layer is greater than max routing layer.` The sky130hd
+platform sets `MIN_CLK_ROUTING_LAYER ?= met3`, and its `fastroute.tcl` passes
+`$MIN_CLK_ROUTING_LAYER-$MAX_ROUTING_LAYER` to `set_routing_layers -clock`, so a met3 cap left the clock no valid
+range. That is a flow-setup error in how this space applied its variable, not a property of the designs.
+
+**Fix (chosen by the user).** When `MAX_ROUTING_LAYER` is met3, the flow also gets `MIN_CLK_ROUTING_LAYER=met2`, so
+the clock routes on met2-met3 like every other net capped at met3. met4 and met5 keep the platform default; their
+runs are unaffected. Section 1 stands: the variable still means "highest metal layer used in routing".
+
+**Pilot.** The met3 points of the seed-0 pilot (13 of 48) are re-run at the same unit-cube positions with the fix
+(`die explore-rerun`, tags `...-fix1`); their failed first attempts stay in each evaluation's `history`. The pilot's
+refusal table (section 2) is computed on the re-run results. The first attempts are reported, labelled as the setup
+error, and never counted as refusals.
