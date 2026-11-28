@@ -1,0 +1,2137 @@
+{
+ "name": "accv2-pilot-s0",
+ "design": "space:accv2",
+ "strategy": "random",
+ "budget": 48,
+ "batch": 48,
+ "seed": 0,
+ "evaluations": [
+  {
+   "key": "r1-0",
+   "round": 1,
+   "settings": {
+    "ARRAY": 4,
+    "DATAFLOW": "ws",
+    "WIDTH": 4,
+    "PIPE": 0,
+    "CLOCK_PERIOD": 10.226,
+    "CORE_UTILIZATION": 75,
+    "MAX_ROUTING_LAYER": 5,
+    "ABC_AREA": 1,
+    "PLACE_DENSITY": 0.95
+   },
+   "u": [
+    0.6369616873214543,
+    0.2697867137638703,
+    0.04097352393619469,
+    0.016527635528529094,
+    0.8132702392002724,
+    0.9127555772777217,
+    0.6066357757671799,
+    0.7294965609839984,
+    0.5436249914654229
+   ],
+   "github_run": null,
+   "run_id": "20261128T101032Z-v2_ws4x4_i4_p0-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "pj_per_op": 0.8916592656250001,
+    "ns_per_op": 0.3195625,
+    "die_area_um2": 31203.5
+   },
+   "setup_wns": 5.58811,
+   "flow_seconds": 780.9970000000002,
+   "slurm_job": "2033694",
+   "outcome": {
+    "kind": "admitted",
+    "code": null,
+    "detail": ""
+   },
+   "attempts": 1
+  },
+  {
+   "key": "r1-1",
+   "round": 1,
+   "settings": {
+    "ARRAY": 6,
+    "DATAFLOW": "os",
+    "WIDTH": 4,
+    "PIPE": 2,
+    "CLOCK_PERIOD": 2.819,
+    "CORE_UTILIZATION": 64,
+    "MAX_ROUTING_LAYER": 5,
+    "ABC_AREA": 1,
+    "PLACE_DENSITY": 0.734
+   },
+   "u": [
+    0.9350724237877682,
+    0.8158535541215322,
+    0.002738500170148095,
+    0.8574042765875693,
+    0.033585575305464355,
+    0.7296554464299441,
+    0.17565562060255901,
+    0.8631789223498866,
+    0.5414612202490917
+   ],
+   "github_run": null,
+   "run_id": "20261128T101535Z-v2_os6x6_i4_p2-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "pj_per_op": 1.6578813069444442,
+    "ns_per_op": 0.03915277777777778,
+    "die_area_um2": 131305.0
+   },
+   "setup_wns": 0.523662,
+   "flow_seconds": 2136.3700000000003,
+   "slurm_job": "2033694",
+   "outcome": {
+    "kind": "admitted",
+    "code": null,
+    "detail": ""
+   },
+   "attempts": 1
+  },
+  {
+   "key": "r1-2",
+   "round": 1,
+   "settings": {
+    "ARRAY": 3,
+    "DATAFLOW": "ws",
+    "WIDTH": 4,
+    "PIPE": 0,
+    "CLOCK_PERIOD": 8.871,
+    "CORE_UTILIZATION": 59,
+    "MAX_ROUTING_LAYER": 4,
+    "ABC_AREA": 1,
+    "PLACE_DENSITY": 0.794
+   },
+   "u": [
+    0.2997118905373848,
+    0.42268722119765845,
+    0.028319671145462966,
+    0.12428327649956394,
+    0.6706244146936303,
+    0.6471895115742501,
+    0.6153851114812539,
+    0.38367755426188344,
+    0.997209935789211
+   ],
+   "github_run": null,
+   "run_id": "20261128T101637Z-v2_ws3x3_i4_p0-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "pj_per_op": 0.890012645,
+    "ns_per_op": 0.49283333333333335,
+    "die_area_um2": 20733.1
+   },
+   "setup_wns": 4.53191,
+   "flow_seconds": 123.37599999999999,
+   "slurm_job": "2033694",
+   "outcome": {
+    "kind": "admitted",
+    "code": null,
+    "detail": ""
+   },
+   "attempts": 1
+  },
+  {
+   "key": "r1-3",
+   "round": 1,
+   "settings": {
+    "ARRAY": 6,
+    "DATAFLOW": "os",
+    "WIDTH": 8,
+    "PIPE": 2,
+    "CLOCK_PERIOD": 6.195,
+    "CORE_UTILIZATION": 28,
+    "MAX_ROUTING_LAYER": 4,
+    "ABC_AREA": 0,
+    "PLACE_DENSITY": 0.51
+   },
+   "u": [
+    0.9808353387762301,
+    0.6855419844806947,
+    0.6504592762678163,
+    0.6884467305709401,
+    0.3889214239791038,
+    0.13509650502241122,
+    0.7214883401940817,
+    0.5253543224757259,
+    0.31024187555895566
+   ],
+   "github_run": null,
+   "run_id": "20261128T101730Z-v2_os6x6_i8_p2-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "pj_per_op": 3.4015884583333333,
+    "ns_per_op": 0.08604166666666667,
+    "die_area_um2": 734415.0
+   },
+   "setup_wns": 1.64695,
+   "flow_seconds": 1472.852,
+   "slurm_job": "2033694",
+   "outcome": {
+    "kind": "admitted",
+    "code": null,
+    "detail": ""
+   },
+   "attempts": 1
+  },
+  {
+   "key": "r1-4",
+   "round": 1,
+   "settings": {
+    "ARRAY": 3,
+    "DATAFLOW": "os",
+    "WIDTH": 8,
+    "PIPE": 1,
+    "CLOCK_PERIOD": 7.93,
+    "CORE_UTILIZATION": 39,
+    "MAX_ROUTING_LAYER": 4,
+    "ABC_AREA": 0,
+    "PLACE_DENSITY": 0.589
+   },
+   "u": [
+    0.4858353588317891,
+    0.8894878343490003,
+    0.9340435159562497,
+    0.35779519670907023,
+    0.5715298307297609,
+    0.32186939107594215,
+    0.5943000301996968,
+    0.33791122550713326,
+    0.39161900052816123
+   ],
+   "github_run": null,
+   "run_id": "20261128T101807Z-v2_os3x3_i8_p1-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "pj_per_op": 2.2049717444444443,
+    "ns_per_op": 0.44055555555555553,
+    "die_area_um2": 105843.0
+   },
+   "setup_wns": 2.62559,
+   "flow_seconds": 381.608,
+   "slurm_job": "2033694",
+   "outcome": {
+    "kind": "admitted",
+    "code": null,
+    "detail": ""
+   },
+   "attempts": 1
+  },
+  {
+   "key": "r1-5",
+   "round": 1,
+   "settings": {
+    "ARRAY": 6,
+    "DATAFLOW": "ws",
+    "WIDTH": 8,
+    "PIPE": 0,
+    "CLOCK_PERIOD": 10.41,
+    "CORE_UTILIZATION": 67,
+    "MAX_ROUTING_LAYER": 5,
+    "ABC_AREA": 0,
+    "PLACE_DENSITY": 0.78
+   },
+   "u": [
+    0.8902743520047923,
+    0.22715759353337972,
+    0.6231871446860424,
+    0.08401534358238483,
+    0.8326441476533978,
+    0.7870983074886834,
+    0.23936944299295215,
+    0.8764842308107038,
+    0.05856803480519435
+   ],
+   "github_run": null,
+   "run_id": "20261128T101901Z-v2_ws6x6_i8_p0-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "pj_per_op": 1.5784307083333333,
+    "ns_per_op": 0.14458333333333334,
+    "die_area_um2": 210598.0
+   },
+   "setup_wns": 3.82865,
+   "flow_seconds": 442.11699999999996,
+   "slurm_job": "2033694",
+   "outcome": {
+    "kind": "admitted",
+    "code": null,
+    "detail": ""
+   },
+   "attempts": 1
+  },
+  {
+   "key": "r1-6",
+   "round": 1,
+   "settings": {
+    "ARRAY": 3,
+    "DATAFLOW": "ws",
+    "WIDTH": 4,
+    "PIPE": 2,
+    "CLOCK_PERIOD": 4.691,
+    "CORE_UTILIZATION": 23,
+    "MAX_ROUTING_LAYER": 3,
+    "ABC_AREA": 0,
+    "PLACE_DENSITY": 0.381
+   },
+   "u": [
+    0.3361170605456604,
+    0.15027946689483906,
+    0.450339366649287,
+    0.7963242702872942,
+    0.23064220899374743,
+    0.05202130106440961,
+    0.4045518398215282,
+    0.19851304450925533,
+    0.0907530456191219
+   ],
+   "github_run": null,
+   "run_id": "20261128T102108Z-v2_ws3x3_i4_p2-sky130",
+   "admitted": false,
+   "refusal": "stage_failed",
+   "objectives": null,
+   "setup_wns": null,
+   "flow_seconds": 14.768,
+   "slurm_job": "2033694",
+   "outcome": {
+    "kind": "refused",
+    "code": "stage_failed",
+    "detail": "floorplan: exit 2"
+   },
+   "attempts": 1
+  },
+  {
+   "key": "r1-7",
+   "round": 1,
+   "settings": {
+    "ARRAY": 4,
+    "DATAFLOW": "ws",
+    "WIDTH": 8,
+    "PIPE": 0,
+    "CLOCK_PERIOD": 11.45,
+    "CORE_UTILIZATION": 42,
+    "MAX_ROUTING_LAYER": 4,
+    "ABC_AREA": 1,
+    "PLACE_DENSITY": 0.496
+   },
+   "u": [
+    0.5803323859868507,
+    0.2986961328189226,
+    0.6719948779563594,
+    0.1995154439682133,
+    0.9421131105064978,
+    0.36511016824482856,
+    0.10549527957022953,
+    0.6291081515397092,
+    0.9271545530678674
+   ],
+   "github_run": null,
+   "run_id": "20261128T102108Z-v2_ws4x4_i8_p0-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "pj_per_op": 2.1896550624999995,
+    "ns_per_op": 0.3578125,
+    "die_area_um2": 159205.0
+   },
+   "setup_wns": 5.02443,
+   "flow_seconds": 664.4509999999998,
+   "slurm_job": "2033694",
+   "outcome": {
+    "kind": "admitted",
+    "code": null,
+    "detail": ""
+   },
+   "attempts": 1
+  },
+  {
+   "key": "r1-8",
+   "round": 1,
+   "settings": {
+    "ARRAY": 3,
+    "DATAFLOW": "os",
+    "WIDTH": 4,
+    "PIPE": 1,
+    "CLOCK_PERIOD": 8.392,
+    "CORE_UTILIZATION": 80,
+    "MAX_ROUTING_LAYER": 4,
+    "ABC_AREA": 1,
+    "PLACE_DENSITY": 0.95
+   },
+   "u": [
+    0.440377154715784,
+    0.9545904936907372,
+    0.499895813687647,
+    0.42522862484907553,
+    0.6202134520153778,
+    0.9950965052353241,
+    0.9489436749377653,
+    0.4600451393090961,
+    0.7577288453082914
+   ],
+   "github_run": null,
+   "run_id": "20261128T102133Z-v2_os3x3_i4_p1-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "pj_per_op": 1.0082242044444445,
+    "ns_per_op": 0.4662222222222222,
+    "die_area_um2": 20595.1
+   },
+   "setup_wns": 4.04704,
+   "flow_seconds": 509.7579999999999,
+   "slurm_job": "2033694",
+   "outcome": {
+    "kind": "admitted",
+    "code": null,
+    "detail": ""
+   },
+   "attempts": 1
+  },
+  {
+   "key": "r1-9",
+   "round": 1,
+   "settings": {
+    "ARRAY": 3,
+    "DATAFLOW": "os",
+    "WIDTH": 8,
+    "PIPE": 1,
+    "CLOCK_PERIOD": 9.478,
+    "CORE_UTILIZATION": 63,
+    "MAX_ROUTING_LAYER": 3,
+    "ABC_AREA": 1,
+    "PLACE_DENSITY": 0.913
+   },
+   "u": [
+    0.49742269548761897,
+    0.5293121601967704,
+    0.7857857007138075,
+    0.4146558493556708,
+    0.7344835717887294,
+    0.7111428779897498,
+    0.9320596866133782,
+    0.1149326332809052,
+    0.7290151170763094
+   ],
+   "github_run": null,
+   "run_id": "20261128T102203Z-v2_os3x3_i8_p1-sky130",
+   "admitted": false,
+   "refusal": "stage_failed",
+   "objectives": null,
+   "setup_wns": null,
+   "flow_seconds": 7.798,
+   "slurm_job": "2033694",
+   "outcome": {
+    "kind": "refused",
+    "code": "stage_failed",
+    "detail": "floorplan: exit 2"
+   },
+   "attempts": 1
+  },
+  {
+   "key": "r1-10",
+   "round": 1,
+   "settings": {
+    "ARRAY": 6,
+    "DATAFLOW": "os",
+    "WIDTH": 4,
+    "PIPE": 2,
+    "CLOCK_PERIOD": 11.821,
+    "CORE_UTILIZATION": 77,
+    "MAX_ROUTING_LAYER": 5,
+    "ABC_AREA": 1,
+    "PLACE_DENSITY": 0.857
+   },
+   "u": [
+    0.9274239286245599,
+    0.9679261899246464,
+    0.014706304965369288,
+    0.8636400902455758,
+    0.9811950400663443,
+    0.9572101796109636,
+    0.1487640122324979,
+    0.972628813822955,
+    0.8899355557205206
+   ],
+   "github_run": null,
+   "run_id": "20261128T102203Z-v2_os6x6_i4_p2-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "pj_per_op": 1.608465410138889,
+    "ns_per_op": 0.16418055555555555,
+    "die_area_um2": 109253.0
+   },
+   "setup_wns": 6.01887,
+   "flow_seconds": 724.1010000000001,
+   "slurm_job": "2033694",
+   "outcome": {
+    "kind": "admitted",
+    "code": null,
+    "detail": ""
+   },
+   "attempts": 1
+  },
+  {
+   "key": "r1-11",
+   "round": 1,
+   "settings": {
+    "ARRAY": 6,
+    "DATAFLOW": "ws",
+    "WIDTH": 4,
+    "PIPE": 2,
+    "CLOCK_PERIOD": 11.274,
+    "CORE_UTILIZATION": 36,
+    "MAX_ROUTING_LAYER": 4,
+    "ABC_AREA": 1,
+    "PLACE_DENSITY": 0.545
+   },
+   "u": [
+    0.8223738275430704,
+    0.4799879238078322,
+    0.23237291963930384,
+    0.8018805787183079,
+    0.9235301597834695,
+    0.2661302722922926,
+    0.5389344076221869,
+    0.4427528289745315,
+    0.931017315981155
+   ],
+   "github_run": null,
+   "run_id": "20261128T102233Z-v2_ws6x6_i4_p2-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "pj_per_op": 1.9008433749999998,
+    "ns_per_op": 0.15658333333333332,
+    "die_area_um2": 226214.0
+   },
+   "setup_wns": 5.97252,
+   "flow_seconds": 474.02299999999997,
+   "slurm_job": "2033694",
+   "outcome": {
+    "kind": "admitted",
+    "code": null,
+    "detail": ""
+   },
+   "attempts": 1
+  },
+  {
+   "key": "r1-12",
+   "round": 1,
+   "settings": {
+    "ARRAY": 2,
+    "DATAFLOW": "os",
+    "WIDTH": 8,
+    "PIPE": 0,
+    "CLOCK_PERIOD": 9.333,
+    "CORE_UTILIZATION": 21,
+    "MAX_ROUTING_LAYER": 4,
+    "ABC_AREA": 1,
+    "PLACE_DENSITY": 0.449
+   },
+   "u": [
+    0.040510711188434634,
+    0.7320061956565608,
+    0.6143732469489966,
+    0.028365365113521057,
+    0.7192197728267403,
+    0.015991729523571974,
+    0.7579510023564281,
+    0.512758723262078,
+    0.9291042207970062
+   ],
+   "github_run": null,
+   "run_id": "20261128T102334Z-v2_os2x2_i8_p0-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "pj_per_op": 1.5063228675,
+    "ns_per_op": 1.166625,
+    "die_area_um2": 78229.3
+   },
+   "setup_wns": 2.8744,
+   "flow_seconds": 102.05000000000001,
+   "slurm_job": "2033694",
+   "outcome": {
+    "kind": "admitted",
+    "code": null,
+    "detail": ""
+   },
+   "attempts": 1
+  },
+  {
+   "key": "r1-13",
+   "round": 1,
+   "settings": {
+    "ARRAY": 2,
+    "DATAFLOW": "os",
+    "WIDTH": 4,
+    "PIPE": 1,
+    "CLOCK_PERIOD": 6.588,
+    "CORE_UTILIZATION": 78,
+    "MAX_ROUTING_LAYER": 3,
+    "ABC_AREA": 0,
+    "PLACE_DENSITY": 0.95
+   },
+   "u": [
+    0.06608249672407474,
+    0.8413172796123832,
+    0.0666900087671014,
+    0.34430997880412517,
+    0.4302987319478333,
+    0.9660620807840702,
+    0.562231842228457,
+    0.25886459317093224,
+    0.24167571409434496
+   ],
+   "github_run": null,
+   "run_id": "20261128T102408Z-v2_os2x2_i4_p1-sky130",
+   "admitted": false,
+   "refusal": "stage_failed",
+   "objectives": null,
+   "setup_wns": null,
+   "flow_seconds": 16.782,
+   "slurm_job": "2033694",
+   "outcome": {
+    "kind": "refused",
+    "code": "stage_failed",
+    "detail": "floorplan: exit 2"
+   },
+   "attempts": 1
+  },
+  {
+   "key": "r1-14",
+   "round": 1,
+   "settings": {
+    "ARRAY": 6,
+    "DATAFLOW": "ws",
+    "WIDTH": 4,
+    "PIPE": 0,
+    "CLOCK_PERIOD": 8.068,
+    "CORE_UTILIZATION": 53,
+    "MAX_ROUTING_LAYER": 4,
+    "ABC_AREA": 0,
+    "PLACE_DENSITY": 0.782
+   },
+   "u": [
+    0.8881183206591798,
+    0.22586942841732438,
+    0.1245547058352835,
+    0.2883307570075776,
+    0.5861230648127328,
+    0.5540905021732678,
+    0.8097107759127777,
+    0.5604759520061858,
+    0.2884212144312105
+   ],
+   "github_run": null,
+   "run_id": "20261128T102438Z-v2_ws6x6_i4_p0-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "pj_per_op": 0.8060839649999999,
+    "ns_per_op": 0.11205555555555555,
+    "die_area_um2": 100046.0
+   },
+   "setup_wns": 3.63171,
+   "flow_seconds": 660.172,
+   "slurm_job": "2033694",
+   "outcome": {
+    "kind": "admitted",
+    "code": null,
+    "detail": ""
+   },
+   "attempts": 1
+  },
+  {
+   "key": "r1-15",
+   "round": 1,
+   "settings": {
+    "ARRAY": 3,
+    "DATAFLOW": "os",
+    "WIDTH": 8,
+    "PIPE": 2,
+    "CLOCK_PERIOD": 6.009,
+    "CORE_UTILIZATION": 53,
+    "MAX_ROUTING_LAYER": 5,
+    "ABC_AREA": 0,
+    "PLACE_DENSITY": 0.728
+   },
+   "u": [
+    0.4128963426808927,
+    0.8181209709709104,
+    0.6265064624197535,
+    0.9590776426974422,
+    0.3694044110916809,
+    0.5526115105212872,
+    0.5939242016131683,
+    0.84829120827506,
+    0.14547353818653175
+   ],
+   "github_run": null,
+   "run_id": "20261128T102435Z-v2_os3x3_i8_p2-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "pj_per_op": 3.131777296666667,
+    "ns_per_op": 0.33383333333333337,
+    "die_area_um2": 94018.9
+   },
+   "setup_wns": 1.38155,
+   "flow_seconds": 530.9030000000001,
+   "slurm_job": "2033694",
+   "outcome": {
+    "kind": "admitted",
+    "code": null,
+    "detail": ""
+   },
+   "attempts": 1
+  },
+  {
+   "key": "r1-16",
+   "round": 1,
+   "settings": {
+    "ARRAY": 3,
+    "DATAFLOW": "os",
+    "WIDTH": 4,
+    "PIPE": 2,
+    "CLOCK_PERIOD": 6.446,
+    "CORE_UTILIZATION": 70,
+    "MAX_ROUTING_LAYER": 4,
+    "ABC_AREA": 0,
+    "PLACE_DENSITY": 0.752
+   },
+   "u": [
+    0.40651033674812664,
+    0.909958961662297,
+    0.043066888568204176,
+    0.8227062801815019,
+    0.41538403737122465,
+    0.8298039852781027,
+    0.009954560807291957,
+    0.36504615775827065,
+    0.07863003716563988
+   ],
+   "github_run": null,
+   "run_id": "20261128T102535Z-v2_os3x3_i4_p2-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "pj_per_op": 1.5176569833333333,
+    "ns_per_op": 0.3581111111111111,
+    "die_area_um2": 28094.8
+   },
+   "setup_wns": 2.83608,
+   "flow_seconds": 144.55000000000004,
+   "slurm_job": "2033694",
+   "outcome": {
+    "kind": "admitted",
+    "code": null,
+    "detail": ""
+   },
+   "attempts": 1
+  },
+  {
+   "key": "r1-17",
+   "round": 1,
+   "settings": {
+    "ARRAY": 4,
+    "DATAFLOW": "ws",
+    "WIDTH": 8,
+    "PIPE": 2,
+    "CLOCK_PERIOD": 3.705,
+    "CORE_UTILIZATION": 72,
+    "MAX_ROUTING_LAYER": 4,
+    "ABC_AREA": 0,
+    "PLACE_DENSITY": 0.785
+   },
+   "u": [
+    0.6526145763366384,
+    0.2738490985995572,
+    0.7026520706597863,
+    0.9438014269420908,
+    0.12681710226124776,
+    0.8647782954007741,
+    0.059464151600338466,
+    0.38077050831088943,
+    0.42977406117857664
+   ],
+   "github_run": null,
+   "run_id": "20261128T102606Z-v2_ws4x4_i8_p2-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "pj_per_op": 3.287712796875,
+    "ns_per_op": 0.11578125,
+    "die_area_um2": 120367.0
+   },
+   "setup_wns": 0.017335,
+   "flow_seconds": 788.487,
+   "slurm_job": "2033694",
+   "outcome": {
+    "kind": "admitted",
+    "code": null,
+    "detail": ""
+   },
+   "attempts": 1
+  },
+  {
+   "key": "r1-18",
+   "round": 1,
+   "settings": {
+    "ARRAY": 3,
+    "DATAFLOW": "os",
+    "WIDTH": 8,
+    "PIPE": 0,
+    "CLOCK_PERIOD": 5.063,
+    "CORE_UTILIZATION": 72,
+    "MAX_ROUTING_LAYER": 4,
+    "ABC_AREA": 0,
+    "PLACE_DENSITY": 0.95
+   },
+   "u": [
+    0.48884954683346427,
+    0.9764623219360445,
+    0.7756911881018284,
+    0.308857362719261,
+    0.26983678550080015,
+    0.8631202041893178,
+    0.8813071727376899,
+    0.5107065055436453,
+    0.34429573096232524
+   ],
+   "github_run": null,
+   "run_id": "20261128T102606Z-v2_os3x3_i8_p0-sky130",
+   "admitted": false,
+   "refusal": "timing_violated",
+   "objectives": {
+    "pj_per_op": 1.5551679566666667,
+    "ns_per_op": 0.28127777777777774,
+    "die_area_um2": 49297.3
+   },
+   "setup_wns": -0.38532,
+   "flow_seconds": 1889.124,
+   "slurm_job": "2033694",
+   "outcome": {
+    "kind": "refused",
+    "code": "timing_violated",
+    "detail": "timing.setup.ws = -0.385 ns"
+   },
+   "attempts": 1
+  },
+  {
+   "key": "r1-19",
+   "round": 1,
+   "settings": {
+    "ARRAY": 6,
+    "DATAFLOW": "ws",
+    "WIDTH": 4,
+    "PIPE": 2,
+    "CLOCK_PERIOD": 10.217,
+    "CORE_UTILIZATION": 60,
+    "MAX_ROUTING_LAYER": 5,
+    "ABC_AREA": 1,
+    "PLACE_DENSITY": 0.89
+   },
+   "u": [
+    0.9949173481609178,
+    0.3159435453677002,
+    0.18271237892656245,
+    0.8800981213040697,
+    0.812335398111254,
+    0.6678894055713512,
+    0.9584136317779519,
+    0.9257145772144187,
+    0.7482485033017541
+   ],
+   "github_run": null,
+   "run_id": "20261128T102737Z-v2_ws6x6_i4_p2-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "pj_per_op": 1.8015267152777783,
+    "ns_per_op": 0.1419027777777778,
+    "die_area_um2": 136061.0
+   },
+   "setup_wns": 5.28994,
+   "flow_seconds": 594.5370000000001,
+   "slurm_job": "2033694",
+   "outcome": {
+    "kind": "admitted",
+    "code": null,
+    "detail": ""
+   },
+   "attempts": 1
+  },
+  {
+   "key": "r1-20",
+   "round": 1,
+   "settings": {
+    "ARRAY": 6,
+    "DATAFLOW": "ws",
+    "WIDTH": 4,
+    "PIPE": 2,
+    "CLOCK_PERIOD": 9.289,
+    "CORE_UTILIZATION": 30,
+    "MAX_ROUTING_LAYER": 5,
+    "ABC_AREA": 1,
+    "PLACE_DENSITY": 0.449
+   },
+   "u": [
+    0.8607014095476777,
+    0.24714674032210748,
+    0.1412465569010316,
+    0.670061849314936,
+    0.7146185366547527,
+    0.16705292878227218,
+    0.395557273104876,
+    0.9102557662160548,
+    0.561400767550223
+   ],
+   "github_run": null,
+   "run_id": "20261128T102807Z-v2_ws6x6_i4_p2-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "pj_per_op": 1.9102183430555557,
+    "ns_per_op": 0.12901388888888887,
+    "die_area_um2": 271259.0
+   },
+   "setup_wns": 4.89141,
+   "flow_seconds": 476.25199999999995,
+   "slurm_job": "2033694",
+   "outcome": {
+    "kind": "admitted",
+    "code": null,
+    "detail": ""
+   },
+   "attempts": 1
+  },
+  {
+   "key": "r1-21",
+   "round": 1,
+   "settings": {
+    "ARRAY": 4,
+    "DATAFLOW": "ws",
+    "WIDTH": 8,
+    "PIPE": 1,
+    "CLOCK_PERIOD": 3.345,
+    "CORE_UTILIZATION": 79,
+    "MAX_ROUTING_LAYER": 3,
+    "ABC_AREA": 1,
+    "PLACE_DENSITY": 0.95
+   },
+   "u": [
+    0.5783359149262727,
+    0.19412977289079358,
+    0.5260222486178752,
+    0.5234347273949199,
+    0.08893564024627199,
+    0.9819426931267062,
+    0.5713956004557744,
+    0.006408882664310167,
+    0.7726492012253886
+   ],
+   "github_run": null,
+   "run_id": "20261128T103009Z-v2_ws4x4_i8_p1-sky130",
+   "admitted": false,
+   "refusal": "stage_failed",
+   "objectives": null,
+   "setup_wns": null,
+   "flow_seconds": 19.281999999999996,
+   "slurm_job": "2033694",
+   "outcome": {
+    "kind": "refused",
+    "code": "stage_failed",
+    "detail": "floorplan: exit 2"
+   },
+   "attempts": 1
+  },
+  {
+   "key": "r1-22",
+   "round": 1,
+   "settings": {
+    "ARRAY": 6,
+    "DATAFLOW": "os",
+    "WIDTH": 4,
+    "PIPE": 0,
+    "CLOCK_PERIOD": 8.889,
+    "CORE_UTILIZATION": 32,
+    "MAX_ROUTING_LAYER": 4,
+    "ABC_AREA": 1,
+    "PLACE_DENSITY": 0.514
+   },
+   "u": [
+    0.9782657138401457,
+    0.5898700283209505,
+    0.319681636282665,
+    0.1875077157277849,
+    0.6725266339168693,
+    0.19510739845680503,
+    0.5776878925178592,
+    0.6022391763796258,
+    0.962423093124381
+   ],
+   "github_run": null,
+   "run_id": "20261128T103039Z-v2_os6x6_i4_p0-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "pj_per_op": 0.8640453683333332,
+    "ns_per_op": 0.12345833333333332,
+    "die_area_um2": 188660.0
+   },
+   "setup_wns": 4.31437,
+   "flow_seconds": 1094.8780000000002,
+   "slurm_job": "2033694",
+   "outcome": {
+    "kind": "admitted",
+    "code": null,
+    "detail": ""
+   },
+   "attempts": 1
+  },
+  {
+   "key": "r1-23",
+   "round": 1,
+   "settings": {
+    "ARRAY": 2,
+    "DATAFLOW": "ws",
+    "WIDTH": 8,
+    "PIPE": 0,
+    "CLOCK_PERIOD": 6.187,
+    "CORE_UTILIZATION": 24,
+    "MAX_ROUTING_LAYER": 3,
+    "ABC_AREA": 0,
+    "PLACE_DENSITY": 0.471
+   },
+   "u": [
+    0.07226526552987678,
+    0.4999728236586185,
+    0.7440974792826482,
+    0.1772267404746588,
+    0.3880667317845192,
+    0.06289549845497133,
+    0.7258808637757768,
+    0.08776788675948677,
+    0.3950917083579676
+   ],
+   "github_run": null,
+   "run_id": "20261128T103341Z-v2_ws2x2_i8_p0-sky130",
+   "admitted": false,
+   "refusal": "stage_failed",
+   "objectives": null,
+   "setup_wns": null,
+   "flow_seconds": 11.408,
+   "slurm_job": "2033694",
+   "outcome": {
+    "kind": "refused",
+    "code": "stage_failed",
+    "detail": "floorplan: exit 2"
+   },
+   "attempts": 1
+  },
+  {
+   "key": "r1-24",
+   "round": 1,
+   "settings": {
+    "ARRAY": 6,
+    "DATAFLOW": "ws",
+    "WIDTH": 8,
+    "PIPE": 2,
+    "CLOCK_PERIOD": 11.196,
+    "CORE_UTILIZATION": 28,
+    "MAX_ROUTING_LAYER": 3,
+    "ABC_AREA": 1,
+    "PLACE_DENSITY": 0.348
+   },
+   "u": [
+    0.8735226311207321,
+    0.4723003367500115,
+    0.9126219336408856,
+    0.7659171177388724,
+    0.9153239601117659,
+    0.12740300904890633,
+    0.07356290533063203,
+    0.07032625356921807,
+    0.8688542943473193
+   ],
+   "github_run": null,
+   "run_id": "20261128T103411Z-v2_ws6x6_i8_p2-sky130",
+   "admitted": false,
+   "refusal": "stage_failed",
+   "objectives": null,
+   "setup_wns": null,
+   "flow_seconds": 33.926,
+   "slurm_job": "2033694",
+   "outcome": {
+    "kind": "refused",
+    "code": "stage_failed",
+    "detail": "floorplan: exit 2"
+   },
+   "attempts": 1
+  },
+  {
+   "key": "r1-25",
+   "round": 1,
+   "settings": {
+    "ARRAY": 4,
+    "DATAFLOW": "ws",
+    "WIDTH": 4,
+    "PIPE": 2,
+    "CLOCK_PERIOD": 5.521,
+    "CORE_UTILIZATION": 63,
+    "MAX_ROUTING_LAYER": 4,
+    "ABC_AREA": 1,
+    "PLACE_DENSITY": 0.795
+   },
+   "u": [
+    0.6340699793474432,
+    0.496571693798853,
+    0.16354341619648027,
+    0.6737334377272737,
+    0.318017387845798,
+    0.7108798632659449,
+    0.4603553288673248,
+    0.5074698605445271,
+    0.7896657324598704
+   ],
+   "github_run": null,
+   "run_id": "20261128T103512Z-v2_ws4x4_i4_p2-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "pj_per_op": 1.7431349781250003,
+    "ns_per_op": 0.17253125,
+    "die_area_um2": 56332.6
+   },
+   "setup_wns": 2.71833,
+   "flow_seconds": 601.471,
+   "slurm_job": "2033694",
+   "outcome": {
+    "kind": "admitted",
+    "code": null,
+    "detail": ""
+   },
+   "attempts": 1
+  },
+  {
+   "key": "r1-26",
+   "round": 1,
+   "settings": {
+    "ARRAY": 2,
+    "DATAFLOW": "os",
+    "WIDTH": 4,
+    "PIPE": 2,
+    "CLOCK_PERIOD": 7.144,
+    "CORE_UTILIZATION": 79,
+    "MAX_ROUTING_LAYER": 5,
+    "ABC_AREA": 1,
+    "PLACE_DENSITY": 0.886
+   },
+   "u": [
+    0.09274547552338075,
+    0.5787585033235025,
+    0.19723494729586855,
+    0.8081367518135681,
+    0.4888460361292599,
+    0.9886953333678197,
+    0.18294332467571872,
+    0.9630191401242673,
+    0.800917036608609
+   ],
+   "github_run": null,
+   "run_id": "20261128T103543Z-v2_os2x2_i4_p2-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "pj_per_op": 1.52170772,
+    "ns_per_op": 0.893,
+    "die_area_um2": 11214.8
+   },
+   "setup_wns": 3.0903,
+   "flow_seconds": 511.41600000000005,
+   "slurm_job": "2033694",
+   "outcome": {
+    "kind": "admitted",
+    "code": null,
+    "detail": ""
+   },
+   "attempts": 1
+  },
+  {
+   "key": "r1-27",
+   "round": 1,
+   "settings": {
+    "ARRAY": 3,
+    "DATAFLOW": "os",
+    "WIDTH": 8,
+    "PIPE": 1,
+    "CLOCK_PERIOD": 11.18,
+    "CORE_UTILIZATION": 24,
+    "MAX_ROUTING_LAYER": 4,
+    "ABC_AREA": 0,
+    "PLACE_DENSITY": 0.499
+   },
+   "u": [
+    0.4812604965752686,
+    0.8135340641796355,
+    0.6028489052411163,
+    0.6551210639913803,
+    0.9136907627073889,
+    0.06527041641129139,
+    0.8349882039584006,
+    0.3818147799662388,
+    0.3255456161007044
+   ],
+   "github_run": null,
+   "run_id": "20261128T104420Z-v2_os3x3_i8_p1-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "pj_per_op": 2.230447266666667,
+    "ns_per_op": 0.6211111111111111,
+    "die_area_um2": 171541.0
+   },
+   "setup_wns": 5.13967,
+   "flow_seconds": 831.9369999999999,
+   "slurm_job": "2033694",
+   "outcome": {
+    "kind": "admitted",
+    "code": null,
+    "detail": ""
+   },
+   "attempts": 1
+  },
+  {
+   "key": "r1-28",
+   "round": 1,
+   "settings": {
+    "ARRAY": 6,
+    "DATAFLOW": "os",
+    "WIDTH": 4,
+    "PIPE": 1,
+    "CLOCK_PERIOD": 10.837,
+    "CORE_UTILIZATION": 25,
+    "MAX_ROUTING_LAYER": 5,
+    "ABC_AREA": 1,
+    "PLACE_DENSITY": 0.477
+   },
+   "u": [
+    0.9940267712099843,
+    0.7811905020763782,
+    0.48553513877958776,
+    0.4226283964247812,
+    0.8775289058717961,
+    0.08681487221489415,
+    0.708418756913866,
+    0.789154623705146,
+    0.7991963797161148
+   ],
+   "github_run": null,
+   "run_id": "20261128T104556Z-v2_os6x6_i4_p1-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "pj_per_op": 1.1885118516666668,
+    "ns_per_op": 0.1505138888888889,
+    "die_area_um2": 271994.0
+   },
+   "setup_wns": 5.97904,
+   "flow_seconds": 834.8250000000002,
+   "slurm_job": "2033694",
+   "outcome": {
+    "kind": "admitted",
+    "code": null,
+    "detail": ""
+   },
+   "attempts": 1
+  },
+  {
+   "key": "r1-29",
+   "round": 1,
+   "settings": {
+    "ARRAY": 3,
+    "DATAFLOW": "os",
+    "WIDTH": 4,
+    "PIPE": 1,
+    "CLOCK_PERIOD": 6.466,
+    "CORE_UTILIZATION": 52,
+    "MAX_ROUTING_LAYER": 4,
+    "ABC_AREA": 0,
+    "PLACE_DENSITY": 0.598
+   },
+   "u": [
+    0.3222867247398318,
+    0.7966391827460546,
+    0.22532844187566514,
+    0.3623079504845691,
+    0.41744811220437983,
+    0.5414099836301646,
+    0.11261366554055718,
+    0.40694780063930613,
+    0.0003006901069229073
+   ],
+   "github_run": null,
+   "run_id": "20261128T105203Z-v2_os3x3_i4_p1-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "pj_per_op": 1.0172490811111112,
+    "ns_per_op": 0.3592222222222222,
+    "die_area_um2": 30173.4
+   },
+   "setup_wns": 2.41503,
+   "flow_seconds": 341.413,
+   "slurm_job": "2033694",
+   "outcome": {
+    "kind": "admitted",
+    "code": null,
+    "detail": ""
+   },
+   "attempts": 1
+  },
+  {
+   "key": "r1-30",
+   "round": 1,
+   "settings": {
+    "ARRAY": 4,
+    "DATAFLOW": "os",
+    "WIDTH": 4,
+    "PIPE": 2,
+    "CLOCK_PERIOD": 10.3,
+    "CORE_UTILIZATION": 79,
+    "MAX_ROUTING_LAYER": 4,
+    "ABC_AREA": 1,
+    "PLACE_DENSITY": 0.95
+   },
+   "u": [
+    0.744380726347399,
+    0.851875912234257,
+    0.13893167912019755,
+    0.7037857692667978,
+    0.8211030883946387,
+    0.9818283228717938,
+    0.8437905623687267,
+    0.42410648544401286,
+    0.9796887085096565
+   ],
+   "github_run": null,
+   "run_id": "20261128T105731Z-v2_os4x4_i4_p2-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "pj_per_op": 1.6211910312500002,
+    "ns_per_op": 0.321875,
+    "die_area_um2": 47132.4
+   },
+   "setup_wns": 5.07628,
+   "flow_seconds": 924.196,
+   "slurm_job": "2033694",
+   "outcome": {
+    "kind": "admitted",
+    "code": null,
+    "detail": ""
+   },
+   "attempts": 1
+  },
+  {
+   "key": "r1-31",
+   "round": 1,
+   "settings": {
+    "ARRAY": 6,
+    "DATAFLOW": "os",
+    "WIDTH": 8,
+    "PIPE": 2,
+    "CLOCK_PERIOD": 7.023,
+    "CORE_UTILIZATION": 72,
+    "MAX_ROUTING_LAYER": 3,
+    "ABC_AREA": 1,
+    "PLACE_DENSITY": 0.945
+   },
+   "u": [
+    0.9739844048523552,
+    0.503676979200579,
+    0.7534465385839052,
+    0.9138376676731629,
+    0.47614707196875306,
+    0.8637862410970849,
+    0.7015685660618728,
+    0.2939242559745576,
+    0.7676522699834736
+   ],
+   "github_run": null,
+   "run_id": "20261128T105802Z-v2_os6x6_i8_p2-sky130",
+   "admitted": false,
+   "refusal": "stage_failed",
+   "objectives": null,
+   "setup_wns": null,
+   "flow_seconds": 33.487,
+   "slurm_job": "2033694",
+   "outcome": {
+    "kind": "refused",
+    "code": "stage_failed",
+    "detail": "floorplan: exit 2"
+   },
+   "attempts": 1
+  },
+  {
+   "key": "r1-32",
+   "round": 1,
+   "settings": {
+    "ARRAY": 4,
+    "DATAFLOW": "ws",
+    "WIDTH": 4,
+    "PIPE": 0,
+    "CLOCK_PERIOD": 7.024,
+    "CORE_UTILIZATION": 46,
+    "MAX_ROUTING_LAYER": 4,
+    "ABC_AREA": 0,
+    "PLACE_DENSITY": 0.616
+   },
+   "u": [
+    0.5706847858594991,
+    0.09384515343330624,
+    0.3913804263046642,
+    0.07374101339780592,
+    0.4761669632169956,
+    0.4285396081429238,
+    0.42373744297044735,
+    0.5863003535907844,
+    0.12269066017607344
+   ],
+   "github_run": null,
+   "run_id": "20261128T105807Z-v2_ws4x4_i4_p0-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "pj_per_op": 0.78821572,
+    "ns_per_op": 0.2195,
+    "die_area_um2": 48843.2
+   },
+   "setup_wns": 2.8496,
+   "flow_seconds": 91.612,
+   "slurm_job": "2033694",
+   "outcome": {
+    "kind": "admitted",
+    "code": null,
+    "detail": ""
+   },
+   "attempts": 1
+  },
+  {
+   "key": "r1-33",
+   "round": 1,
+   "settings": {
+    "ARRAY": 6,
+    "DATAFLOW": "os",
+    "WIDTH": 8,
+    "PIPE": 2,
+    "CLOCK_PERIOD": 8.042,
+    "CORE_UTILIZATION": 22,
+    "MAX_ROUTING_LAYER": 4,
+    "ABC_AREA": 1,
+    "PLACE_DENSITY": 0.448
+   },
+   "u": [
+    0.9337689099568427,
+    0.684050448075033,
+    0.8237813583927717,
+    0.8968012322637599,
+    0.5833200469234759,
+    0.0402182209046007,
+    0.711486824117758,
+    0.5690258542633582,
+    0.8259572221703992
+   ],
+   "github_run": null,
+   "run_id": "20261128T105807Z-v2_os6x6_i8_p2-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "pj_per_op": 3.5856597333333338,
+    "ns_per_op": 0.11169444444444444,
+    "die_area_um2": 1019190.0
+   },
+   "setup_wns": 3.49284,
+   "flow_seconds": 2419.5480000000002,
+   "slurm_job": "2033694",
+   "outcome": {
+    "kind": "admitted",
+    "code": null,
+    "detail": ""
+   },
+   "attempts": 1
+  },
+  {
+   "key": "r1-34",
+   "round": 1,
+   "settings": {
+    "ARRAY": 4,
+    "DATAFLOW": "os",
+    "WIDTH": 8,
+    "PIPE": 1,
+    "CLOCK_PERIOD": 4.125,
+    "CORE_UTILIZATION": 44,
+    "MAX_ROUTING_LAYER": 4,
+    "ABC_AREA": 1,
+    "PLACE_DENSITY": 0.678
+   },
+   "u": [
+    0.5321604734743441,
+    0.8132440953641924,
+    0.9970102930724918,
+    0.35055481136788813,
+    0.1710214400206741,
+    0.3916747994539028,
+    0.7530499898656764,
+    0.43922893185830647,
+    0.5883801094292148
+   ],
+   "github_run": null,
+   "run_id": "20261128T105814Z-v2_os4x4_i8_p1-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "pj_per_op": 2.4496054687499997,
+    "ns_per_op": 0.12890625,
+    "die_area_um2": 184436.0
+   },
+   "setup_wns": 0.00757971,
+   "flow_seconds": 872.347,
+   "slurm_job": "2033694",
+   "outcome": {
+    "kind": "admitted",
+    "code": null,
+    "detail": ""
+   },
+   "attempts": 1
+  },
+  {
+   "key": "r1-35",
+   "round": 1,
+   "settings": {
+    "ARRAY": 2,
+    "DATAFLOW": "os",
+    "WIDTH": 4,
+    "PIPE": 0,
+    "CLOCK_PERIOD": 10.698,
+    "CORE_UTILIZATION": 54,
+    "MAX_ROUTING_LAYER": 5,
+    "ABC_AREA": 0,
+    "PLACE_DENSITY": 0.711
+   },
+   "u": [
+    0.12735847192167105,
+    0.7261235109339803,
+    0.28008240186649946,
+    0.19061756040401823,
+    0.8629499985831945,
+    0.5644128211205941,
+    0.48449894234625035,
+    0.8988237652484845,
+    0.08601243606100262
+   ],
+   "github_run": null,
+   "run_id": "20261128T105814Z-v2_os2x2_i4_p0-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "pj_per_op": 0.563741808,
+    "ns_per_op": 1.33725,
+    "die_area_um2": 10271.8
+   },
+   "setup_wns": 5.43522,
+   "flow_seconds": 95.40699999999998,
+   "slurm_job": "2033694",
+   "outcome": {
+    "kind": "admitted",
+    "code": null,
+    "detail": ""
+   },
+   "attempts": 1
+  },
+  {
+   "key": "r1-36",
+   "round": 1,
+   "settings": {
+    "ARRAY": 4,
+    "DATAFLOW": "ws",
+    "WIDTH": 4,
+    "PIPE": 2,
+    "CLOCK_PERIOD": 5.947,
+    "CORE_UTILIZATION": 40,
+    "MAX_ROUTING_LAYER": 3,
+    "ABC_AREA": 1,
+    "PLACE_DENSITY": 0.686
+   },
+   "u": [
+    0.6961544503408927,
+    0.32798228976460253,
+    0.17540974998508108,
+    0.6747986499672789,
+    0.3628219508629361,
+    0.32989583249393584,
+    0.9436777652291878,
+    0.19929834067948615,
+    0.512173657837735
+   ],
+   "github_run": null,
+   "run_id": "20261128T105836Z-v2_ws4x4_i4_p2-sky130",
+   "admitted": false,
+   "refusal": "stage_failed",
+   "objectives": null,
+   "setup_wns": null,
+   "flow_seconds": 21.442999999999998,
+   "slurm_job": "2033694",
+   "outcome": {
+    "kind": "refused",
+    "code": "stage_failed",
+    "detail": "floorplan: exit 2"
+   },
+   "attempts": 1
+  },
+  {
+   "key": "r1-37",
+   "round": 1,
+   "settings": {
+    "ARRAY": 2,
+    "DATAFLOW": "ws",
+    "WIDTH": 8,
+    "PIPE": 2,
+    "CLOCK_PERIOD": 7.79,
+    "CORE_UTILIZATION": 33,
+    "MAX_ROUTING_LAYER": 3,
+    "ABC_AREA": 1,
+    "PLACE_DENSITY": 0.519
+   },
+   "u": [
+    0.024013200671349266,
+    0.16336809113695616,
+    0.8834187336335619,
+    0.7892475482526763,
+    0.5568354900539902,
+    0.22245339599136027,
+    0.5577475826213064,
+    0.012146526113612555,
+    0.7129936309379207
+   ],
+   "github_run": null,
+   "run_id": "20261128T105903Z-v2_ws2x2_i8_p2-sky130",
+   "admitted": false,
+   "refusal": "stage_failed",
+   "objectives": null,
+   "setup_wns": null,
+   "flow_seconds": 18.082,
+   "slurm_job": "2033694",
+   "outcome": {
+    "kind": "refused",
+    "code": "stage_failed",
+    "detail": "floorplan: exit 2"
+   },
+   "attempts": 1
+  },
+  {
+   "key": "r1-38",
+   "round": 1,
+   "settings": {
+    "ARRAY": 4,
+    "DATAFLOW": "os",
+    "WIDTH": 8,
+    "PIPE": 0,
+    "CLOCK_PERIOD": 4.841,
+    "CORE_UTILIZATION": 54,
+    "MAX_ROUTING_LAYER": 5,
+    "ABC_AREA": 1,
+    "PLACE_DENSITY": 0.689
+   },
+   "u": [
+    0.7167506805637281,
+    0.6460450235663548,
+    0.6113386842752012,
+    0.07371643262453753,
+    0.24640596905097556,
+    0.5743780480979319,
+    0.3941867660288976,
+    0.992023228581445,
+    0.9237453573751813
+   ],
+   "github_run": null,
+   "run_id": "20261128T105902Z-v2_os4x4_i8_p0-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "pj_per_op": 1.733078,
+    "ns_per_op": 0.15128125,
+    "die_area_um2": 130744.0
+   },
+   "setup_wns": 0.11528,
+   "flow_seconds": 700.8659999999999,
+   "slurm_job": "2033694",
+   "outcome": {
+    "kind": "admitted",
+    "code": null,
+    "detail": ""
+   },
+   "attempts": 1
+  },
+  {
+   "key": "r1-39",
+   "round": 1,
+   "settings": {
+    "ARRAY": 2,
+    "DATAFLOW": "os",
+    "WIDTH": 8,
+    "PIPE": 0,
+    "CLOCK_PERIOD": 5.47,
+    "CORE_UTILIZATION": 63,
+    "MAX_ROUTING_LAYER": 4,
+    "ABC_AREA": 0,
+    "PLACE_DENSITY": 0.905
+   },
+   "u": [
+    0.15200790252253704,
+    0.5899605926495307,
+    0.6962151061034566,
+    0.13654341430088612,
+    0.31259564710117127,
+    0.7159178469254943,
+    0.9011080934228366,
+    0.34174265020613526,
+    0.2389437116912806
+   ],
+   "github_run": null,
+   "run_id": "20261128T110014Z-v2_os2x2_i8_p0-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "pj_per_op": 1.4468149999999997,
+    "ns_per_op": 0.68375,
+    "die_area_um2": 24303.3
+   },
+   "setup_wns": 0.201007,
+   "flow_seconds": 421.86399999999986,
+   "slurm_job": "2033694",
+   "outcome": {
+    "kind": "admitted",
+    "code": null,
+    "detail": ""
+   },
+   "attempts": 1
+  },
+  {
+   "key": "r1-40",
+   "round": 1,
+   "settings": {
+    "ARRAY": 6,
+    "DATAFLOW": "os",
+    "WIDTH": 4,
+    "PIPE": 0,
+    "CLOCK_PERIOD": 3.19,
+    "CORE_UTILIZATION": 21,
+    "MAX_ROUTING_LAYER": 3,
+    "ABC_AREA": 1,
+    "PLACE_DENSITY": 0.405
+   },
+   "u": [
+    0.8217920027302146,
+    0.5849826802256783,
+    0.4765884217057704,
+    0.25615002142789234,
+    0.07265834864832099,
+    0.017891420896975263,
+    0.5799701805640948,
+    0.1911102734600748,
+    0.9755329784268204
+   ],
+   "github_run": null,
+   "run_id": "20261128T110003Z-v2_os6x6_i4_p0-sky130",
+   "admitted": false,
+   "refusal": "stage_failed",
+   "objectives": null,
+   "setup_wns": null,
+   "flow_seconds": 14.923,
+   "slurm_job": "2033694",
+   "outcome": {
+    "kind": "refused",
+    "code": "stage_failed",
+    "detail": "floorplan: exit 2"
+   },
+   "attempts": 1
+  },
+  {
+   "key": "r1-41",
+   "round": 1,
+   "settings": {
+    "ARRAY": 2,
+    "DATAFLOW": "ws",
+    "WIDTH": 4,
+    "PIPE": 0,
+    "CLOCK_PERIOD": 9.613,
+    "CORE_UTILIZATION": 59,
+    "MAX_ROUTING_LAYER": 3,
+    "ABC_AREA": 0,
+    "PLACE_DENSITY": 0.821
+   },
+   "u": [
+    0.10747722838614726,
+    0.4520887883271084,
+    0.39465979707096,
+    0.23231147528553098,
+    0.7487557250039351,
+    0.6437047620803104,
+    0.7257576850518699,
+    0.08280857589649471,
+    0.3527434156964051
+   ],
+   "github_run": null,
+   "run_id": "20261128T110003Z-v2_ws2x2_i4_p0-sky130",
+   "admitted": false,
+   "refusal": "stage_failed",
+   "objectives": null,
+   "setup_wns": null,
+   "flow_seconds": 5.543,
+   "slurm_job": "2033694",
+   "outcome": {
+    "kind": "refused",
+    "code": "stage_failed",
+    "detail": "floorplan: exit 2"
+   },
+   "attempts": 1
+  },
+  {
+   "key": "r1-42",
+   "round": 1,
+   "settings": {
+    "ARRAY": 4,
+    "DATAFLOW": "ws",
+    "WIDTH": 4,
+    "PIPE": 0,
+    "CLOCK_PERIOD": 11.478,
+    "CORE_UTILIZATION": 30,
+    "MAX_ROUTING_LAYER": 5,
+    "ABC_AREA": 0,
+    "PLACE_DENSITY": 0.563
+   },
+   "u": [
+    0.5198330743342318,
+    0.42672114373024106,
+    0.040617561872745234,
+    0.1940274549007932,
+    0.9450246483046265,
+    0.1625697247533182,
+    0.8520523324627752,
+    0.8221371590644401,
+    0.391293757078108
+   ],
+   "github_run": null,
+   "run_id": "20261128T110003Z-v2_ws4x4_i4_p0-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "pj_per_op": 0.7938292406249999,
+    "ns_per_op": 0.3586875,
+    "die_area_um2": 74632.8
+   },
+   "setup_wns": 6.3729,
+   "flow_seconds": 130.696,
+   "slurm_job": "2033694",
+   "outcome": {
+    "kind": "admitted",
+    "code": null,
+    "detail": ""
+   },
+   "attempts": 1
+  },
+  {
+   "key": "r1-43",
+   "round": 1,
+   "settings": {
+    "ARRAY": 3,
+    "DATAFLOW": "os",
+    "WIDTH": 8,
+    "PIPE": 2,
+    "CLOCK_PERIOD": 9.697,
+    "CORE_UTILIZATION": 61,
+    "MAX_ROUTING_LAYER": 5,
+    "ABC_AREA": 0,
+    "PLACE_DENSITY": 0.888
+   },
+   "u": [
+    0.4667835198442635,
+    0.8240018076499193,
+    0.6806863255702125,
+    0.8369437364290709,
+    0.7575965858321237,
+    0.6912714794406046,
+    0.9129741060068781,
+    0.8228071330945887,
+    0.17906268758299326
+   ],
+   "github_run": null,
+   "run_id": "20261128T110033Z-v2_os3x3_i8_p2-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "pj_per_op": 2.990996552222222,
+    "ns_per_op": 0.5387222222222222,
+    "die_area_um2": 81767.4
+   },
+   "setup_wns": 4.31304,
+   "flow_seconds": 602.582,
+   "slurm_job": "2033694",
+   "outcome": {
+    "kind": "admitted",
+    "code": null,
+    "detail": ""
+   },
+   "attempts": 1
+  },
+  {
+   "key": "r1-44",
+   "round": 1,
+   "settings": {
+    "ARRAY": 4,
+    "DATAFLOW": "ws",
+    "WIDTH": 4,
+    "PIPE": 1,
+    "CLOCK_PERIOD": 4.421,
+    "CORE_UTILIZATION": 76,
+    "MAX_ROUTING_LAYER": 3,
+    "ABC_AREA": 0,
+    "PLACE_DENSITY": 0.834
+   },
+   "u": [
+    0.7482242750812449,
+    0.0866813231145428,
+    0.4258562402940216,
+    0.39675188715342524,
+    0.20216809397548463,
+    0.9379051086359893,
+    0.09477667836116699,
+    0.004899414988575601,
+    0.32292080366397835
+   ],
+   "github_run": null,
+   "run_id": "20261128T110033Z-v2_ws4x4_i4_p1-sky130",
+   "admitted": false,
+   "refusal": "stage_failed",
+   "objectives": null,
+   "setup_wns": null,
+   "flow_seconds": 6.3919999999999995,
+   "slurm_job": "2033694",
+   "outcome": {
+    "kind": "refused",
+    "code": "stage_failed",
+    "detail": "floorplan: exit 2"
+   },
+   "attempts": 1
+  },
+  {
+   "key": "r1-45",
+   "round": 1,
+   "settings": {
+    "ARRAY": 6,
+    "DATAFLOW": "ws",
+    "WIDTH": 8,
+    "PIPE": 0,
+    "CLOCK_PERIOD": 8.071,
+    "CORE_UTILIZATION": 78,
+    "MAX_ROUTING_LAYER": 5,
+    "ABC_AREA": 1,
+    "PLACE_DENSITY": 0.95
+   },
+   "u": [
+    0.990744718241222,
+    0.2646951283884399,
+    0.830694265517731,
+    0.17311363702046545,
+    0.5863783547983777,
+    0.958409335179392,
+    0.7165132345658071,
+    0.9805079751784863,
+    0.5745566490890397
+   ],
+   "github_run": null,
+   "run_id": "20261128T110103Z-v2_ws6x6_i8_p0-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "pj_per_op": 2.166110673611111,
+    "ns_per_op": 0.11209722222222222,
+    "die_area_um2": 197203.0
+   },
+   "setup_wns": 2.43105,
+   "flow_seconds": 1186.481,
+   "slurm_job": "2033694",
+   "outcome": {
+    "kind": "admitted",
+    "code": null,
+    "detail": ""
+   },
+   "attempts": 1
+  },
+  {
+   "key": "r1-46",
+   "round": 1,
+   "settings": {
+    "ARRAY": 6,
+    "DATAFLOW": "os",
+    "WIDTH": 8,
+    "PIPE": 2,
+    "CLOCK_PERIOD": 8.499,
+    "CORE_UTILIZATION": 41,
+    "MAX_ROUTING_LAYER": 3,
+    "ABC_AREA": 1,
+    "PLACE_DENSITY": 0.592
+   },
+   "u": [
+    0.9833347065534214,
+    0.8370470317200038,
+    0.7782482261019282,
+    0.8884898869115002,
+    0.6314915172616167,
+    0.35636454637657144,
+    0.528282440056993,
+    0.22650039568236358,
+    0.7775441238817054
+   ],
+   "github_run": null,
+   "run_id": "20261128T110134Z-v2_os6x6_i8_p2-sky130",
+   "admitted": false,
+   "refusal": "stage_failed",
+   "objectives": null,
+   "setup_wns": null,
+   "flow_seconds": 30.183,
+   "slurm_job": "2033694",
+   "outcome": {
+    "kind": "refused",
+    "code": "stage_failed",
+    "detail": "floorplan: exit 2"
+   },
+   "attempts": 1
+  },
+  {
+   "key": "r1-47",
+   "round": 1,
+   "settings": {
+    "ARRAY": 2,
+    "DATAFLOW": "os",
+    "WIDTH": 8,
+    "PIPE": 2,
+    "CLOCK_PERIOD": 9.725,
+    "CORE_UTILIZATION": 27,
+    "MAX_ROUTING_LAYER": 4,
+    "ABC_AREA": 1,
+    "PLACE_DENSITY": 0.476
+   },
+   "u": [
+    0.17007850161486648,
+    0.5771979489865907,
+    0.5358989295791143,
+    0.6719028034776905,
+    0.76048659866525,
+    0.10982788606390892,
+    0.6249409616679835,
+    0.41395588246519277,
+    0.6142014356679537
+   ],
+   "github_run": null,
+   "run_id": "20261128T110305Z-v2_os2x2_i8_p2-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "pj_per_op": 3.369907,
+    "ns_per_op": 1.215625,
+    "die_area_um2": 90754.6
+   },
+   "setup_wns": 4.89892,
+   "flow_seconds": 295.852,
+   "slurm_job": "2033694",
+   "outcome": {
+    "kind": "admitted",
+    "code": null,
+    "detail": ""
+   },
+   "attempts": 1
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "slurm_job": "2033694",
+   "tag": "accv2-pilot-s0-r1",
+   "commit": "9a1d4686d5b4ed11c7b775414e6d03c7daa8aef2",
+   "status": "done",
+   "keys": [
+    "r1-0",
+    "r1-1",
+    "r1-2",
+    "r1-3",
+    "r1-4",
+    "r1-5",
+    "r1-6",
+    "r1-7",
+    "r1-8",
+    "r1-9",
+    "r1-10",
+    "r1-11",
+    "r1-12",
+    "r1-13",
+    "r1-14",
+    "r1-15",
+    "r1-16",
+    "r1-17",
+    "r1-18",
+    "r1-19",
+    "r1-20",
+    "r1-21",
+    "r1-22",
+    "r1-23",
+    "r1-24",
+    "r1-25",
+    "r1-26",
+    "r1-27",
+    "r1-28",
+    "r1-29",
+    "r1-30",
+    "r1-31",
+    "r1-32",
+    "r1-33",
+    "r1-34",
+    "r1-35",
+    "r1-36",
+    "r1-37",
+    "r1-38",
+    "r1-39",
+    "r1-40",
+    "r1-41",
+    "r1-42",
+    "r1-43",
+    "r1-44",
+    "r1-45",
+    "r1-46",
+    "r1-47"
+   ],
+   "venue": "farmshare",
+   "minutes": 90,
+   "cpu_minutes": 1687.1,
+   "wall_minutes": 40.5,
+   "infra": []
+  }
+ ],
+ "space": "accv2",
+ "venue": "farmshare",
+ "task_minutes": 90
+}
