@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import json
 import os
 import platform
@@ -23,7 +24,7 @@ from backend.flow.collect import parser_for
 from backend.flow.design import Design
 from backend.flow.executor import ApptainerExecutor, DockerExecutor, LocalExecutor, RemoteExecutor
 from backend.flow.knobs import make_overrides, parse_settings, sdc_with_period
-from backend.flow.stages import ORFS_STAGES, orfs_command, run_stage, sim_command
+from backend.flow.stages import ORFS_STAGES, budget_timeout, orfs_command, run_stage, sim_command
 from backend.gate.gate import check as gate_check
 from backend.store.diskguard import DiskSpaceError, free_gb, require_free
 from backend.store.macros import cap_manifest
@@ -133,13 +134,18 @@ def cmd_run(args) -> int:
     if "CLOCK_PERIOD" in settings:
         run_sdc.write_text(sdc_with_period((folder / design.constraints).read_text(), settings["CLOCK_PERIOD"]))
     overrides = make_overrides(settings, run_sdc, f"/work/{run_sdc.relative_to(REPO).as_posix()}")
+    budget_s = args.flow_budget_min * 60 if getattr(args, "flow_budget_min", None) else None
+    used_s = 0.0
     for st in stages:
+        if budget_s is not None:
+            st = dataclasses.replace(st, timeout_s=budget_timeout(st, budget_s, used_s))
         if st.host:
             cmd = sim_command(rel_design, design.top, run.folder.relative_to(REPO).as_posix())
             rec = run_stage(run, st, cmd, LocalExecutor(), REPO, parser_for(st.name))
         else:
             rec = run_stage(run, st, orfs_command(st, cfg, work_home, overrides=overrides), ex, REPO,
                             parser_for(st.name))
+        used_s += rec.wall_s or 0
         emit("stage", f"{st.name:10} {rec.status:8} {rec.wall_s or 0:8.1f} s  {rec.log or rec.note}",
              stage=st.name, status=rec.status, exit_code=rec.exit_code, wall_s=rec.wall_s, note=rec.note)
         if rec.status != "ok" and st.optional:
@@ -268,6 +274,8 @@ def main(argv=None) -> int:
     r.add_argument("--executor", choices=["docker", "apptainer", "remote", "local"], default="docker")
     r.add_argument("--sif", help="Apptainer image file (default: env DIE_SIF)")
     r.add_argument("--json", action="store_true", help="one JSON event per line on stdout")
+    r.add_argument("--flow-budget-min", type=float, help="time out only when the whole flow passes this many "
+                   "minutes (each stage gets what is left) instead of per-stage limits")
     r.add_argument("--host")
     r.add_argument("--remote-dir")
     r.add_argument("--until")

@@ -304,3 +304,28 @@ def test_rerun_points_keeps_the_point_and_records_the_earlier_attempt(tmp_path, 
     assert e.refusal is None and e.u == [0.5] * 3 and e.settings == {"CLOCK_PERIOD": 5.0}
     with pytest.raises(ValueError):
         S.rerun_points(st, tmp_path, tmp_path / "t.json", ["nope"], "x")
+
+
+def test_flow_budget_replaces_per_stage_limits():
+    from backend.flow.stages import ORFS_STAGES, budget_timeout
+
+    lvs = next(s for s in ORFS_STAGES if s.name == "lvs")
+    label = next(s for s in ORFS_STAGES if s.name == "gr_label")
+    assert lvs.timeout_s == 3600 and budget_timeout(lvs, 300 * 60, 94 * 60 - 3600) > 3600  # pilot r1-24
+    assert budget_timeout(lvs, 18000, 17000) == 1000 and budget_timeout(lvs, 18000, 18500) == 1.0
+    assert budget_timeout(label, 18000, 0) == label.timeout_s
+
+
+def test_batch_runner_passes_the_pre_registered_flow_budget(monkeypatch):
+    from backend.explore import batch_runner
+
+    seen = {}
+
+    def fake(cmd, **k):
+        seen["cmd"] = cmd
+        return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+
+    monkeypatch.setattr(batch_runner.subprocess, "run", fake)
+    batch_runner.run_item({"key": "k", "design": "designs/mac8", "set": {}}, "gr_label", slim=False)
+    i = seen["cmd"].index("--flow-budget-min")
+    assert float(seen["cmd"][i + 1]) == 300

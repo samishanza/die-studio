@@ -21,7 +21,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from backend.flow.failures import classify
+from backend.flow.failures import FLOW_BUDGET_S, classify
 from backend.flow.knobs import validate
 
 REPO = Path(__file__).resolve().parents[2]
@@ -72,7 +72,8 @@ def prune(folder: str) -> None:
 
 def run_item(it: dict, until: str, executor: str = "docker", slim: bool = True) -> dict:
     """Run one checked item through `die run --json`; never raises for a flow failure."""
-    cmd = [sys.executable, "-m", "backend.cli", "run", it["design"], "--executor", executor, "--until", until, "--skip", "sim", "--json"]
+    cmd = [sys.executable, "-m", "backend.cli", "run", it["design"], "--executor", executor, "--until", until, "--skip", "sim", "--json",
+           "--flow-budget-min", str(FLOW_BUDGET_S / 60)]
     for k, v in it["set"].items():
         cmd += ["--set", f"{k}={v}"]
     print(f"== {it['key']}: {' '.join(cmd)}", flush=True)

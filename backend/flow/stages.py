@@ -48,6 +48,13 @@ ORFS_STAGES = [
 Parser = Callable[[Path, Run], list[Metric]]
 
 
+def budget_timeout(stage: Stage, budget_s: float, used_s: float) -> float:
+    """A stage's time limit under a whole-flow budget (Phase 1 pre-registration, section 3: only the flow budget can
+    time a run out). Each stage gets what is left; an optional stage keeps its own limit if that is shorter."""
+    left = max(budget_s - used_s, 1.0)
+    return min(stage.timeout_s, left) if stage.optional else left
+
+
 TCL_DIR = "/work/backend/flow/tcl"
 
 

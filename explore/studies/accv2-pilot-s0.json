@@ -48,7 +48,8 @@
     "code": null,
     "detail": ""
    },
-   "attempts": 1
+   "attempts": 1,
+   "history": []
   },
   {
    "key": "r1-1",
@@ -92,7 +93,8 @@
     "code": null,
     "detail": ""
    },
-   "attempts": 1
+   "attempts": 1,
+   "history": []
   },
   {
    "key": "r1-2",
@@ -136,7 +138,8 @@
     "code": null,
     "detail": ""
    },
-   "attempts": 1
+   "attempts": 1,
+   "history": []
   },
   {
    "key": "r1-3",
@@ -180,7 +183,8 @@
     "code": null,
     "detail": ""
    },
-   "attempts": 1
+   "attempts": 1,
+   "history": []
   },
   {
    "key": "r1-4",
@@ -224,7 +228,8 @@
     "code": null,
     "detail": ""
    },
-   "attempts": 1
+   "attempts": 1,
+   "history": []
   },
   {
    "key": "r1-5",
@@ -268,7 +273,8 @@
     "code": null,
     "detail": ""
    },
-   "attempts": 1
+   "attempts": 1,
+   "history": []
   },
   {
    "key": "r1-6",
@@ -296,19 +302,37 @@
     0.0907530456191219
    ],
    "github_run": null,
-   "run_id": "20261128T102108Z-v2_ws3x3_i4_p2-sky130",
-   "admitted": false,
-   "refusal": "stage_failed",
-   "objectives": null,
-   "setup_wns": null,
-   "flow_seconds": 14.768,
-   "slurm_job": "2033694",
-   "outcome": {
-    "kind": "refused",
-    "code": "stage_failed",
-    "detail": "floorplan: exit 2"
+   "run_id": "20261128T114114Z-v2_ws3x3_i4_p2-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "pj_per_op": 1.7191446494444442,
+    "ns_per_op": 0.2606111111111111,
+    "die_area_um2": 79611.4
    },
-   "attempts": 1
+   "setup_wns": 2.26061,
+   "flow_seconds": 150.121,
+   "slurm_job": "2033906",
+   "outcome": {
+    "kind": "admitted",
+    "code": null,
+    "detail": ""
+   },
+   "attempts": 2,
+   "history": [
+    {
+     "attempts": 1,
+     "run_id": "20261128T102108Z-v2_ws3x3_i4_p2-sky130",
+     "slurm_job": "2033694",
+     "outcome": {
+      "kind": "refused",
+      "code": "stage_failed",
+      "detail": "floorplan: exit 2"
+     },
+     "refusal": "stage_failed",
+     "reason": "Amendment 3: met3 cap needs MIN_CLK_ROUTING_LAYER=met2 (ODB-0137 setup error)"
+    }
+   ]
   },
   {
    "key": "r1-7",
@@ -352,7 +376,8 @@
     "code": null,
     "detail": ""
    },
-   "attempts": 1
+   "attempts": 1,
+   "history": []
   },
   {
    "key": "r1-8",
@@ -396,7 +421,8 @@
     "code": null,
     "detail": ""
    },
-   "attempts": 1
+   "attempts": 1,
+   "history": []
   },
   {
    "key": "r1-9",
@@ -424,19 +450,37 @@
     0.7290151170763094
    ],
    "github_run": null,
-   "run_id": "20261128T102203Z-v2_os3x3_i8_p1-sky130",
-   "admitted": false,
-   "refusal": "stage_failed",
-   "objectives": null,
-   "setup_wns": null,
-   "flow_seconds": 7.798,
-   "slurm_job": "2033694",
-   "outcome": {
-    "kind": "refused",
-    "code": "stage_failed",
-    "detail": "floorplan: exit 2"
+   "run_id": "20261128T114744Z-v2_os3x3_i8_p1-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "pj_per_op": 2.2770210477777777,
+    "ns_per_op": 0.5265555555555556,
+    "die_area_um2": 73696.0
    },
-   "attempts": 1
+   "setup_wns": 4.2292,
+   "flow_seconds": 406.524,
+   "slurm_job": "2033906",
+   "outcome": {
+    "kind": "admitted",
+    "code": null,
+    "detail": ""
+   },
+   "attempts": 2,
+   "history": [
+    {
+     "attempts": 1,
+     "run_id": "20261128T102203Z-v2_os3x3_i8_p1-sky130",
+     "slurm_job": "2033694",
+     "outcome": {
+      "kind": "refused",
+      "code": "stage_failed",
+      "detail": "floorplan: exit 2"
+     },
+     "refusal": "stage_failed",
+     "reason": "Amendment 3: met3 cap needs MIN_CLK_ROUTING_LAYER=met2 (ODB-0137 setup error)"
+    }
+   ]
   },
   {
    "key": "r1-10",
@@ -480,7 +524,8 @@
     "code": null,
     "detail": ""
    },
-   "attempts": 1
+   "attempts": 1,
+   "history": []
   },
   {
    "key": "r1-11",
@@ -524,7 +569,8 @@
     "code": null,
     "detail": ""
    },
-   "attempts": 1
+   "attempts": 1,
+   "history": []
   },
   {
    "key": "r1-12",
@@ -568,7 +614,8 @@
     "code": null,
     "detail": ""
    },
-   "attempts": 1
+   "attempts": 1,
+   "history": []
   },
   {
    "key": "r1-13",
@@ -596,19 +643,37 @@
     0.24167571409434496
    ],
    "github_run": null,
-   "run_id": "20261128T102408Z-v2_os2x2_i4_p1-sky130",
-   "admitted": false,
-   "refusal": "stage_failed",
-   "objectives": null,
-   "setup_wns": null,
-   "flow_seconds": 16.782,
-   "slurm_job": "2033694",
-   "outcome": {
-    "kind": "refused",
-    "code": "stage_failed",
-    "detail": "floorplan: exit 2"
+   "run_id": "20261128T114918Z-v2_os2x2_i4_p1-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "pj_per_op": 0.870480675,
+    "ns_per_op": 0.8235,
+    "die_area_um2": 8885.89
    },
-   "attempts": 1
+   "setup_wns": 2.31846,
+   "flow_seconds": 188.43100000000004,
+   "slurm_job": "2033906",
+   "outcome": {
+    "kind": "admitted",
+    "code": null,
+    "detail": ""
+   },
+   "attempts": 2,
+   "history": [
+    {
+     "attempts": 1,
+     "run_id": "20261128T102408Z-v2_os2x2_i4_p1-sky130",
+     "slurm_job": "2033694",
+     "outcome": {
+      "kind": "refused",
+      "code": "stage_failed",
+      "detail": "floorplan: exit 2"
+     },
+     "refusal": "stage_failed",
+     "reason": "Amendment 3: met3 cap needs MIN_CLK_ROUTING_LAYER=met2 (ODB-0137 setup error)"
+    }
+   ]
   },
   {
    "key": "r1-14",
@@ -652,7 +717,8 @@
     "code": null,
     "detail": ""
    },
-   "attempts": 1
+   "attempts": 1,
+   "history": []
   },
   {
    "key": "r1-15",
@@ -696,7 +762,8 @@
     "code": null,
     "detail": ""
    },
-   "attempts": 1
+   "attempts": 1,
+   "history": []
   },
   {
    "key": "r1-16",
@@ -740,7 +807,8 @@
     "code": null,
     "detail": ""
    },
-   "attempts": 1
+   "attempts": 1,
+   "history": []
   },
   {
    "key": "r1-17",
@@ -784,7 +852,8 @@
     "code": null,
     "detail": ""
    },
-   "attempts": 1
+   "attempts": 1,
+   "history": []
   },
   {
    "key": "r1-18",
@@ -828,7 +897,8 @@
     "code": "timing_violated",
     "detail": "timing.setup.ws = -0.385 ns"
    },
-   "attempts": 1
+   "attempts": 1,
+   "history": []
   },
   {
    "key": "r1-19",
@@ -872,7 +942,8 @@
     "code": null,
     "detail": ""
    },
-   "attempts": 1
+   "attempts": 1,
+   "history": []
   },
   {
    "key": "r1-20",
@@ -916,7 +987,8 @@
     "code": null,
     "detail": ""
    },
-   "attempts": 1
+   "attempts": 1,
+   "history": []
   },
   {
    "key": "r1-21",
@@ -944,19 +1016,33 @@
     0.7726492012253886
    ],
    "github_run": null,
-   "run_id": "20261128T103009Z-v2_ws4x4_i8_p1-sky130",
+   "run_id": "20261128T114918Z-v2_ws4x4_i8_p1-sky130",
    "admitted": false,
    "refusal": "stage_failed",
    "objectives": null,
    "setup_wns": null,
-   "flow_seconds": 19.281999999999996,
-   "slurm_job": "2033694",
+   "flow_seconds": 175.166,
+   "slurm_job": "2033906",
    "outcome": {
     "kind": "refused",
     "code": "stage_failed",
-    "detail": "floorplan: exit 2"
+    "detail": "cts: exit 2"
    },
-   "attempts": 1
+   "attempts": 2,
+   "history": [
+    {
+     "attempts": 1,
+     "run_id": "20261128T103009Z-v2_ws4x4_i8_p1-sky130",
+     "slurm_job": "2033694",
+     "outcome": {
+      "kind": "refused",
+      "code": "stage_failed",
+      "detail": "floorplan: exit 2"
+     },
+     "refusal": "stage_failed",
+     "reason": "Amendment 3: met3 cap needs MIN_CLK_ROUTING_LAYER=met2 (ODB-0137 setup error)"
+    }
+   ]
   },
   {
    "key": "r1-22",
@@ -1000,7 +1086,8 @@
     "code": null,
     "detail": ""
    },
-   "attempts": 1
+   "attempts": 1,
+   "history": []
   },
   {
    "key": "r1-23",
@@ -1028,19 +1115,37 @@
     0.3950917083579676
    ],
    "github_run": null,
-   "run_id": "20261128T103341Z-v2_ws2x2_i8_p0-sky130",
-   "admitted": false,
-   "refusal": "stage_failed",
-   "objectives": null,
-   "setup_wns": null,
-   "flow_seconds": 11.408,
-   "slurm_job": "2033694",
-   "outcome": {
-    "kind": "refused",
-    "code": "stage_failed",
-    "detail": "floorplan: exit 2"
+   "run_id": "20261128T115047Z-v2_ws2x2_i8_p0-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "pj_per_op": 1.8826886325,
+    "ns_per_op": 0.773375,
+    "die_area_um2": 59311.7
    },
-   "attempts": 1
+   "setup_wns": 0.910342,
+   "flow_seconds": 151.33399999999997,
+   "slurm_job": "2033906",
+   "outcome": {
+    "kind": "admitted",
+    "code": null,
+    "detail": ""
+   },
+   "attempts": 2,
+   "history": [
+    {
+     "attempts": 1,
+     "run_id": "20261128T103341Z-v2_ws2x2_i8_p0-sky130",
+     "slurm_job": "2033694",
+     "outcome": {
+      "kind": "refused",
+      "code": "stage_failed",
+      "detail": "floorplan: exit 2"
+     },
+     "refusal": "stage_failed",
+     "reason": "Amendment 3: met3 cap needs MIN_CLK_ROUTING_LAYER=met2 (ODB-0137 setup error)"
+    }
+   ]
   },
   {
    "key": "r1-24",
@@ -1068,19 +1173,33 @@
     0.8688542943473193
    ],
    "github_run": null,
-   "run_id": "20261128T103411Z-v2_ws6x6_i8_p2-sky130",
+   "run_id": "20261128T135445Z-v2_ws6x6_i8_p2-sky130",
    "admitted": false,
-   "refusal": "stage_failed",
+   "refusal": "budget",
    "objectives": null,
-   "setup_wns": null,
-   "flow_seconds": 33.926,
-   "slurm_job": "2033694",
+   "setup_wns": 6.19583,
+   "flow_seconds": 5630.905000000001,
+   "slurm_job": "2034069",
    "outcome": {
     "kind": "refused",
-    "code": "stage_failed",
-    "detail": "floorplan: exit 2"
+    "code": "budget",
+    "detail": "stage lvs timed out"
    },
-   "attempts": 1
+   "attempts": 3,
+   "history": [
+    {
+     "attempts": 1,
+     "run_id": "20261128T103411Z-v2_ws6x6_i8_p2-sky130",
+     "slurm_job": "2033694",
+     "outcome": {
+      "kind": "refused",
+      "code": "stage_failed",
+      "detail": "floorplan: exit 2"
+     },
+     "refusal": "stage_failed",
+     "reason": "Amendment 3: met3 cap needs MIN_CLK_ROUTING_LAYER=met2 (ODB-0137 setup error)"
+    }
+   ]
   },
   {
    "key": "r1-25",
@@ -1124,7 +1243,8 @@
     "code": null,
     "detail": ""
    },
-   "attempts": 1
+   "attempts": 1,
+   "history": []
   },
   {
    "key": "r1-26",
@@ -1168,7 +1288,8 @@
     "code": null,
     "detail": ""
    },
-   "attempts": 1
+   "attempts": 1,
+   "history": []
   },
   {
    "key": "r1-27",
@@ -1212,7 +1333,8 @@
     "code": null,
     "detail": ""
    },
-   "attempts": 1
+   "attempts": 1,
+   "history": []
   },
   {
    "key": "r1-28",
@@ -1256,7 +1378,8 @@
     "code": null,
     "detail": ""
    },
-   "attempts": 1
+   "attempts": 1,
+   "history": []
   },
   {
    "key": "r1-29",
@@ -1300,7 +1423,8 @@
     "code": null,
     "detail": ""
    },
-   "attempts": 1
+   "attempts": 1,
+   "history": []
   },
   {
    "key": "r1-30",
@@ -1344,7 +1468,8 @@
     "code": null,
     "detail": ""
    },
-   "attempts": 1
+   "attempts": 1,
+   "history": []
   },
   {
    "key": "r1-31",
@@ -1372,19 +1497,37 @@
     0.7676522699834736
    ],
    "github_run": null,
-   "run_id": "20261128T105802Z-v2_os6x6_i8_p2-sky130",
-   "admitted": false,
-   "refusal": "stage_failed",
-   "objectives": null,
-   "setup_wns": null,
-   "flow_seconds": 33.487,
-   "slurm_job": "2033694",
-   "outcome": {
-    "kind": "refused",
-    "code": "stage_failed",
-    "detail": "floorplan: exit 2"
+   "run_id": "20261128T115043Z-v2_os6x6_i8_p2-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "pj_per_op": 3.3231372875,
+    "ns_per_op": 0.09754166666666667,
+    "die_area_um2": 312420.0
    },
-   "attempts": 1
+   "setup_wns": 2.55435,
+   "flow_seconds": 3217.803,
+   "slurm_job": "2033906",
+   "outcome": {
+    "kind": "admitted",
+    "code": null,
+    "detail": ""
+   },
+   "attempts": 2,
+   "history": [
+    {
+     "attempts": 1,
+     "run_id": "20261128T105802Z-v2_os6x6_i8_p2-sky130",
+     "slurm_job": "2033694",
+     "outcome": {
+      "kind": "refused",
+      "code": "stage_failed",
+      "detail": "floorplan: exit 2"
+     },
+     "refusal": "stage_failed",
+     "reason": "Amendment 3: met3 cap needs MIN_CLK_ROUTING_LAYER=met2 (ODB-0137 setup error)"
+    }
+   ]
   },
   {
    "key": "r1-32",
@@ -1428,7 +1571,8 @@
     "code": null,
     "detail": ""
    },
-   "attempts": 1
+   "attempts": 1,
+   "history": []
   },
   {
    "key": "r1-33",
@@ -1472,7 +1616,8 @@
     "code": null,
     "detail": ""
    },
-   "attempts": 1
+   "attempts": 1,
+   "history": []
   },
   {
    "key": "r1-34",
@@ -1516,7 +1661,8 @@
     "code": null,
     "detail": ""
    },
-   "attempts": 1
+   "attempts": 1,
+   "history": []
   },
   {
    "key": "r1-35",
@@ -1560,7 +1706,8 @@
     "code": null,
     "detail": ""
    },
-   "attempts": 1
+   "attempts": 1,
+   "history": []
   },
   {
    "key": "r1-36",
@@ -1588,19 +1735,37 @@
     0.512173657837735
    ],
    "github_run": null,
-   "run_id": "20261128T105836Z-v2_ws4x4_i4_p2-sky130",
-   "admitted": false,
-   "refusal": "stage_failed",
-   "objectives": null,
-   "setup_wns": null,
-   "flow_seconds": 21.442999999999998,
-   "slurm_job": "2033694",
-   "outcome": {
-    "kind": "refused",
-    "code": "stage_failed",
-    "detail": "floorplan: exit 2"
+   "run_id": "20261128T115247Z-v2_ws4x4_i4_p2-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "pj_per_op": 1.7868114603124998,
+    "ns_per_op": 0.18584375,
+    "die_area_um2": 88420.0
    },
-   "attempts": 1
+   "setup_wns": 2.96854,
+   "flow_seconds": 460.0660000000001,
+   "slurm_job": "2033906",
+   "outcome": {
+    "kind": "admitted",
+    "code": null,
+    "detail": ""
+   },
+   "attempts": 2,
+   "history": [
+    {
+     "attempts": 1,
+     "run_id": "20261128T105836Z-v2_ws4x4_i4_p2-sky130",
+     "slurm_job": "2033694",
+     "outcome": {
+      "kind": "refused",
+      "code": "stage_failed",
+      "detail": "floorplan: exit 2"
+     },
+     "refusal": "stage_failed",
+     "reason": "Amendment 3: met3 cap needs MIN_CLK_ROUTING_LAYER=met2 (ODB-0137 setup error)"
+    }
+   ]
   },
   {
    "key": "r1-37",
@@ -1628,19 +1793,37 @@
     0.7129936309379207
    ],
    "github_run": null,
-   "run_id": "20261128T105903Z-v2_ws2x2_i8_p2-sky130",
-   "admitted": false,
-   "refusal": "stage_failed",
-   "objectives": null,
-   "setup_wns": null,
-   "flow_seconds": 18.082,
-   "slurm_job": "2033694",
-   "outcome": {
-    "kind": "refused",
-    "code": "stage_failed",
-    "detail": "floorplan: exit 2"
+   "run_id": "20261128T115247Z-v2_ws2x2_i8_p2-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "pj_per_op": 3.76915255,
+    "ns_per_op": 0.97375,
+    "die_area_um2": 72544.0
    },
-   "attempts": 1
+   "setup_wns": 3.36666,
+   "flow_seconds": 278.937,
+   "slurm_job": "2033906",
+   "outcome": {
+    "kind": "admitted",
+    "code": null,
+    "detail": ""
+   },
+   "attempts": 2,
+   "history": [
+    {
+     "attempts": 1,
+     "run_id": "20261128T105903Z-v2_ws2x2_i8_p2-sky130",
+     "slurm_job": "2033694",
+     "outcome": {
+      "kind": "refused",
+      "code": "stage_failed",
+      "detail": "floorplan: exit 2"
+     },
+     "refusal": "stage_failed",
+     "reason": "Amendment 3: met3 cap needs MIN_CLK_ROUTING_LAYER=met2 (ODB-0137 setup error)"
+    }
+   ]
   },
   {
    "key": "r1-38",
@@ -1684,7 +1867,8 @@
     "code": null,
     "detail": ""
    },
-   "attempts": 1
+   "attempts": 1,
+   "history": []
   },
   {
    "key": "r1-39",
@@ -1728,7 +1912,8 @@
     "code": null,
     "detail": ""
    },
-   "attempts": 1
+   "attempts": 1,
+   "history": []
   },
   {
    "key": "r1-40",
@@ -1756,19 +1941,37 @@
     0.9755329784268204
    ],
    "github_run": null,
-   "run_id": "20261128T110003Z-v2_os6x6_i4_p0-sky130",
+   "run_id": "20261128T115344Z-v2_os6x6_i4_p0-sky130",
    "admitted": false,
-   "refusal": "stage_failed",
-   "objectives": null,
-   "setup_wns": null,
-   "flow_seconds": 14.923,
-   "slurm_job": "2033694",
+   "refusal": "timing_violated",
+   "objectives": {
+    "pj_per_op": 0.9568715138888889,
+    "ns_per_op": 0.044305555555555556,
+    "die_area_um2": 286974.0
+   },
+   "setup_wns": -0.015882,
+   "flow_seconds": 946.657,
+   "slurm_job": "2033906",
    "outcome": {
     "kind": "refused",
-    "code": "stage_failed",
-    "detail": "floorplan: exit 2"
+    "code": "timing_violated",
+    "detail": "timing.setup.ws = -0.016 ns"
    },
-   "attempts": 1
+   "attempts": 2,
+   "history": [
+    {
+     "attempts": 1,
+     "run_id": "20261128T110003Z-v2_os6x6_i4_p0-sky130",
+     "slurm_job": "2033694",
+     "outcome": {
+      "kind": "refused",
+      "code": "stage_failed",
+      "detail": "floorplan: exit 2"
+     },
+     "refusal": "stage_failed",
+     "reason": "Amendment 3: met3 cap needs MIN_CLK_ROUTING_LAYER=met2 (ODB-0137 setup error)"
+    }
+   ]
   },
   {
    "key": "r1-41",
@@ -1796,19 +1999,37 @@
     0.3527434156964051
    ],
    "github_run": null,
-   "run_id": "20261128T110003Z-v2_ws2x2_i4_p0-sky130",
-   "admitted": false,
-   "refusal": "stage_failed",
-   "objectives": null,
-   "setup_wns": null,
-   "flow_seconds": 5.543,
-   "slurm_job": "2033694",
-   "outcome": {
-    "kind": "refused",
-    "code": "stage_failed",
-    "detail": "floorplan: exit 2"
+   "run_id": "20261128T115452Z-v2_ws2x2_i4_p0-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "pj_per_op": 0.71212383025,
+    "ns_per_op": 1.201625,
+    "die_area_um2": 8436.42
    },
-   "attempts": 1
+   "setup_wns": 4.69771,
+   "flow_seconds": 135.303,
+   "slurm_job": "2033906",
+   "outcome": {
+    "kind": "admitted",
+    "code": null,
+    "detail": ""
+   },
+   "attempts": 2,
+   "history": [
+    {
+     "attempts": 1,
+     "run_id": "20261128T110003Z-v2_ws2x2_i4_p0-sky130",
+     "slurm_job": "2033694",
+     "outcome": {
+      "kind": "refused",
+      "code": "stage_failed",
+      "detail": "floorplan: exit 2"
+     },
+     "refusal": "stage_failed",
+     "reason": "Amendment 3: met3 cap needs MIN_CLK_ROUTING_LAYER=met2 (ODB-0137 setup error)"
+    }
+   ]
   },
   {
    "key": "r1-42",
@@ -1852,7 +2073,8 @@
     "code": null,
     "detail": ""
    },
-   "attempts": 1
+   "attempts": 1,
+   "history": []
   },
   {
    "key": "r1-43",
@@ -1896,7 +2118,8 @@
     "code": null,
     "detail": ""
    },
-   "attempts": 1
+   "attempts": 1,
+   "history": []
   },
   {
    "key": "r1-44",
@@ -1924,19 +2147,37 @@
     0.32292080366397835
    ],
    "github_run": null,
-   "run_id": "20261128T110033Z-v2_ws4x4_i4_p1-sky130",
-   "admitted": false,
-   "refusal": "stage_failed",
-   "objectives": null,
-   "setup_wns": null,
-   "flow_seconds": 6.3919999999999995,
-   "slurm_job": "2033694",
-   "outcome": {
-    "kind": "refused",
-    "code": "stage_failed",
-    "detail": "floorplan: exit 2"
+   "run_id": "20261128T115446Z-v2_ws4x4_i4_p1-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "pj_per_op": 1.0928725815625,
+    "ns_per_op": 0.13815625,
+    "die_area_um2": 35126.3
    },
-   "attempts": 1
+   "setup_wns": 0.75763,
+   "flow_seconds": 298.5540000000001,
+   "slurm_job": "2033906",
+   "outcome": {
+    "kind": "admitted",
+    "code": null,
+    "detail": ""
+   },
+   "attempts": 2,
+   "history": [
+    {
+     "attempts": 1,
+     "run_id": "20261128T110033Z-v2_ws4x4_i4_p1-sky130",
+     "slurm_job": "2033694",
+     "outcome": {
+      "kind": "refused",
+      "code": "stage_failed",
+      "detail": "floorplan: exit 2"
+     },
+     "refusal": "stage_failed",
+     "reason": "Amendment 3: met3 cap needs MIN_CLK_ROUTING_LAYER=met2 (ODB-0137 setup error)"
+    }
+   ]
   },
   {
    "key": "r1-45",
@@ -1980,7 +2221,8 @@
     "code": null,
     "detail": ""
    },
-   "attempts": 1
+   "attempts": 1,
+   "history": []
   },
   {
    "key": "r1-46",
@@ -2008,19 +2250,37 @@
     0.7775441238817054
    ],
    "github_run": null,
-   "run_id": "20261128T110134Z-v2_os6x6_i8_p2-sky130",
-   "admitted": false,
-   "refusal": "stage_failed",
-   "objectives": null,
-   "setup_wns": null,
-   "flow_seconds": 30.183,
-   "slurm_job": "2033694",
-   "outcome": {
-    "kind": "refused",
-    "code": "stage_failed",
-    "detail": "floorplan: exit 2"
+   "run_id": "20261128T115719Z-v2_os6x6_i8_p2-sky130",
+   "admitted": true,
+   "refusal": null,
+   "objectives": {
+    "pj_per_op": 3.5158710416666668,
+    "ns_per_op": 0.11804166666666667,
+    "die_area_um2": 547674.0
    },
-   "attempts": 1
+   "setup_wns": 3.89358,
+   "flow_seconds": 5394.157000000001,
+   "slurm_job": "2033906",
+   "outcome": {
+    "kind": "admitted",
+    "code": null,
+    "detail": ""
+   },
+   "attempts": 2,
+   "history": [
+    {
+     "attempts": 1,
+     "run_id": "20261128T110134Z-v2_os6x6_i8_p2-sky130",
+     "slurm_job": "2033694",
+     "outcome": {
+      "kind": "refused",
+      "code": "stage_failed",
+      "detail": "floorplan: exit 2"
+     },
+     "refusal": "stage_failed",
+     "reason": "Amendment 3: met3 cap needs MIN_CLK_ROUTING_LAYER=met2 (ODB-0137 setup error)"
+    }
+   ]
   },
   {
    "key": "r1-47",
@@ -2064,7 +2324,8 @@
     "code": null,
     "detail": ""
    },
-   "attempts": 1
+   "attempts": 1,
+   "history": []
   }
  ],
  "rounds": [
@@ -2128,6 +2389,50 @@
    "minutes": 90,
    "cpu_minutes": 1687.1,
    "wall_minutes": 40.5,
+   "infra": []
+  },
+  {
+   "round": 1,
+   "slurm_job": "2033906",
+   "tag": "accv2-pilot-s0-r1-fix1-a2",
+   "commit": "4c4a8b3b3daa3f45b99f4a967f0c514d390794cb",
+   "status": "done",
+   "keys": [
+    "r1-6",
+    "r1-9",
+    "r1-13",
+    "r1-21",
+    "r1-23",
+    "r1-24",
+    "r1-31",
+    "r1-36",
+    "r1-37",
+    "r1-40",
+    "r1-41",
+    "r1-44",
+    "r1-46"
+   ],
+   "venue": "farmshare",
+   "minutes": 90,
+   "cpu_minutes": 1153.3,
+   "wall_minutes": 90.3,
+   "infra": [
+    "r1-24"
+   ]
+  },
+  {
+   "round": 1,
+   "slurm_job": "2034069",
+   "tag": "accv2-pilot-s0-r1-fix1-a3",
+   "commit": "4c4a8b3b3daa3f45b99f4a967f0c514d390794cb",
+   "status": "done",
+   "keys": [
+    "r1-24"
+   ],
+   "venue": "farmshare",
+   "minutes": 330,
+   "cpu_minutes": 376.3,
+   "wall_minutes": 94.1,
    "infra": []
   }
  ],

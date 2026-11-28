@@ -184,3 +184,14 @@ runs are unaffected. Section 1 stands: the variable still means "highest metal l
 (`die explore-rerun`, tags `...-fix1`); their failed first attempts stay in each evaluation's `history`. The pilot's
 refusal table (section 2) is computed on the re-run results. The first attempts are reported, labelled as the setup
 error, and never counted as refusals.
+
+### Amendment 4 (2026-11-28, during the pilot, before any study round)
+
+**What the pilot found.** Pilot point r1-24 (6x6, weight-stationary, INT8, 2 pipeline stages, met3) was refused
+`budget` after 94 minutes of flow: KLayout LVS hit the flow runner's fixed per-stage limit of 60 minutes. Section 3
+defines the budget as 300 minutes for the whole flow; a fixed per-stage limit is not part of it, so this refusal was
+an implementation error, not the pre-registered rule.
+
+**Fix.** Batch evaluations now run `die run --flow-budget-min 300`: each stage's limit is whatever is left of the 300
+minutes (optional label stages keep their own shorter limit and never refuse a point). r1-24 is re-run at the same
+position (tag `...-fix2`); its earlier attempts stay in `history`. No other pilot point reached a per-stage limit.
