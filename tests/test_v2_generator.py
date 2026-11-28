@@ -134,3 +134,10 @@ def test_accv2_objectives():
     f = SPACES["accv2"].evaluate({"power.total": 2e-3, "design.die.area": 1e4}, {"ARRAY": 4}, 5.0)
     # 2 mW x 5 ns = 10 pJ per cycle over 32 operations
     assert f == {"pj_per_op": pytest.approx(10 / 32), "ns_per_op": 5 / 32, "die_area_um2": 1e4}
+
+
+def test_reference_point_rounds_up_to_two_significant_figures():
+    from backend.explore.pilot_report import round_up_2sf
+
+    for x, want in [(1.234, 1.3), (0.00123, 0.0013), (1200, 1200), (12001, 13000), (0.99, 0.99)]:
+        assert round_up_2sf(x) == pytest.approx(want)
