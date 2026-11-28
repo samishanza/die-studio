@@ -23,7 +23,7 @@ The work needs about 23,000 two-core-minute equivalents (table below). The quest
 
 | option | cost for this plan | status |
 |---|---|---|
-| **Stanford FarmShare** (Slurm array jobs running the pinned image under Apptainer) | $0 | recommended; three checks pending (below) |
+| **Stanford FarmShare** (Slurm array jobs running the pinned image under Apptainer) | $0 | **chosen**; checks passed 2026-11-27 (below) |
 | AWS spot VM as a self-hosted Actions runner (8 vCPU, four 2-thread jobs) | about $12 plus disk *(review)* | fallback; needs your spend approval |
 | GitHub-hosted runners, paid | about $132 at $0.006/min *(review)* | fallback |
 | Public repository, hosted runners | $0 compute; storage still billed | your call only; not planned |
@@ -32,9 +32,16 @@ The work needs about 23,000 two-core-minute equivalents (table below). The quest
 **FarmShare, checked in its public docs:** intended for "coursework and unsponsored research" (this project is
 unsponsored; sponsored research is excluded); Apptainer is a module and `apptainer pull` from Docker Hub is supported;
 home quota 50 GB; scratch at `/scratch/users/$USER`, files untouched for 90 days are purged, quota not stated.
-**Not stated in the docs, so to be checked on a login node:** per-user Slurm limits (the review quotes 128 running jobs
-and 256 CPUs), the normal partition's maximum wall time (default 2 hours; a `long` QoS exists), and whether compute
-nodes have outbound internet. The image is pulled once on a login node into a SIF file.
+**Checked on a login node (2026-11-27, `rice-02`):**
+- QoS `normal`: 128 running jobs, 512 CPUs (and 1 GPU) per user, 1,024 submitted jobs; partition `normal` wall limit
+  2 days (20+ nodes, 64+ cores, ~190 GB each). QoS `long`: 7 days, 128 CPUs. `dev`: 8 hours, 8 CPUs.
+- Apptainer 1.4.4 (`module load apptainer` in a login shell).
+- Compute nodes have outbound internet: from a `normal` job on `wheat-08`, GitHub answered HTTP 200 and the Docker Hub
+  registry 401 (the normal unauthenticated reply).
+- Scratch `/scratch/users`: 111 TB shared, 24 TB free; home 195 TB shared, per-user 50 GB per the docs.
+- Consequence: an 8x8 INT16 run fits the 2-day wall limit easily, and one study round (6 points) or a whole seed
+  batch can run at once; the binding limit is our own scheduling, not FarmShare's.
+- Test pull of the pinned image into a SIF: passed (Handoffs, revision 3).
 
 **Pattern:** a Slurm array job per study round, one task per point, each running `die run` inside the SIF with
 `NUM_CORES=2`, writing the same run folders and manifests as the Actions batch runner; a small sync step copies slim
@@ -48,10 +55,8 @@ kept indefinitely in the repo or a dataset store; on FarmShare, full run folders
 
 ## Decisions needed
 
-1. **FarmShare checks** (on a login node, a few minutes): `sacctmgr show qos format=name,maxwall,maxjobspu,maxtrespu`;
-   `module load apptainer && apptainer --version`; a test `apptainer pull` of the pinned image into scratch; and
-   `curl -sI https://github.com` from an interactive compute job. I cannot log in for you (SUNet and Duo). If any check
-   fails, the fallback is the AWS spot runner, which needs your spend approval.
+1. ~~FarmShare checks~~ done 2026-11-27 (Compute venue). Access is through an SSH session the user opens (SUNet and
+   Duo); the agent reuses it via SSH connection sharing and never handles credentials.
 2. **New dependencies** (main session only, licences recorded first): BoTorch v0.18.1 (MIT, checked) with PyTorch;
    scikit-learn; Playwright (dev, using the installed Chrome); TanStack Router, Table and Virtual, cmdk, Zod (frontend).
 3. **Space size.** Section 1 of the Phase 1 pre-registration is still the reduced space C (sizes to 6x6, INT4/INT8).
@@ -191,3 +196,14 @@ hash, batch and Slurm recovery from a failed or pre-empted run.
 - Compute: FarmShare recommended ($0; Apptainer available; unsponsored research allowed per its docs); Slurm limits,
   wall time and compute-node internet to be checked on a login node. AWS spot runner as fallback.
 - Next: user runs the FarmShare checks (or approves the AWS fallback) and approves the dependencies; then Phase 5a.
+
+### Phase 0, revision 3 (2026-11-27): FarmShare confirmed
+- Limits measured on a login node: 128 jobs / 512 CPUs per user on `normal`, 2-day wall limit, Apptainer 1.4.4,
+  compute nodes reach GitHub and Docker Hub. FarmShare is the compute venue; the AWS fallback is not needed.
+- Pinned image pulled by digest into `/scratch/users/$USER/die-studio/sif/orfs-b7be8a1b.sif` (1.5 GB, 13 min in a
+  4-core `normal` job). Inside it: the image's Docker PATH carries over; `openroad` and `yosys` are on PATH after
+  `source /OpenROAD-flow-scripts/env.sh` (Yosys 0.68+post; `openroad -version` prints "unknown", as in Docker);
+  KLayout is the Python package under `/opt/orfs-python`. Slurm batch scripts must be `#!/bin/bash -l` for
+  `module load apptainer`. Equivalence with the Actions runner is shown in 5a by one design run on both with
+  identical manifests.
+- Next: dependency approval, then Phase 5a (Slurm/Apptainer executor first).
