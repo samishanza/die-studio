@@ -207,3 +207,25 @@ hash, batch and Slurm recovery from a failed or pre-empted run.
   `module load apptainer`. Equivalence with the Actions runner is shown in 5a by one design run on both with
   identical manifests.
 - Next: dependency approval, then Phase 5a (Slurm/Apptainer executor first).
+
+### Phase 5a (2026-11-27): FarmShare executor validated on mac8
+- Built: `ApptainerExecutor`; `backend/flow/slurm.py` (code sync, venv, one array job per batch, `sacct` accounting,
+  slim fetch) and `die fs-run`; `die run --json` events; `batch_runner` per item (Slurm task) or whole batch (Actions);
+  failure taxonomy `backend/flow/failures.py` (admitted / refused / infra; infra re-run at the same point up to 3
+  times, never counted, never in the budget or the proposer); `place_def` and `gr_label` stages (optional) writing
+  the `3_place` DEF and maps and the GR label grids after `5_1_grt`; slim records (`slim/`: gzipped final
+  DEF/V/SPEF and `3_place.def`, `features.npz` of tool maps); studies take `--venue farmshare` and resume a
+  submitted round from its Slurm job; `backend/flow/compare_runs.py`. 17 new tests.
+- **Equivalence:** mac8 at default settings, 2 CPUs, on FarmShare twice (job 2033097, nodes wheat-01 and barley-02)
+  against Actions run 45936362054: all 389 shared metrics identical in all three pairs, same gate verdict (admitted),
+  `6_final.def` byte-identical apart from its date line, `features.npz` identical across the two FarmShare runs.
+  Wall time differs by node (3.9 vs 17.8 min for the same run), so cost is reported in CPU-minutes from `sacct`.
+- **Label export:** the post-`5_1_grt` grid equals the `6_final.odb` Routing map exactly (closes the question in the
+  code-read note). The first export dumped one cached map seven times; fixed with `gui::set_heatmap Routing rebuild`
+  (`docs/solutions/2026-11-27-heatmap-settings-need-rebuild.md`). Usage/Capacity dumps are normalised to their own
+  maximum, so overflow is defined from the exact congestion ratios (Phase 3 pre-registration, Amendment 2).
+- Scheduling: a 330-minute task limit waited behind other users (backfill estimate +5 h); 60 minutes started at
+  once. Studies keep 330 (the pre-registered 300-minute budget); a task killed by its limit is `job_timeout` (infra).
+- **Not done in 5a:** the runtime-knob pilot. With free compute the knobs matter less (mac8 route was 148 s of about
+  230 s); it moves to the start of the Phase 1 pilot, where it costs one extra small batch.
+- Next: Phase 1 pilot (48 random points, seed 0) on FarmShare, and Phase 6a in parallel.

@@ -17,6 +17,9 @@ foreach dir {All Horizontal Vertical} {
     step routing_${dir}_${type} {
       gui::set_heatmap Routing Direction $dir
       gui::set_heatmap Routing Type $type
+      # The map is built once and cached; settings alone do not repopulate it (web/src/guiDispatch.cpp,
+      # Gui::setHeatMapSetting at OpenROAD 93e80ffb). Without this every dump repeats the first map.
+      gui::set_heatmap Routing rebuild
       gui::dump_heatmap Routing $out/routing_${dir}_${type}.csv
     }
   }

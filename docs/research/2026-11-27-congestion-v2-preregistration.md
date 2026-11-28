@@ -109,3 +109,17 @@ NRMSE, SSIM. SKY130 numbers are never compared numerically with CircuitNet or ot
 **CircuitNet.** Code BSD-3-Clause; the dataset has no stated licence and its labels come from another tool (Innovus
 global routing) at other nodes, so it is not used for pre-training. Used only, if its licence allows, as a
 reproduction check that our U-Net and FCN implementations approach its published FCN baseline on its own data.
+
+### Amendment 2 (2026-11-27, before any Phase 3 data; found while validating the label export on one mac8 run)
+
+**Why.** The label stage (`backend/flow/tcl/gr_label.tcl`) dumps the grt "Routing" heatmap per direction and type.
+Reading the pinned source (`grt/src/heatMap.cpp`, `RoutingCongestionDataSource::correctMapScale`) shows that for
+Type Usage and Type Capacity the dumped values are rescaled to 100 x value / (that map's maximum), and the maximum is
+not written out; only Type Congestion is an exact ratio (usage / capacity x 100). So absolute usage, capacity and
+track overflow cannot be read from the dumps.
+
+**Change.** The overflow channels in Amendment 1 are defined as **relative overflow** per direction,
+max(0, congestion - 100) / 100, computed from the exact H and V congestion maps. The Usage and Capacity dumps are kept
+only as relative maps (each scaled to its own maximum), never as track counts. The primary GR label (max of H and V
+congestion) is unchanged; on the validation run it equals the old `6_final.odb` Routing map bit for bit, and equals
+max(H, V) of the per-direction dumps exactly.

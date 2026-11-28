@@ -45,6 +45,7 @@ def test_label_scripts_load_the_right_stage_and_name_real_settings():
     gr = (tcl / "gr_label.tcl").read_text()
     for word in ("Direction", "Type", "All", "Horizontal", "Vertical", "Congestion", "Usage", "Capacity"):
         assert word in gr
+    assert "gui::set_heatmap Routing rebuild" in gr  # cached map: without it every dump is the first map
 
 
 # --- failure taxonomy -----------------------------------------------------------------------------------------------
@@ -254,3 +255,21 @@ def test_infrastructure_failures_never_enter_the_record():
     st.evaluations = [Evaluation("a", 1, {}, [0.5] * 5, outcome={"kind": "infra", "code": "node_lost"}),
                       Evaluation("b", 1, {}, [0.5] * 5, outcome={"kind": "refused", "code": "timing_violated"})]
     assert [e.key for e in st.counted] == ["b"] and len(st.hv_curve()) == 1
+
+
+def test_compare_runs_ignores_runtime_metrics_and_finds_differences():
+    from backend.flow.compare_runs import compare
+    from backend.model.metric import Fidelity, Metric
+    from backend.store.run import Manifest, StageRecord
+
+    def man(area, runtime):
+        ms = [Metric(name="design.die.area", value=area, unit="um^2", fidelity=Fidelity.SIGNOFF_TOOL, source="t",
+                     stage="finish"),
+              Metric(name="finish.runtime", value=runtime, unit="s", fidelity=Fidelity.SIGNOFF_TOOL, source="t",
+                     stage="finish")]
+        return Manifest(run_id="r", design="d", pdk="p", library="l", design_hash="h", executor="x",
+                        started_at="t", stages=[StageRecord(name="finish", command=[], status="ok", metrics=ms)])
+
+    assert compare(man(100, 5), man(100, 9))["different"] == []
+    d = compare(man(100, 5), man(101, 5))["different"]
+    assert d == [{"stage": "finish", "metric": "design.die.area", "a": 100.0, "b": 101.0}]
