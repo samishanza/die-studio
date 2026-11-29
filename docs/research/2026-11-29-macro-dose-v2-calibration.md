@@ -68,3 +68,24 @@ was refused by the disk guard), candidates `runs/farmshare/dv2-cand-*` with `dv2
   - `CDL_FILES` (which we set) is used only for block concatenation.
   - The sky130hd platform sets `CDL_FILE` unconditionally.
 - **LVS cost.** About 105 min per run on k0, against the planned 90.
+
+## Proposal: raise activity annotation (not implemented; user asked for a proposal with cost)
+Today the RTL VCD annotates about 1% of pins. Net names mostly do not survive synthesis, so OpenSTA spreads its
+default input activity outward.
+
+1. **Gate-level simulation of each run's final netlist (recommended).**
+   - Simulate `6_final.v` with the sky130_fd_sc_hd cell models in Icarus (GPL, a separate process), using the same
+     stimulus (`stim.hex`).
+   - The VCD then names every net OpenSTA sees, so coverage should approach 100% (*est.*). The SRAM stays a
+     behavioural model.
+   - Cost (*est.*, unverified until a pilot): 20-60 task-min per run, so 13-39 task-hours for the 39 runs.
+   - Unverified: whether the cell models in the pinned ORFS image simulate in Icarus as they are.
+2. **Synthesized-netlist simulation per wrapper variant, with names kept through synthesis.**
+   - Simulate `1_synth.v` once per variant (k = 0, 1, 2, 4).
+   - Annotate the final netlist by name. Registers and most nets keep their names through placement and routing;
+     buffers the resizer inserts do not.
+   - Cost: about 5 simulations, under 1 task-hour (*est.*). Coverage is lower than option 1 (unknown).
+3. **Pilot first.**
+   - Run options 1 and 2 on dv2c_t95_k4 and report the annotated fraction, the simulation time and the change in
+     worst IR drop.
+   - About 1-2 task-hours. Option 1 is chosen if its coverage gain is large; otherwise option 2.
