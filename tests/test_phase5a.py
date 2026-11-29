@@ -31,12 +31,12 @@ def test_apptainer_runs_the_same_command_in_the_same_place_as_docker(tmp_path):
 
 def test_label_stages_run_our_scripts_after_extract_and_are_optional():
     names = [s.name for s in ORFS_STAGES]
-    assert names[-3:] == ["extract", "place_def", "gr_label"]
-    for st in ORFS_STAGES[-2:]:
+    assert names[-4:] == ["extract", "place_def", "gr_label", "pg_export"]  # pg_export only with --until pg_export
+    for st in ORFS_STAGES[-3:]:
         assert st.optional
         cmd = orfs_command(st, "/c.mk", "/w")
         assert f"RUN_SCRIPT=/work/backend/flow/tcl/{st.name}.tcl" in cmd and f"RUN_LOG_NAME_STEM=die_{st.name}" in cmd
-    assert "RUN_LOG_NAME_STEM=die_extract" in orfs_command(ORFS_STAGES[-3], "/c.mk", "/w")
+    assert "RUN_LOG_NAME_STEM=die_extract" in orfs_command(ORFS_STAGES[-4], "/c.mk", "/w")
 
 
 def test_label_scripts_load_the_right_stage_and_name_real_settings():
