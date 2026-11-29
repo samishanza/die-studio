@@ -126,6 +126,7 @@ def cmd_run(args) -> int:
                      image=getattr(ex, "image", None),
                      parameters={"clock_period_ns": settings.get("CLOCK_PERIOD", design.clock_period_ns),
                                  "skipped_stages": args.skip or None, "settings": settings or None,
+                                 **({"post_pdn_cuts": args.post_pdn_cuts} if getattr(args, "post_pdn_cuts", None) else {}),
                                  "runtime": runtime_info()})
     emit("start", f"run folder: {run.folder}", run_id=run.manifest.run_id,  # first, so a failed run can be found
          folder=str(run.folder))
@@ -134,6 +135,10 @@ def cmd_run(args) -> int:
     if "CLOCK_PERIOD" in settings:
         run_sdc.write_text(sdc_with_period((folder / design.constraints).read_text(), settings["CLOCK_PERIOD"]))
     overrides = make_overrides(settings, run_sdc, f"/work/{run_sdc.relative_to(REPO).as_posix()}")
+    if getattr(args, "post_pdn_cuts", None):  # strap-removal re-flow check (backend/flow/strap_cut.py)
+        cut = (REPO / args.post_pdn_cuts).resolve()
+        overrides["POST_PDN_TCL"] = "/work/backend/flow/tcl/strap_cut_post_pdn.tcl"
+        overrides["DIE_STRAP_CUTS_FILE"] = f"/work/{cut.relative_to(REPO).as_posix()}"
     budget_s = args.flow_budget_min * 60 if getattr(args, "flow_budget_min", None) else None
     used_s = 0.0
     for st in stages:
@@ -246,7 +251,8 @@ def cmd_fs_run(args) -> int:
         for r in range(args.repeat):
             key = f"{folder.name}-{r}" if args.repeat > 1 else folder.name
             items.append({"key": key, "design": folder.relative_to(REPO).as_posix(), "set": settings,
-                          "skip": [x for x in (args.skip or "").split(",") if x]})
+                          "skip": [x for x in (args.skip or "").split(",") if x],
+                          **({"post_pdn_cuts": args.post_pdn_cuts} if args.post_pdn_cuts else {})})
     items = check_items(items)
     try:
         dest, prov = run_batch(REPO, items, args.tag, cpus=args.cpus, mem_gb=args.mem, until=args.until,
@@ -288,6 +294,8 @@ def main(argv=None) -> int:
     r.add_argument("--json", action="store_true", help="one JSON event per line on stdout")
     r.add_argument("--flow-budget-min", type=float, help="time out only when the whole flow passes this many "
                    "minutes (each stage gets what is left) instead of per-stage limits")
+    r.add_argument("--post-pdn-cuts", help="remove these VDD met4 strap segments right after PDN generation "
+                   "(a cut file, see backend/flow/tcl/strap_cut_lib.tcl)")
     r.add_argument("--host")
     r.add_argument("--remote-dir")
     r.add_argument("--until")
@@ -336,6 +344,7 @@ def main(argv=None) -> int:
     fs.add_argument("--until", default="gr_label")
     fs.add_argument("--minutes", type=int, default=330, help="Slurm time limit per task (shorter starts sooner)")
     fs.add_argument("--skip", default="", help="also skip these stages (drc,lvs): the gate then does not check the run")
+    fs.add_argument("--post-pdn-cuts", help="cut file applied after PDN generation in every run (strap-removal check)")
     fs.add_argument("--full-results", action="store_true",
                     help="copy back orfs/results (final DEF/SPEF/ODB) as well as the slim record")
     fs.set_defaults(fn=cmd_fs_run)

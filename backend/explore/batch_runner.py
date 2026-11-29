@@ -45,6 +45,12 @@ def check_items(items: list) -> list[dict]:
         x = {"key": key, "design": design.relative_to(REPO).as_posix(), "set": validate(it.get("set", {}))}
         if skip:
             x["skip"] = skip
+        cuts = it.get("post_pdn_cuts")
+        if cuts:  # strap-removal re-flow check: a cut file under runs/farmshare/strap-cut/cuts/
+            c = (REPO / cuts).resolve()
+            if c.parent != REPO / "runs/farmshare/strap-cut/cuts" or c.suffix != ".txt":
+                raise ValueError(f"post_pdn_cuts must be a .txt under runs/farmshare/strap-cut/cuts/: {cuts}")
+            x["post_pdn_cuts"] = c.relative_to(REPO).as_posix()
         out.append(x)
     return out
 
@@ -85,6 +91,8 @@ def run_item(it: dict, until: str, executor: str = "docker", slim: bool = True) 
            "--flow-budget-min", str(FLOW_BUDGET_S / 60)]
     for k, v in it["set"].items():
         cmd += ["--set", f"{k}={v}"]
+    if it.get("post_pdn_cuts"):
+        cmd += ["--post-pdn-cuts", it["post_pdn_cuts"]]
     print(f"== {it['key']}: {' '.join(cmd)}", flush=True)
     p = subprocess.run(cmd, cwd=REPO, text=True, capture_output=True, check=False)  # a failure is recorded
     print(p.stdout[-3000:], p.stderr[-2000:], flush=True)
