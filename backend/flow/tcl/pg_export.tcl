@@ -17,8 +17,14 @@ if { [info exists ::env(DIE_VCD_FILE)] && $::env(DIE_VCD_FILE) ne "" } {
   if { [info exists ::env(DIE_VCD_SCOPE)] } { set scope_args [list -scope $::env(DIE_VCD_SCOPE)] }
   read_vcd {*}$scope_args $::env(DIE_VCD_FILE)
   puts "die-pg activity: VCD $::env(DIE_VCD_FILE)"
+  catch { report_activity_annotation }
 }
 
+set vsrc_args {}
+if { [info exists ::env(DIE_VSRC_FILE)] && $::env(DIE_VSRC_FILE) ne "" } {
+  set vsrc_args [list -vsrc $::env(DIE_VSRC_FILE)] ;# explicit bump sites (macro dose v2 calibration)
+  puts "die-pg sources: vsrc $::env(DIE_VSRC_FILE)"
+}
 set types "BUMPS FULL"
 if { [info exists ::env(PG_SOURCE_TYPES)] } { set types $::env(PG_SOURCE_TYPES) }
 set root $::env(REPORTS_DIR)/die_pg
@@ -30,9 +36,9 @@ foreach t $types {
   file mkdir $out
   puts "die-pg $t begin"
   if { [catch {
-    analyze_power_grid -net VDD -source_type $t -voltage_file $out/inst_voltage.csv -enable_em \
+    analyze_power_grid -net VDD -source_type $t {*}$vsrc_args -voltage_file $out/inst_voltage.csv -enable_em \
       -em_outfile $out/branch_current.csv
-    write_pg_spice -net VDD -source_type $t $out/pg_VDD.sp
+    write_pg_spice -net VDD -source_type $t {*}$vsrc_args $out/pg_VDD.sp
   } err] } {
     puts $status "$t\tFAIL\t[string map {"\n" " "} $err]"
     puts "die-pg $t FAIL: $err"

@@ -30,7 +30,7 @@ SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15"]
 ROOT = "/scratch/users/$USER/die-studio"
 SIF = f"{ROOT}/sif/orfs-{ORFS_IMAGE.split(':')[1][:8]}.sif"
 # What the cluster copy needs: code, designs, packaging. Never runs/, frontend/, explore/ or local environments.
-SYNC = ["backend", "designs", "generators", "pyproject.toml", "README.md"]
+SYNC = ["backend", "designs", "generators", "macros", "pyproject.toml", "README.md"]
 SYNC_EXCLUDES = ["__pycache__", "*.pyc", ".pytest_cache"]
 POLL_S = 60
 # Default Slurm wall limit per task: the 300-minute flow budget plus room for container start and the slim step.

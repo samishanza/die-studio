@@ -1,0 +1,21 @@
+# Macro dose v2: dv2c_p5_k0 (generators/macro_dose_v2.py). calibration C1: PDN 0.3,400 / 1.6,400
+DESIGN_DIR := $(patsubst %/,%,$(dir $(abspath $(DESIGN_CONFIG))))
+
+export DESIGN_NAME     = dv2_top
+export DESIGN_NICKNAME = dv2c_p5_k0
+export PLATFORM        = sky130hd
+
+export VERILOG_FILES = $(DESIGN_DIR)/src/dv2_top.v $(DESIGN_DIR)/src/ws8x8.v
+export SDC_FILE      = $(DESIGN_DIR)/constraint.sdc
+export PDN_TCL       = $(DESIGN_DIR)/pdn.tcl
+export DIE_M4_WIDTH = 0.3
+export DIE_M4_PITCH = 400.0
+export DIE_M5_WIDTH = 1.6
+export DIE_M5_PITCH = 400.0
+export DIE_AREA  = 0 0 1200 1200
+export CORE_AREA = 10 10 1190 1190
+export PLACE_DENSITY = 0.6
+export GPL_RANDOM_SEED = 0
+export DIE_VSRC_FILE = $(DESIGN_DIR)/bumps_vdd.csv
+export DIE_VCD_FILE = /work/runs/vcd/k0_c0_t10/dv2.vcd
+export DIE_VCD_SCOPE = tb/dut

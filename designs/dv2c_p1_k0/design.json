@@ -1,0 +1,50 @@
+{
+ "name": "dv2c_p1_k0",
+ "top": "dv2_top",
+ "pdk": "sky130",
+ "library": "sky130_fd_sc_hd",
+ "clock_port": "clk",
+ "clock_period_ns": 10.0,
+ "sources": [
+  "src/dv2_top.v",
+  "src/ws8x8.v"
+ ],
+ "constraints": "constraint.sdc",
+ "orfs_config": "config.mk",
+ "generator": {
+  "module": "generators.macro_dose_v2",
+  "sha256": "caef652371f01204633b27d0250c9eba3a802a8364d592249eb8cbd0374e375a",
+  "arm": "calib",
+  "srams": [],
+  "cims": [],
+  "die_area": [
+   0,
+   0,
+   1200,
+   1200
+  ],
+  "core_area": [
+   10,
+   10,
+   1190,
+   1190
+  ],
+  "m4": [
+   0.3,
+   27.14
+  ],
+  "m5": [
+   1.6,
+   27.2
+  ],
+  "place_density": 0.6,
+  "gpl_seed": 0,
+  "cuts": false,
+  "note": "calibration C1: PDN 0.3,27.14 / 1.6,27.2",
+  "vcd": "/work/runs/vcd/k0_c0_t10/dv2.vcd",
+  "bumps": {
+   "pitch_um": 280.0,
+   "edge_um": 20.0
+  }
+ }
+}

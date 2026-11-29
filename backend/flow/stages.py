@@ -43,6 +43,8 @@ ORFS_STAGES = [
     # global-route label grids read right after 5_1_grt (docs/research/2026-11-27-congestion-label-code-read.md).
     Stage("place_def", "run", needs_gb=2.0, timeout_s=1800, script="place_def.tcl", optional=True),
     Stage("gr_label", "run", needs_gb=2.0, timeout_s=1800, script="gr_label.tcl", optional=True),
+    # Power-grid export for chip-tdl (PSM network, terminal voltages, branch currents); only with --until pg_export.
+    Stage("pg_export", "run", needs_gb=2.0, timeout_s=1800, script="pg_export.tcl", optional=True),
 ]
 
 Parser = Callable[[Path, Run], list[Metric]]

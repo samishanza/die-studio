@@ -12,6 +12,18 @@ set out $::env(REPORTS_DIR)/die_extract
 file mkdir $out
 set status [open $out/status.txt w]
 
+# Optional switching activity (macro dose v2): an RTL VCD from generators/macro_dose_v2_vcd.py. Without it the flow's
+# default activity is used, as before. Power computed from it is an estimate; coverage goes to activity.txt.
+if { [info exists ::env(DIE_VCD_FILE)] && $::env(DIE_VCD_FILE) ne "" } {
+  set scope_args {}
+  if { [info exists ::env(DIE_VCD_SCOPE)] } { set scope_args [list -scope $::env(DIE_VCD_SCOPE)] }
+  read_vcd {*}$scope_args $::env(DIE_VCD_FILE)
+  puts "die-extract activity: VCD $::env(DIE_VCD_FILE)"
+  if { [catch { report_activity_annotation > $out/activity.txt } err] } {
+    puts $status "activity_annotation\tFAIL\t$err"
+  }
+}
+
 proc step { name body } {
   global status
   if { [catch { uplevel 1 $body } err] } {
