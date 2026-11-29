@@ -160,3 +160,34 @@ To be found by measurement, on the 12 v1 runs (their ODBs are here) before any v
 - **D2. Grid and cost.** Approve the 39-run set, the calibration and the cost above.
 - **D3. Hole definition for arm b.** chip-tdl must decide whether PDN-blockage rectangles count as obstructions in its
   b1 rule. Ideally it pre-registers that before seeing v2 data.
+
+## Amendment 1 (2026-11-29, after calibration; user decisions)
+Calibration results: `docs/research/2026-11-29-macro-dose-v2-calibration.md`.
+- **Grid.** met4 and met5 1.6 um at 400 um pitch (C1 pick q4), the only legal grid tried where both k0 and k4 reach
+  18 mV.
+- **Source model.** 280 um VDD bumps through PSM `-vsrc`. chip-tdl currently holds every top-layer node at VDD; both
+  projects switch together for the macro-dose data, or the labels will not match.
+- **Clock: 9.5 ns. This departs from section 3, C2** ("WNS ≥ 0 with margin ≤ 10% of the period"): k4's slack at 9.5 ns
+  is 1.35 ns (14%). 9.0 ns fails (k4 −0.78 ns), and run-to-run slack noise is about 0.3 ns (k4 had 1.05 ns at
+  10.0 ns), so the tighter target cannot be resolved by one more step.
+- **Arm b.** Kept. It returns to the section 5 version: met1-met3 rails and straps removed inside rectangles over
+  plain logic, with a matching placement blockage. Met4 strap removal gave b1 = 0 in every connected candidate
+  (calibration note), because a removed strap leaves a larger face that the rule counts as filled. **No arm b layout
+  is generated until chip-tdl confirms D3** (that blockage rectangles count as holes).
+- **Arm c.** k = 1 and 2 only. b1 = 0 was not reachable with 3 or 4 SRAMs, so "current without holes" is tested only
+  at low SRAM counts. The write-up states this limit.
+- **SRAM DRC waiver.**
+  - KLayout markers inside the VLSIDA macro's own GDS cells are waived only if:
+    - the top level has none;
+    - and the in-macro count equals the pinned reference (131,838; `macros/vlsida/drc_waivers.json`).
+  - Each waived run records the metric `drc_waived`, labelled "macro-internal DRC waived".
+  - Any other count is refused.
+- **SRAM LVS.**
+  - Try a combined CDL (platform netlist plus the SRAM's `.lvs.sp`) on a branch.
+  - If LVS still fails, SRAM runs are recorded LVS-unsigned. That does not affect the IR-drop labels.
+  - Full LVS stays limited to the 10% signoff sample (about 105 min per run).
+- **Activity.**
+  - About 1% of pins are annotated from the VCD, so the labels compare models against each other; they are not
+    realistic IR-drop values.
+  - All power stays fidelity `estimate`.
+  - A fix is proposed (calibration note), not implemented.

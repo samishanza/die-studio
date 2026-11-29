@@ -1,0 +1,13 @@
+{
+ "rule": "Hard-macro DRC waiver (user decision 2026-11-29): KLayout markers reported inside a macro's own GDS cells are waived only if the top level has none and the in-macro count equals the macro's reference count below (same macro, same count). OpenRAM bitcells are drawn to SKY130 SRAM rules that the standard ORFS sky130hd deck flags. Each waived run records 'macro-internal DRC waived'.",
+ "waivers": [
+  {
+   "macro": "sky130_sram_1kbyte_1rw1r_32x256_8",
+   "gds": "macros/vlsida/sky130_sram_1kbyte_1rw1r_32x256_8/sky130_sram_1kbyte_1rw1r_32x256_8.gds",
+   "reference_internal_markers": 131838,
+   "measured_in": ["20261129T151934Z-dv2c_t95_k4-sky130", "20261129T151934Z-dv2c_t90_k4-sky130"],
+   "deck": "ORFS 8ba54e723175 sky130hd KLayout DRC (6_drc.lyrdb)",
+   "by_rule": {"m1.4": 120966, "li.1": 8524, "li.3": 2082, "ct.4": 264, "li.5": 2}
+  }
+ ]
+}

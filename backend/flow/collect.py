@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from backend.model.metric import Fidelity, Metric
+from backend.parsers import drc_cells
 from backend.parsers.orfs import (
     parse_drc_count,
     parse_lvs_log,
@@ -53,10 +54,44 @@ def parse_finish(log: Path, run: Run) -> list[Metric]:
     return parse_metrics_json(orfs_dir(run, "logs") / "6_report.json", "finish", "ORFS 6_report.json (OpenROAD/OpenSTA)")
 
 
+REPO = Path(__file__).resolve().parents[2]
+
+
+def design_macros(design: str) -> set[str]:
+    """Hard macros a design instantiates: the GDS file stems in its config.mk `ADDITIONAL_GDS`."""
+    cfg = REPO / "designs" / design / "config.mk"
+    if not cfg.exists():
+        return set()
+    out: set[str] = set()
+    for line in cfg.read_text().splitlines():
+        if line.replace("export", "").strip().startswith("ADDITIONAL_GDS"):
+            out |= {Path(t).stem for t in line.split("=", 1)[1].split()}
+    return out
+
+
 def parse_drc(log: Path, run: Run) -> list[Metric]:
-    n = parse_drc_count(orfs_dir(run, "reports") / "6_drc_count.rpt")
-    return [Metric(name="drc_violations", value=n, unit="1", fidelity=Fidelity.SIGNOFF_TOOL,
-                   source="KLayout DRC, ORFS sky130hd deck", stage="drc")]
+    reports = orfs_dir(run, "reports")
+    n = parse_drc_count(reports / "6_drc_count.rpt")
+    src = "KLayout DRC, ORFS sky130hd deck"
+    out = [Metric(name="drc_violations", value=n, unit="1", fidelity=Fidelity.SIGNOFF_TOOL, source=src, stage="drc")]
+    macros = design_macros(run.manifest.design)
+    if n == 0 or not macros or not (reports / "6_drc.lyrdb").exists():
+        return out
+    sp = drc_cells.split(reports / "6_drc.lyrdb", REPO, macros)
+    if sp["total"] != n:
+        raise ValueError(f"6_drc.lyrdb has {sp['total']} markers, 6_drc_count.rpt says {n}")
+    out.append(Metric(name="drc_violations_top", value=sp["top"], unit="1", fidelity=Fidelity.SIGNOFF_TOOL,
+                      source=f"{src}: markers outside hard-macro cells (6_drc.lyrdb)", stage="drc"))
+    for m, k in sp["internal"].items():
+        out.append(Metric(name=f"drc_macro_internal.{m}", value=k, unit="1", fidelity=Fidelity.SIGNOFF_TOOL,
+                          source=f"{src}: markers inside {m}'s own GDS cells; reference {sp['reference'][m]}",
+                          stage="drc"))
+    if sp["top"] == 0 and all(k == sp["reference"][m] for m, k in sp["internal"].items()):
+        out.append(Metric(name="drc_waived", value=sum(sp["internal"].values()), unit="1",
+                          fidelity=Fidelity.SIGNOFF_TOOL, stage="drc",
+                          source="macro-internal DRC waived (macros/*/drc_waivers.json): top level clean, in-macro "
+                                 "count equals each macro's reference"))
+    return out
 
 
 def parse_lvs(log: Path, run: Run) -> list[Metric]:

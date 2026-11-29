@@ -36,7 +36,10 @@ def check(manifest: Manifest, *, budget_s: float | None = None) -> Refusal | Non
                 return Refusal(code="sim_failed", reason=f"{failed:.0f} cocotb testcases failed")
         drc = need("drc", "drc_violations").value
         if drc > 0:
-            return Refusal(code="drc_violations", reason=f"KLayout DRC reports {drc:.0f} violations")
+            waived = _find(manifest, "drc", "drc_waived")  # hard-macro waiver: see backend/flow/collect.py
+            if not (waived is not None and waived.fidelity is Fidelity.SIGNOFF_TOOL and waived.value == drc
+                    and need("drc", "drc_violations_top").value == 0):
+                return Refusal(code="drc_violations", reason=f"KLayout DRC reports {drc:.0f} violations")
         if need("lvs", "lvs_match").value != 1.0:
             return Refusal(code="lvs_mismatch", reason="KLayout LVS did not report matching netlists")
         route_drc = need("route", "detailedroute.route.drc_errors").value
