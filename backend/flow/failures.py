@@ -11,6 +11,7 @@ Outcome kinds:
   `stage_failed` (a flow tool exited non-zero), `budget` (a stage timed out or the flow ran past the budget).
 - `label_only`: a deliberate partial run (DRC/LVS skipped, or `--until` before them) whose stages all succeeded. It
   is data for labels, never gated, never admitted and never part of a study; it is not an infrastructure failure.
+  Code `lvs_unsigned`: a full run that passed every check except LVS of a hard macro the deck cannot compare.
 - `infra`: re-run, never counted. Codes: `disk_guard`, `executor_missing` (127), `container` (the container runtime
   itself failed), `node_lost` (Slurm node failure, pre-emption, cancellation), `out_of_memory`, `job_timeout` (the
   Slurm job hit its wall limit before the flow budget did), `no_record` (nothing came back: the run never started
@@ -66,6 +67,8 @@ def classify(events: list[dict], *, slurm_state: str | None = None, flow_seconds
         return Outcome("label_only", None, "partial run: every stage that ran succeeded; DRC/LVS not checked")
 
     code = gate.get("code") or "refused"
+    if code == "lvs_unsigned":  # hard macro the LVS deck cannot compare (backend/gate/gate.py): label data only
+        return Outcome("label_only", code, gate.get("reason", ""))
     if code != "stage_failed":
         return Outcome("refused", code, gate.get("reason", ""))
     # A failed stage: decide whether the tool or the machinery failed.

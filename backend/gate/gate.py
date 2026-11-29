@@ -40,8 +40,12 @@ def check(manifest: Manifest, *, budget_s: float | None = None) -> Refusal | Non
             if not (waived is not None and waived.fidelity is Fidelity.SIGNOFF_TOOL and waived.value == drc
                     and need("drc", "drc_violations_top").value == 0):
                 return Refusal(code="drc_violations", reason=f"KLayout DRC reports {drc:.0f} violations")
+        lvs_unsigned = None
         if need("lvs", "lvs_match").value != 1.0:
-            return Refusal(code="lvs_mismatch", reason="KLayout LVS did not report matching netlists")
+            u = _find(manifest, "lvs", "lvs_unsigned")  # hard macro the deck cannot compare: see collect.parse_lvs
+            if u is None or u.fidelity is not Fidelity.SIGNOFF_TOOL or u.value != 1.0:
+                return Refusal(code="lvs_mismatch", reason="KLayout LVS did not report matching netlists")
+            lvs_unsigned = Refusal(code="lvs_unsigned", reason=u.source)
         route_drc = need("route", "detailedroute.route.drc_errors").value
         if route_drc > 0:
             return Refusal(code="route_overflow", reason=f"detailed router left {route_drc:.0f} DRC errors")
@@ -51,6 +55,8 @@ def check(manifest: Manifest, *, budget_s: float | None = None) -> Refusal | Non
                 return Refusal(code="timing_violated", reason=f"{name} = {ws:.3f} ns")
     except LookupError as e:
         return Refusal(code="incomplete", reason=f"cannot admit: {e}")
+    if lvs_unsigned is not None:  # every other check passed; the run is data, never admitted
+        return lvs_unsigned
     if budget_s is not None:
         total = sum(st.wall_s or 0 for st in manifest.stages)
         if total > budget_s:

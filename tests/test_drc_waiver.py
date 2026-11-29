@@ -82,3 +82,19 @@ def test_gate_uses_the_waiver(tmp_path, metrics, admitted):
     r = check(_drc(real_run(tmp_path), metrics))
     assert (r is None) == admitted, r
 
+
+
+@pytest.mark.parametrize("lvs,code", [({"lvs_match": 0, "lvs_unsigned": 1}, "lvs_unsigned"),
+                                      ({"lvs_match": 0}, "lvs_mismatch")])
+def test_gate_lvs_unsigned(tmp_path, lvs, code):
+    run = real_run(tmp_path)
+    st = next(s for s in run.manifest.stages if s.name == "lvs")
+    st.metrics = [Metric(name=n, value=v, unit="bool", fidelity=Fidelity.SIGNOFF_TOOL, source="t", stage="lvs")
+                  for n, v in lvs.items()]
+    assert check(run.manifest).code == code
+
+
+def test_lvs_unsigned_is_label_only():
+    from backend.flow.failures import classify
+    o = classify([{"event": "start"}, {"event": "gate", "admitted": False, "code": "lvs_unsigned", "reason": "r"}])
+    assert o.kind == "label_only" and o.code == "lvs_unsigned" and not o.counts

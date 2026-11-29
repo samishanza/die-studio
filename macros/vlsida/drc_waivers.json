@@ -5,9 +5,27 @@
    "macro": "sky130_sram_1kbyte_1rw1r_32x256_8",
    "gds": "macros/vlsida/sky130_sram_1kbyte_1rw1r_32x256_8/sky130_sram_1kbyte_1rw1r_32x256_8.gds",
    "reference_internal_markers": 131838,
-   "measured_in": ["20261129T151934Z-dv2c_t95_k4-sky130", "20261129T151934Z-dv2c_t90_k4-sky130"],
+   "measured_in": [
+    "20261129T151934Z-dv2c_t95_k4-sky130",
+    "20261129T151934Z-dv2c_t90_k4-sky130"
+   ],
    "deck": "ORFS 8ba54e723175 sky130hd KLayout DRC (6_drc.lyrdb)",
-   "by_rule": {"m1.4": 120966, "li.1": 8524, "li.3": 2082, "ct.4": 264, "li.5": 2}
+   "by_rule": {
+    "m1.4": 120966,
+    "li.1": 8524,
+    "li.3": 2082,
+    "ct.4": 264,
+    "li.5": 2
+   },
+   "lvs": {
+    "status": "unsigned",
+    "reason": "KLayout reports 'Circuits dv2_top and DV2_TOP could not be compared because the following subcircuits failed to compare: sky130_sram_1kbyte_1rw1r_32x256_8'. The SRAM schematic builds its bitcells from SKY130_FD_PR__SPECIAL_NFET_LATCH / SPECIAL_PFET_PASS devices, which the ORFS sky130hd KLayout LVS deck does not extract from layout; all standard cells matched.",
+    "tried": "combined CDL (platform sky130hd.cdl + the macro's .lvs.sp as CDL_FILE), branch lvs-combined-cdl",
+    "measured_in": [
+     "20261129T223444Z-dv2c_t95_k4_lvs-sky130"
+    ]
+   }
   }
- ]
+ ],
+ "lvs_rule": "Hard-macro LVS (user decision 2026-11-29): if LVS fails on a design whose hard macros are all marked lvs.status = unsigned here, the run is recorded LVS-unsigned (gate code lvs_unsigned): never admitted, never counted as refused; IR-drop labels are unaffected. LVS-unsigned means the top level was not compared either."
 }

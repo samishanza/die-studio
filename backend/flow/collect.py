@@ -96,8 +96,15 @@ def parse_drc(log: Path, run: Run) -> list[Metric]:
 
 def parse_lvs(log: Path, run: Run) -> list[Metric]:
     ok = parse_lvs_log(orfs_dir(run, "logs") / "6_lvs.log")
-    return [Metric(name="lvs_match", value=1.0 if ok else 0.0, unit="bool", fidelity=Fidelity.SIGNOFF_TOOL,
-                   source="KLayout LVS, ORFS sky130hd deck", stage="lvs")]
+    out = [Metric(name="lvs_match", value=1.0 if ok else 0.0, unit="bool", fidelity=Fidelity.SIGNOFF_TOOL,
+                  source="KLayout LVS, ORFS sky130hd deck", stage="lvs")]
+    macros = design_macros(run.manifest.design)
+    unsigned = {w["macro"] for w in drc_cells.load_waivers(REPO) if w.get("lvs", {}).get("status") == "unsigned"}
+    if not ok and macros and macros <= unsigned:
+        out.append(Metric(name="lvs_unsigned", value=1.0, unit="bool", fidelity=Fidelity.SIGNOFF_TOOL, stage="lvs",
+                          source=f"LVS-unsigned: hard macro(s) {', '.join(sorted(macros))} cannot be compared with "
+                                 "the ORFS sky130hd deck (macros/*/drc_waivers.json)"))
+    return out
 
 
 def steps_parser(stage: str):
