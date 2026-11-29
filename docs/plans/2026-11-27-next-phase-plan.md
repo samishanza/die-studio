@@ -244,3 +244,16 @@ hash, batch and Slurm recovery from a failed or pre-empted run.
   `_FR_GR_SEED` Amendment 1 named does not exist), no runtime knobs in Phase 1 (so no knob pilot).
 - Next: run the pilot (needs an open FarmShare session), then the refusal-rate check and the reference point
   amendment.
+
+### Side task (2026-11-29): macro-dose v2 for chip-tdl, approved with conditions
+- Design note: `docs/research/2026-11-29-macro-dose-v2-design.md`. The user approved the 39-run set with conditions:
+  - fix the v1 source-model mismatch before calibration, and agree the source model with chip-tdl;
+  - report each arm's b1 range (they must overlap) before the main runs;
+  - every arm (b) cut must be DRC-clean and leave the grid connected, recorded per run;
+  - activity from RTL simulation is labelled estimate, with annotation coverage recorded;
+  - stop after calibration and show the IR drop, the PDN, the clock and the b1 coverage.
+- **FarmShare use.** The user decided that FarmShare's published policy (unsponsored research allowed) is
+  sufficient; Stanford Research Computing was not asked separately.
+- **SRAM.** The image's `sky130ram` macros were generated inside ORFS (2021), not taken from VLSIDA, so they are not
+  used. VLSIDA's `sky130_sram_1kbyte_1rw1r_32x256_8` (Apache-2.0) was downloaded and blob-verified to
+  `macros/vlsida/`.
