@@ -86,6 +86,23 @@ def plan() -> dict:
             "runs": runs, "reflow": reflow}
 
 
+def verify_cut(folder: Path, design: str, segs: list) -> dict:
+    """After every stage: the final DEF still lacks each removed segment, and the GDS and the DRC report are newer
+    than that DEF (so DRC checked the cut layout)."""
+    res = folder / f"orfs/results/sky130hd/{design}/base"
+    rep = folder / f"orfs/reports/sky130hd/{design}/base"
+    d = res / "6_final.def"
+    if not d.exists():
+        return {"ok": False, "why": "no 6_final.def"}
+    m4, _ = vdd_straps(d)
+    still = [s for s in segs if any(x == s[0] and a < s[1] and b > s[2] for x, a, b in m4)]
+    t = {p: (res / p).stat().st_mtime for p in ("6_final.def", "6_final.gds") if (res / p).exists()}
+    lyr = rep / "6_drc.lyrdb"
+    order = "6_final.gds" in t and t["6_final.gds"] >= t["6_final.def"] and lyr.exists() \
+        and lyr.stat().st_mtime >= t["6_final.gds"]
+    return {"ok": not still and order, "segments_still_present": still, "gds_and_drc_after_def": order}
+
+
 def one(plan_file: Path, index: int, executor_name: str) -> int:
     """Run one planned item inside a Slurm task."""
     from backend.flow.collect import parser_for
@@ -130,19 +147,135 @@ def one(plan_file: Path, index: int, executor_name: str) -> int:
               Stage("pg_export", "run", needs_gb=2.0, timeout_s=1800, script="pg_export.tcl"),
               Stage("gds", "do-gds", needs_gb=2.0, timeout_s=1800),
               Stage("drc", "drc", needs_gb=2.0, timeout_s=3600)]
+    # make must never rebuild the finished layout: without this, `make drc` once re-ran ORFS's final report and
+    # rewrote 6_final.odb/def from the uncut 6_1_fill.odb after the cut (probe run 20261129T121256Z, invalid).
+    base_dir = f"{work}/{{}}/sky130hd/{it['base']}/base"
+    hold = ["-o", base_dir.format("logs") + "/6_report.log"]
+    hold_drc = hold + ["-o", base_dir.format("results") + "/6_final.def",
+                       "-o", base_dir.format("results") + "/6_1_merged.gds",
+                       "-o", base_dir.format("results") + "/6_final.gds"]
     for st in stages:
-        rec = run_stage(run, st, orfs_command(st, cfg, work, overrides=over), ex, REPO, parser_for(st.name))
+        cmd = orfs_command(st, cfg, work, overrides=over)
+        if st.name in ("gds", "drc"):
+            cmd = cmd[:1] + (hold if st.name == "gds" else hold_drc) + cmd[1:]
+        rec = run_stage(run, st, cmd, ex, REPO, parser_for(st.name))
         print(f"{st.name:10} {rec.status:8} {rec.wall_s or 0:8.1f} s  {rec.log or rec.note}", flush=True)
         if rec.status != "ok":
             break
+    check = verify_cut(run.folder, it["base"], it["segments"])
+    print("verify", check, flush=True)
     run.finish(None)
     ok = all(s.status == "ok" for s in run.manifest.stages) and len(run.manifest.stages) == len(stages)
-    result = {"key": it["key"], "run_id": run.manifest.run_id,
+    ok = ok and check["ok"]
+    result = {"key": it["key"], "run_id": run.manifest.run_id, "verify": check,
               "outcome": {"kind": "label_only" if ok else "refused", "code": None if ok else "stage_failed",
-                          "detail": "" if ok else run.manifest.stages[-1].name}}
+                          "detail": "" if ok else (run.manifest.stages[-1].name if check["ok"] else "verify")}}
     (OUT / "batch").mkdir(parents=True, exist_ok=True)
     (OUT / "batch" / f"{it['key']}.json").write_text(json.dumps(result))
     return 0 if ok else 1
+
+
+FETCH = ["manifest.json", "cuts.txt", "logs", "orfs/results/*/*/base/6_final.def",
+         "orfs/results/*/*/base/6_final.spef", "orfs/reports/*/*/base/die_extract",
+         "orfs/reports/*/*/base/die_pg", "orfs/reports/*/*/base/6_drc*", "orfs/logs/*/*/base/die_*.log",
+         "orfs/logs/*/*/base/6_drc.log"]
+CHIP_TDL = Path.home() / "chip-tdl"
+
+
+def _fetch(v, run_id: str) -> Path:
+    """Copy only the files chip-tdl needs (tar over ssh; this Mac's openrsync lacks rsync's filter rules)."""
+    import subprocess
+
+    dest = OUT / run_id
+    dest.mkdir(parents=True, exist_ok=True)
+    remote = f"cd {v.remote_root()}/repo/runs/{run_id} && tar czf - $(ls -d {' '.join(FETCH)} 2>/dev/null)"
+    ssh = subprocess.Popen(["ssh", "-o", "BatchMode=yes", v.host, remote], stdout=subprocess.PIPE)
+    subprocess.run(["tar", "xzf", "-", "-C", str(dest)], stdin=ssh.stdout, check=True)
+    if ssh.wait():
+        raise RuntimeError(f"fetch {run_id} failed")
+    return dest
+
+
+def collect() -> int:
+    """Fetch every finished strap-cut run (and re-flow) and write index.json. Numbers come from tool outputs and
+    exact solves of PSM's own exported network; b1 from chip-tdl's rule, called read-only."""
+    import gzip
+    import subprocess
+
+    from backend.flow.slurm import Venue
+    from backend.parsers import pg_spice as P
+
+    v = Venue()
+    pl = json.loads((OUT / "plan.json").read_text())
+    v.rsync([f"{v.host}:{v.remote_root()}/repo/runs/farmshare/strap-cut/batch/"], str(OUT / "batch") + "/")
+    rows = []
+    for it in pl["runs"] + pl.get("reflow_done", []):
+        rec = OUT / "batch" / f"{it['key']}.json"
+        if not rec.exists():
+            rows.append({"key": it["key"], "status": "missing"})
+            continue
+        b = json.loads(rec.read_text())
+        d = _fetch(v, b["run_id"])
+        design = it.get("base") or it["key"].split("_s")[0]
+        res = d / f"orfs/results/sky130hd/{design}/base"
+        rep = d / f"orfs/reports/sky130hd/{design}/base"
+        log = (d / "logs").glob("*strap_cut*.log")
+        cutlog = next(iter(sorted(log)), None)
+        cuttext = cutlog.read_text() if cutlog else ""
+        row = {**{k: it[k] for k in ("key", "base", "base_run", "dose", "rep", "seed") if k in it},
+               "run_id": b["run_id"], "outcome": b["outcome"],
+               "segments_removed": [{"layer": "met4", "net": "VDD", "x_um": x / 1000, "y0_um": a / 1000,
+                                     "y1_um": c / 1000} for x, a, c in it.get("segments", [])],
+               "removed_boxes": re.findall(r"die-cut remove (\S+) (\d+) (\d+) (\d+) (\d+)", cuttext),
+               "check_power_grid": "connected" if "die-cut connected OK" in cuttext else
+               ("not run" if not cuttext else "FAIL")}
+        drc = rep / "6_drc_count.rpt"
+        row["drc_violations"] = int(drc.read_text().split()[0]) if drc.exists() else None
+        row["drc_legal"] = row["drc_violations"] == 0 if drc.exists() else None
+        if (res / "6_final.def").exists():
+            out = subprocess.run([str(CHIP_TDL / ".venv/bin/python"), "-m", "chiptdl.beta1", "--def",
+                                  str(res / "6_final.def"), "--holes"], cwd=CHIP_TDL, capture_output=True, text=True,
+                                 check=False)
+            try:
+                bb = json.loads(out.stdout)
+                row["b1"] = {k: bb[k] for k in ("rule", "b1", "b0", "b1_skel", "filled", "planar_gap", "lift_failed")}
+                row["holes"] = bb.get("holes")
+            except (json.JSONDecodeError, KeyError):
+                row["b1"] = {"error": out.stderr[-400:]}
+        sp = rep / "die_pg/BUMPS/pg_VDD.sp"
+        if sp.exists():
+            n = P.read(sp)
+            volts, cur = P.solve(n)
+            k = P.kcl(n, volts, cur)
+            import scipy.sparse as ssp
+            from scipy.sparse.csgraph import connected_components
+            m = len(n.names)
+            g = ssp.coo_matrix((np.ones(len(n.r_u)), (n.r_u, n.r_v)), shape=(m, m))
+            ncomp, lab = connected_components(g, directed=False)
+            src_comp = set(lab[n.src_node])
+            pgl = (d / f"orfs/logs/sky130hd/{design}/base/die_pg_export.log")
+            psm = re.search(r"die-pg BUMPS begin.*?Worstcase IR drop:\s*([\d.e+-]+)", pgl.read_text(), re.DOTALL) \
+                if pgl.exists() else None
+            exact = float(n.src_volts.max() - volts.min())
+            row["grid"] = {"nodes": m, "components": ncomp,
+                           "nodes_not_reaching_a_source": int(np.sum(~np.isin(lab, list(src_comp)))),
+                           "sources": len(n.src_node)}
+            row["ir"] = {"psm_worst_drop_v": float(psm.group(1)) if psm else None, "exact_worst_drop_v": exact,
+                         "exact_over_psm": exact / float(psm.group(1)) if psm else None, **k}
+            with open(sp, "rb") as f, gzip.open(d / "pg_VDD.sp.gz", "wb") as g2:
+                shutil.copyfileobj(f, g2)
+        row["files"] = {"dir": str(d.relative_to(REPO)), "def": str((res / "6_final.def").relative_to(REPO)),
+                        "pg_spice": str((rep / "die_pg/BUMPS/pg_VDD.sp").relative_to(REPO)),
+                        "inst_voltage": str((rep / "die_pg/BUMPS/inst_voltage.csv").relative_to(REPO)),
+                        "branch_current": str((rep / "die_pg/BUMPS/branch_current.csv").relative_to(REPO)),
+                        "instance_power": str((rep / "die_extract/instance_power.txt").relative_to(REPO)),
+                        "ir_heatmap": str((rep / "die_extract/heatmap_IRDrop.csv").relative_to(REPO))}
+        rows.append(row)
+        print(row["key"], row.get("outcome", {}).get("kind"), "drc", row.get("drc_violations"),
+              row.get("check_power_grid"), "b1", row.get("b1", {}).get("b1"),
+              "worst", row.get("ir", {}).get("psm_worst_drop_v"), flush=True)
+    (OUT / "index.json").write_text(json.dumps({"plan_rule": pl["rule"], "runs": rows}, indent=1))
+    return 0
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -153,7 +286,10 @@ def main(argv: list[str] | None = None) -> int:
     o.add_argument("--plan", type=Path, required=True)
     o.add_argument("--index", type=int, required=True)
     o.add_argument("--executor", default="apptainer")
+    sub.add_parser("collect")
     a = p.parse_args(argv)
+    if a.cmd == "collect":
+        return collect()
     if a.cmd == "plan":
         OUT.mkdir(parents=True, exist_ok=True)
         pl = plan()
