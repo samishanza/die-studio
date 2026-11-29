@@ -94,6 +94,8 @@ def test_budget_is_a_refusal_and_slurm_losses_are_reruns():
         o = classify([START, stage("synth")], slurm_state=state)
         assert (o.kind, o.code) == ("infra", code)
     assert classify([]).code == "no_record"
+    partial = classify([START, stage("extract"), {"event": "gate", "admitted": None}])
+    assert (partial.kind, partial.counts) == ("label_only", False)  # deliberate DRC/LVS skip: not infra
     killed = classify([START, stage("route", "failed", 137), gate(False, "stage_failed")], slurm_state="OUT_OF_MEMORY")
     assert (killed.kind, killed.code) == ("infra", "out_of_memory")
 
@@ -415,3 +417,23 @@ def test_macro_dose_set_differs_only_in_macros():
         assert "DIE_AREA  = 0 0 560 560" in mk and ("MACRO_PLACEMENT_TCL" in mk) == (g["macros"] > 0)
         assert (f / "macros.tcl").read_text().count("place_macro") == g["macros"]
         assert [tuple(x) for x in g["locations"]] == PLACEMENTS[g["macros"]][g["placement"]]
+
+
+def test_label_only_outcome_never_enters_a_study():
+    from backend.explore.study import Evaluation
+
+    e = Evaluation("r1-0", 1, {}, [0.5], outcome={"kind": "label_only", "code": None, "detail": ""})
+    with pytest.raises(ValueError):
+        assert e.counts is None  # never reached: reading it raises
+
+
+def test_pg_spice_solve_conserves_current(tmp_path):
+    from backend.parsers import pg_spice as P
+
+    (tmp_path / "t.sp").write_text("* t\nR0 a b R=1.0\nR1 b c R=2.0\nR2 a c R=2.0\n* Sink for u1/VPWR\n"
+                                   "I0 c 0 DC 1.0e-3\nV0 a 0 DC 1.8\n.END\n")
+    n = P.read(tmp_path / "t.sp")
+    v, cur = P.solve(n)
+    assert v[n.index["c"]] == pytest.approx(1.8 - 1.2e-3)  # 3 ohm || 2 ohm = 1.2 ohm at 1 mA
+    k = P.kcl(n, v, cur)
+    assert k["max_node_residual_rel"] < 1e-9 and k["supply_vs_sink_rel"] < 1e-9 and n.sink_term == ["u1/VPWR"]

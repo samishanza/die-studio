@@ -50,6 +50,8 @@ class Evaluation:
     @property
     def counts(self) -> bool:
         """False for an infrastructure failure: such a point is never part of the study's record."""
+        if self.outcome and self.outcome.get("kind") == "label_only":
+            raise ValueError(f"{self.key}: a study run is always gated; a label-only outcome means a setup error")
         return not (self.outcome and self.outcome.get("kind") == "infra")
 
 

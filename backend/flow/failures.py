@@ -9,6 +9,8 @@ Outcome kinds:
 - `admitted`: the gate admitted the run.
 - `refused`: counts against the strategy. Codes: the gate's own (timing_violated, drc_violations, ...),
   `stage_failed` (a flow tool exited non-zero), `budget` (a stage timed out or the flow ran past the budget).
+- `label_only`: a deliberate partial run (DRC/LVS skipped, or `--until` before them) whose stages all succeeded. It
+  is data for labels, never gated, never admitted and never part of a study; it is not an infrastructure failure.
 - `infra`: re-run, never counted. Codes: `disk_guard`, `executor_missing` (127), `container` (the container runtime
   itself failed), `node_lost` (Slurm node failure, pre-emption, cancellation), `out_of_memory`, `job_timeout` (the
   Slurm job hit its wall limit before the flow budget did), `no_record` (nothing came back: the run never started
@@ -30,14 +32,14 @@ _SLURM_INFRA = {"NODE_FAIL": "node_lost", "PREEMPTED": "node_lost", "CANCELLED":
 
 @dataclass(frozen=True)
 class Outcome:
-    kind: str  # admitted | refused | infra
+    kind: str  # admitted | refused | label_only | infra
     code: str | None = None
     detail: str = ""
 
     @property
     def counts(self) -> bool:
         """Whether this evaluation enters the study (admitted or refused) or must be re-run."""
-        return self.kind != "infra"
+        return self.kind in ("admitted", "refused")
 
 
 def classify(events: list[dict], *, slurm_state: str | None = None, flow_seconds: float | None = None,
@@ -61,7 +63,7 @@ def classify(events: list[dict], *, slurm_state: str | None = None, flow_seconds
             return Outcome("refused", "budget", f"flow took {flow_seconds / 60:.0f} min > {FLOW_BUDGET_S / 60:.0f}")
         return Outcome("admitted")
     if gate.get("admitted") is None:
-        return Outcome("infra", "no_record", "partial run: the gate did not check it")
+        return Outcome("label_only", None, "partial run: every stage that ran succeeded; DRC/LVS not checked")
 
     code = gate.get("code") or "refused"
     if code != "stage_failed":
