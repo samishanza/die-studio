@@ -80,6 +80,21 @@ def runtime_info() -> dict:
     return info
 
 
+# The sky130hd platform's CDL masters in the pinned ORFS image (platforms/sky130hd/config.mk sets CDL_FILE to this,
+# unconditionally, so a design's config.mk cannot extend it; a make command-line value takes precedence).
+PLATFORM_CDL = "/OpenROAD-flow-scripts/flow/platforms/sky130hd/cdl/sky130hd.cdl"
+
+
+def cdl_masters(config_mk: Path) -> list[str]:
+    """In-container paths a design lists in `DIE_CDL_MASTERS` (its hard macros' LVS netlists). ORFS's write_cdl takes
+    -masters as a Tcl list and its 6_final_concat.cdl rule cats every file in CDL_FILE, so both see the macros."""
+    for line in config_mk.read_text().splitlines():
+        line = line.replace("export", "", 1).strip()
+        if line.startswith("DIE_CDL_MASTERS") and "=" in line:
+            return line.split("=", 1)[1].split()
+    return []
+
+
 def cmd_run(args) -> int:
     emit = Events(args.json)
     design, folder = Design.load(Path(args.design).resolve())
@@ -139,6 +154,10 @@ def cmd_run(args) -> int:
         cut = (REPO / args.post_pdn_cuts).resolve()
         overrides["POST_PDN_TCL"] = "/work/backend/flow/tcl/strap_cut_post_pdn.tcl"
         overrides["DIE_STRAP_CUTS_FILE"] = f"/work/{cut.relative_to(REPO).as_posix()}"
+    if masters := cdl_masters(folder / design.orfs_config):  # hard-macro LVS: platform CDL + the macros' netlists
+        overrides["CDL_FILE"] = " ".join([PLATFORM_CDL, *masters])
+        run.manifest.parameters["cdl_masters"] = masters
+        run.save()
     budget_s = args.flow_budget_min * 60 if getattr(args, "flow_budget_min", None) else None
     used_s = 0.0
     for st in stages:

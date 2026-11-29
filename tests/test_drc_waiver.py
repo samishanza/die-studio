@@ -82,3 +82,11 @@ def test_gate_uses_the_waiver(tmp_path, metrics, admitted):
     r = check(_drc(real_run(tmp_path), metrics))
     assert (r is None) == admitted, r
 
+
+
+def test_cdl_masters_read_from_config(tmp_path):
+    from backend.cli import cdl_masters
+    (tmp_path / "config.mk").write_text("export A = 1\nexport DIE_CDL_MASTERS = /work/m/a.lvs.sp /work/m/b.sp\n")
+    assert cdl_masters(tmp_path / "config.mk") == ["/work/m/a.lvs.sp", "/work/m/b.sp"]
+    (tmp_path / "none.mk").write_text("export A = 1\n")
+    assert cdl_masters(tmp_path / "none.mk") == []

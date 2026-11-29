@@ -123,7 +123,8 @@ add_pdn_connect -grid {CORE_macro_grid_2} -layers {met4 met5}
 
 def write(name: str, srams: list[tuple[float, float]], cims: list[tuple[float, float]], *, period_ns: float,
           m4: tuple[float, float], m5: tuple[float, float], density: float, seed: int, arm: str,
-          cuts: Path | None = None, note: str = "", vcd: str | None = None, pdn_def: bool = False) -> Path:
+          cuts: Path | None = None, note: str = "", vcd: str | None = None, pdn_def: bool = False,
+          lvs_cdl: bool = False) -> Path:
     srams = [snap(x, y) for x, y in srams]
     cims = [snap(x, y) for x, y in cims]
     check([(x, y, SRAM_W, SRAM_H) for x, y in srams] + [(x, y, CIM_W, CIM_H) for x, y in cims])
@@ -183,6 +184,8 @@ def write(name: str, srams: list[tuple[float, float]], cims: list[tuple[float, f
     if cuts is not None:
         shutil.copy(cuts, d / "cuts.txt")
         mk += ["export DIE_STRAP_CUTS_FILE = $(DESIGN_DIR)/cuts.txt"]
+    if lvs_cdl and srams:  # LVS with the SRAM's own netlist (backend/cli.py cdl_masters)
+        mk += [f"export DIE_CDL_MASTERS = /work/macros/vlsida/{SRAM}/{SRAM}.lvs.sp"]
     if pdn_def:  # candidates: also write the as-built grid (backend/flow/tcl/post_pdn.tcl)
         mk += ["export POST_PDN_TCL = /work/backend/flow/tcl/post_pdn.tcl", "export DIE_PDN_DEF = 1"]
     elif cuts is not None:
@@ -193,7 +196,7 @@ def write(name: str, srams: list[tuple[float, float]], cims: list[tuple[float, f
             "clock_period_ns": period_ns, "sources": srcs, "constraints": "constraint.sdc", "orfs_config": "config.mk",
             "generator": {"module": "generators.macro_dose_v2", "sha256": h, "arm": arm, "srams": srams,
                           "cims": cims, "die_area": DIE, "core_area": CORE, "m4": m4, "m5": m5,
-                          "place_density": density, "gpl_seed": seed, "cuts": bool(cuts), "pdn_def": pdn_def, "note": note,
+                          "place_density": density, "gpl_seed": seed, "cuts": bool(cuts), "pdn_def": pdn_def, "lvs_cdl": lvs_cdl, "note": note,
                           "vcd": vcd, "bumps": {"pitch_um": BUMP_PITCH, "edge_um": BUMP_EDGE}}}
     if cims:
         meta["macro"] = {"name": CIM, "fidelity": "estimate",
@@ -235,12 +238,13 @@ def main() -> None:
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--cuts", type=Path)
     p.add_argument("--note", default="")
+    p.add_argument("--lvs-cdl", action="store_true", help="LVS against platform CDL + the SRAM's .lvs.sp")
     p.add_argument("--pdn-def", action="store_true", help="write 2_pdn.def after pdngen (b1 candidates)")
     p.add_argument("--vcd", help="in-container path of the activity VCD (generators/macro_dose_v2_vcd.py)")
     a = p.parse_args()
     print(write(a.name, _pts(a.sram), _pts(a.cim), period_ns=a.period, m4=tuple(map(float, a.m4.split(","))),
                 m5=tuple(map(float, a.m5.split(","))), density=a.density, seed=a.seed, arm=a.arm, cuts=a.cuts,
-                note=a.note, vcd=a.vcd, pdn_def=a.pdn_def))
+                note=a.note, vcd=a.vcd, pdn_def=a.pdn_def, lvs_cdl=a.lvs_cdl))
 
 
 if __name__ == "__main__":
