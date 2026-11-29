@@ -1,0 +1,487 @@
+{
+ "rule": "uniform seeded choice (numpy default_rng(100*s + r)) of whole interior VDD met4 segments",
+ "runs": [
+  {
+   "key": "dr_k0_p0_s0_r0",
+   "base": "dr_k0_p0",
+   "base_run": "runs/farmshare/macro-dose/20261129T051417Z-dr_k0_p0-sky130",
+   "dose": 0,
+   "rep": 0,
+   "seed": 0,
+   "segments": [],
+   "candidates": 342
+  },
+  {
+   "key": "dr_k0_p0_s0_r1",
+   "base": "dr_k0_p0",
+   "base_run": "runs/farmshare/macro-dose/20261129T051417Z-dr_k0_p0-sky130",
+   "dose": 0,
+   "rep": 1,
+   "seed": 1,
+   "segments": [],
+   "candidates": 342
+  },
+  {
+   "key": "dr_k0_p0_s0_r2",
+   "base": "dr_k0_p0",
+   "base_run": "runs/farmshare/macro-dose/20261129T051417Z-dr_k0_p0-sky130",
+   "dose": 0,
+   "rep": 2,
+   "seed": 2,
+   "segments": [],
+   "candidates": 342
+  },
+  {
+   "key": "dr_k0_p0_s1_r0",
+   "base": "dr_k0_p0",
+   "base_run": "runs/farmshare/macro-dose/20261129T051417Z-dr_k0_p0-sky130",
+   "dose": 1,
+   "rep": 0,
+   "seed": 100,
+   "segments": [
+    [
+     417220,
+     310080,
+     337280
+    ]
+   ],
+   "candidates": 342
+  },
+  {
+   "key": "dr_k0_p0_s1_r1",
+   "base": "dr_k0_p0",
+   "base_run": "runs/farmshare/macro-dose/20261129T051417Z-dr_k0_p0-sky130",
+   "dose": 1,
+   "rep": 1,
+   "seed": 101,
+   "segments": [
+    [
+     172960,
+     473280,
+     500480
+    ]
+   ],
+   "candidates": 342
+  },
+  {
+   "key": "dr_k0_p0_s1_r2",
+   "base": "dr_k0_p0",
+   "base_run": "runs/farmshare/macro-dose/20261129T051417Z-dr_k0_p0-sky130",
+   "dose": 1,
+   "rep": 2,
+   "seed": 102,
+   "segments": [
+    [
+     254380,
+     228480,
+     255680
+    ]
+   ],
+   "candidates": 342
+  },
+  {
+   "key": "dr_k0_p0_s2_r0",
+   "base": "dr_k0_p0",
+   "base_run": "runs/farmshare/macro-dose/20261129T051417Z-dr_k0_p0-sky130",
+   "dose": 2,
+   "rep": 0,
+   "seed": 200,
+   "segments": [
+    [
+     37260,
+     364480,
+     391680
+    ],
+    [
+     362940,
+     174080,
+     201280
+    ]
+   ],
+   "candidates": 342
+  },
+  {
+   "key": "dr_k0_p0_s2_r1",
+   "base": "dr_k0_p0",
+   "base_run": "runs/farmshare/macro-dose/20261129T051417Z-dr_k0_p0-sky130",
+   "dose": 2,
+   "rep": 1,
+   "seed": 201,
+   "segments": [
+    [
+     172960,
+     364480,
+     391680
+    ],
+    [
+     525780,
+     418880,
+     446080
+    ]
+   ],
+   "candidates": 342
+  },
+  {
+   "key": "dr_k0_p0_s2_r2",
+   "base": "dr_k0_p0",
+   "base_run": "runs/farmshare/macro-dose/20261129T051417Z-dr_k0_p0-sky130",
+   "dose": 2,
+   "rep": 2,
+   "seed": 202,
+   "segments": [
+    [
+     118680,
+     282880,
+     310080
+    ],
+    [
+     200100,
+     310080,
+     337280
+    ]
+   ],
+   "candidates": 342
+  },
+  {
+   "key": "dr_k0_p0_s4_r0",
+   "base": "dr_k0_p0",
+   "base_run": "runs/farmshare/macro-dose/20261129T051417Z-dr_k0_p0-sky130",
+   "dose": 4,
+   "rep": 0,
+   "seed": 400,
+   "segments": [
+    [
+     118680,
+     391680,
+     418880
+    ],
+    [
+     172960,
+     500480,
+     527680
+    ],
+    [
+     335800,
+     337280,
+     364480
+    ],
+    [
+     417220,
+     473280,
+     500480
+    ]
+   ],
+   "candidates": 342
+  },
+  {
+   "key": "dr_k0_p0_s4_r1",
+   "base": "dr_k0_p0",
+   "base_run": "runs/farmshare/macro-dose/20261129T051417Z-dr_k0_p0-sky130",
+   "dose": 4,
+   "rep": 1,
+   "seed": 401,
+   "segments": [
+    [
+     118680,
+     473280,
+     500480
+    ],
+    [
+     227240,
+     174080,
+     201280
+    ],
+    [
+     254380,
+     65280,
+     92480
+    ],
+    [
+     390080,
+     65280,
+     92480
+    ]
+   ],
+   "candidates": 342
+  },
+  {
+   "key": "dr_k0_p0_s4_r2",
+   "base": "dr_k0_p0",
+   "base_run": "runs/farmshare/macro-dose/20261129T051417Z-dr_k0_p0-sky130",
+   "dose": 4,
+   "rep": 2,
+   "seed": 402,
+   "segments": [
+    [
+     91540,
+     418880,
+     446080
+    ],
+    [
+     172960,
+     38080,
+     65280
+    ],
+    [
+     390080,
+     337280,
+     364480
+    ],
+    [
+     471500,
+     282880,
+     310080
+    ]
+   ],
+   "candidates": 342
+  },
+  {
+   "key": "ws4x4_s0_r0",
+   "base": "ws4x4",
+   "base_run": "runs/github/46005759850/20261127T132719Z-ws4x4-sky130",
+   "dose": 0,
+   "rep": 0,
+   "seed": 0,
+   "segments": [],
+   "candidates": 110
+  },
+  {
+   "key": "ws4x4_s0_r1",
+   "base": "ws4x4",
+   "base_run": "runs/github/46005759850/20261127T132719Z-ws4x4-sky130",
+   "dose": 0,
+   "rep": 1,
+   "seed": 1,
+   "segments": [],
+   "candidates": 110
+  },
+  {
+   "key": "ws4x4_s0_r2",
+   "base": "ws4x4",
+   "base_run": "runs/github/46005759850/20261127T132719Z-ws4x4-sky130",
+   "dose": 0,
+   "rep": 2,
+   "seed": 2,
+   "segments": [],
+   "candidates": 110
+  },
+  {
+   "key": "ws4x4_s1_r0",
+   "base": "ws4x4",
+   "base_run": "runs/github/46005759850/20261127T132719Z-ws4x4-sky130",
+   "dose": 1,
+   "rep": 0,
+   "seed": 100,
+   "segments": [
+    [
+     245640,
+     138720,
+     165920
+    ]
+   ],
+   "candidates": 110
+  },
+  {
+   "key": "ws4x4_s1_r1",
+   "base": "ws4x4",
+   "base_run": "runs/github/46005759850/20261127T132719Z-ws4x4-sky130",
+   "dose": 1,
+   "rep": 1,
+   "seed": 101,
+   "segments": [
+    [
+     109940,
+     138720,
+     165920
+    ]
+   ],
+   "candidates": 110
+  },
+  {
+   "key": "ws4x4_s1_r2",
+   "base": "ws4x4",
+   "base_run": "runs/github/46005759850/20261127T132719Z-ws4x4-sky130",
+   "dose": 1,
+   "rep": 2,
+   "seed": 102,
+   "segments": [
+    [
+     137080,
+     247520,
+     274720
+    ]
+   ],
+   "candidates": 110
+  },
+  {
+   "key": "ws4x4_s2_r0",
+   "base": "ws4x4",
+   "base_run": "runs/github/46005759850/20261127T132719Z-ws4x4-sky130",
+   "dose": 2,
+   "rep": 0,
+   "seed": 200,
+   "segments": [
+    [
+     28520,
+     138720,
+     165920
+    ],
+    [
+     218500,
+     57120,
+     84320
+    ]
+   ],
+   "candidates": 110
+  },
+  {
+   "key": "ws4x4_s2_r1",
+   "base": "ws4x4",
+   "base_run": "runs/github/46005759850/20261127T132719Z-ws4x4-sky130",
+   "dose": 2,
+   "rep": 1,
+   "seed": 201,
+   "segments": [
+    [
+     109940,
+     84320,
+     111520
+    ],
+    [
+     299920,
+     247520,
+     274720
+    ]
+   ],
+   "candidates": 110
+  },
+  {
+   "key": "ws4x4_s2_r2",
+   "base": "ws4x4",
+   "base_run": "runs/github/46005759850/20261127T132719Z-ws4x4-sky130",
+   "dose": 2,
+   "rep": 2,
+   "seed": 202,
+   "segments": [
+    [
+     82800,
+     29920,
+     57120
+    ],
+    [
+     109940,
+     247520,
+     274720
+    ]
+   ],
+   "candidates": 110
+  },
+  {
+   "key": "ws4x4_s4_r0",
+   "base": "ws4x4",
+   "base_run": "runs/github/46005759850/20261127T132719Z-ws4x4-sky130",
+   "dose": 4,
+   "rep": 0,
+   "seed": 400,
+   "segments": [
+    [
+     82800,
+     57120,
+     84320
+    ],
+    [
+     109940,
+     138720,
+     165920
+    ],
+    [
+     191360,
+     220320,
+     247520
+    ],
+    [
+     245640,
+     138720,
+     165920
+    ]
+   ],
+   "candidates": 110
+  },
+  {
+   "key": "ws4x4_s4_r1",
+   "base": "ws4x4",
+   "base_run": "runs/github/46005759850/20261127T132719Z-ws4x4-sky130",
+   "dose": 4,
+   "rep": 1,
+   "seed": 401,
+   "segments": [
+    [
+     82800,
+     84320,
+     111520
+    ],
+    [
+     137080,
+     84320,
+     111520
+    ],
+    [
+     137080,
+     165920,
+     193120
+    ],
+    [
+     218500,
+     138720,
+     165920
+    ]
+   ],
+   "candidates": 110
+  },
+  {
+   "key": "ws4x4_s4_r2",
+   "base": "ws4x4",
+   "base_run": "runs/github/46005759850/20261127T132719Z-ws4x4-sky130",
+   "dose": 4,
+   "rep": 2,
+   "seed": 402,
+   "segments": [
+    [
+     55660,
+     193120,
+     220320
+    ],
+    [
+     82800,
+     247520,
+     274720
+    ],
+    [
+     218500,
+     220320,
+     247520
+    ],
+    [
+     272780,
+     165920,
+     193120
+    ]
+   ],
+   "candidates": 110
+  }
+ ],
+ "reflow": [
+  {
+   "key": "dr_k0_p0_s4_r0_reflow",
+   "of": "dr_k0_p0_s4_r0"
+  },
+  {
+   "key": "ws4x4_s4_r0_reflow",
+   "of": "ws4x4_s4_r0"
+  },
+  {
+   "key": "ws4x4_s2_r0_reflow",
+   "of": "ws4x4_s2_r0"
+  }
+ ]
+}
