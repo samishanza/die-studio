@@ -84,6 +84,22 @@ def plan(which: str, seed: int) -> list[dict]:
               {"kind": "cut", "srams": [], "cuts": [(VDD_M4_X[0], 420.0, 600.0), (VDD_M4_X[1], 100.0, 300.0)],
                **PDN}]
         return c
+    if which == "armc":
+        # arm (c) search: combinations of single-SRAM positions that gave b1 = 0 in the main set (core edges)
+        bl, bm, br = (10.12, 10.88), (309.58, 10.88), (709.32, 10.88)
+        ml, mr = (10.12, 342.72), (709.32, 342.72)
+        tl, tr = (10.12, 788.8), (709.32, 788.8)
+        combos = [[bl, br], [bl, tl], [br, tr], [tl, tr], [bl, tr], [br, tl], [ml, mr], [bl, mr], [ml, br],
+                  [bm, tl], [bm, tr], [bl, br, tl], [bl, br, tr], [bl, tl, tr], [br, tl, tr], [bm, tl, tr],
+                  [bl, br, ml], [bl, br, mr]]
+        legal = []
+        for s in combos:
+            try:
+                G.check([(x, y, G.SRAM_W, G.SRAM_H) for x, y in s])
+                legal.append(s)
+            except ValueError:
+                continue
+        return [{"kind": f"c{len(s)}", "srams": s, "cuts": [], **PDN} for s in legal]
     xs = np.linspace(G.CORE[0], G.CORE[2] - G.SRAM_W - 1.0, 8)
     ys = np.linspace(G.CORE[1], G.CORE[3] - G.SRAM_H - 3.0, 8)
     c += [{"kind": "k1", "srams": [G.snap(x, y)], "cuts": [], **PDN} for y in ys for x in xs]
