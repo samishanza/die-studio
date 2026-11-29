@@ -72,13 +72,13 @@ def segments(def_file: Path) -> list[tuple[int, int, int]]:
 
 def plan() -> dict:
     runs = []
-    for base in BASES:
+    for base, base_run in BASES.items():
         segs = segments(def_path(base))
         for s in DOSES:
             for r in range(REPS):
                 seed = seed_of(s, r)
                 pick = np.random.default_rng(seed).choice(len(segs), size=s, replace=False) if s else []
-                runs.append({"key": f"{base}_s{s}_r{r}", "base": base, "base_run": BASES[base], "dose": s, "rep": r,
+                runs.append({"key": f"{base}_s{s}_r{r}", "base": base, "base_run": base_run, "dose": s, "rep": r,
                              "seed": seed, "segments": [list(map(int, segs[i])) for i in sorted(pick)],
                              "candidates": len(segs)})
     reflow = [{"key": f"{b}_s{s}_r{r}_reflow", "of": f"{b}_s{s}_r{r}"} for b, s, r in REFLOW]
