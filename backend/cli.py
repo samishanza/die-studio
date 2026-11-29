@@ -234,11 +234,12 @@ def cmd_fs_run(args) -> int:
         _, folder = Design.load(Path(d).resolve())
         for r in range(args.repeat):
             key = f"{folder.name}-{r}" if args.repeat > 1 else folder.name
-            items.append({"key": key, "design": folder.relative_to(REPO).as_posix(), "set": settings})
+            items.append({"key": key, "design": folder.relative_to(REPO).as_posix(), "set": settings,
+                          "skip": [x for x in (args.skip or "").split(",") if x]})
     items = check_items(items)
     try:
         dest, prov = run_batch(REPO, items, args.tag, cpus=args.cpus, mem_gb=args.mem, until=args.until,
-                               minutes=args.minutes,
+                               minutes=args.minutes, full_results=args.full_results,
                                on_submit=lambda job, commit: print(f"submitted Slurm job {job} from {commit}",
                                                                    flush=True))
     except NoSession as e:
@@ -319,6 +320,9 @@ def main(argv=None) -> int:
     fs.add_argument("--repeat", type=int, default=1, help="identical runs per design (noise floor, determinism)")
     fs.add_argument("--until", default="gr_label")
     fs.add_argument("--minutes", type=int, default=330, help="Slurm time limit per task (shorter starts sooner)")
+    fs.add_argument("--skip", default="", help="also skip these stages (drc,lvs): the gate then does not check the run")
+    fs.add_argument("--full-results", action="store_true",
+                    help="copy back orfs/results (final DEF/SPEF/ODB) as well as the slim record")
     fs.set_defaults(fn=cmd_fs_run)
     args = p.parse_args(argv)
     return args.fn(args)

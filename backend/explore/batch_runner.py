@@ -25,6 +25,9 @@ from backend.flow.failures import FLOW_BUDGET_S, classify
 from backend.flow.knobs import validate
 
 REPO = Path(__file__).resolve().parents[2]
+# Stages an item may skip besides sim. Without drc and lvs the gate does not check the run (an `infra`/`no_record`
+# outcome), so this is only for data sets that are not studies, e.g. designs with an estimated macro that has no GDS.
+SKIPPABLE = {"drc", "lvs"}
 
 
 def check_items(items: list) -> list[dict]:
@@ -36,7 +39,13 @@ def check_items(items: list) -> list[dict]:
         design = (REPO / it["design"]).resolve()
         if design.parent != REPO / "designs" or not (design / "design.json").is_file():
             raise ValueError(f"not a design folder: {it['design']}")
-        out.append({"key": key, "design": design.relative_to(REPO).as_posix(), "set": validate(it.get("set", {}))})
+        skip = [str(x) for x in it.get("skip", [])]
+        if not set(skip) <= SKIPPABLE:
+            raise ValueError(f"cannot skip {sorted(set(skip) - SKIPPABLE)}; allowed: {sorted(SKIPPABLE)}")
+        x = {"key": key, "design": design.relative_to(REPO).as_posix(), "set": validate(it.get("set", {}))}
+        if skip:
+            x["skip"] = skip
+        out.append(x)
     return out
 
 
@@ -72,7 +81,7 @@ def prune(folder: str) -> None:
 
 def run_item(it: dict, until: str, executor: str = "docker", slim: bool = True) -> dict:
     """Run one checked item through `die run --json`; never raises for a flow failure."""
-    cmd = [sys.executable, "-m", "backend.cli", "run", it["design"], "--executor", executor, "--until", until, "--skip", "sim", "--json",
+    cmd = [sys.executable, "-m", "backend.cli", "run", it["design"], "--executor", executor, "--until", until, "--skip", ",".join(["sim", *it.get("skip", [])]), "--json",
            "--flow-budget-min", str(FLOW_BUDGET_S / 60)]
     for k, v in it["set"].items():
         cmd += ["--set", f"{k}={v}"]

@@ -1,0 +1,33 @@
+{
+ "name": "dr_k0_p2",
+ "top": "dr_top",
+ "pdk": "sky130",
+ "library": "sky130_fd_sc_hd",
+ "clock_port": "clk",
+ "clock_period_ns": 20.0,
+ "sources": [
+  "src/dr_top.v",
+  "src/ws4x4.v"
+ ],
+ "constraints": "constraint.sdc",
+ "orfs_config": "config.mk",
+ "generator": {
+  "module": "generators.macro_dose",
+  "for": "chip-tdl P2-H3",
+  "macros": 0,
+  "placement": 2,
+  "locations": [],
+  "die_area": [
+   0,
+   0,
+   560,
+   560
+  ],
+  "core_area": [
+   10,
+   10,
+   550,
+   550
+  ]
+ }
+}

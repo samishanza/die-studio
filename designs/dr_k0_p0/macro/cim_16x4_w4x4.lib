@@ -1,0 +1,169 @@
+/* Die Studio CIM estimate for cim_16x4_w4x4. Fidelity: estimate. Not characterised from a layout. */
+library (cim_16x4_w4x4_lib) {
+  delay_model : table_lookup ;
+  time_unit : "1ns" ;
+  voltage_unit : "1V" ;
+  current_unit : "1mA" ;
+  leakage_power_unit : "1nW" ;
+  capacitive_load_unit (1, pf) ;
+  pulling_resistance_unit : "1kohm" ;
+  nom_voltage : 1.8 ;
+  nom_temperature : 25 ;
+  nom_process : 1 ;
+  slew_lower_threshold_pct_rise : 20 ;
+  slew_upper_threshold_pct_rise : 80 ;
+  slew_lower_threshold_pct_fall : 20 ;
+  slew_upper_threshold_pct_fall : 80 ;
+  input_threshold_pct_rise : 50 ;
+  input_threshold_pct_fall : 50 ;
+  output_threshold_pct_rise : 50 ;
+  output_threshold_pct_fall : 50 ;
+  default_max_transition : 1.5 ;
+  type (x_bits_t) { base_type : array ; data_type : bit ; bit_width : 16 ; bit_from : 15 ; bit_to : 0 ; downto : true ; }
+  type (w_addr_t) { base_type : array ; data_type : bit ; bit_width : 4 ; bit_from : 3 ; bit_to : 0 ; downto : true ; }
+  type (w_data_t) { base_type : array ; data_type : bit ; bit_width : 16 ; bit_from : 15 ; bit_to : 0 ; downto : true ; }
+  type (y_t) { base_type : array ; data_type : bit ; bit_width : 52 ; bit_from : 51 ; bit_to : 0 ; downto : true ; }
+  cell (cim_16x4_w4x4) {
+    area : 19447.223 ;
+    is_macro_cell : true ;
+    dont_use : true ;
+    cell_leakage_power : 5.7720 ;
+    pg_pin (VPWR) { voltage_name : VPWR ; pg_type : primary_power ; }
+    pg_pin (VGND) { voltage_name : VGND ; pg_type : primary_ground ; }
+    pin (clk) {
+      direction : input ;
+      clock : true ;
+      capacitance : 0.01342 ;
+      internal_power () {
+        rise_power (scalar) { values ("2.0050") ; }
+        fall_power (scalar) { values ("2.0050") ; }
+      }
+    }
+    pin (rst) {
+      direction : input ;
+      capacitance : 0.00336 ;
+      related_power_pin : VPWR ;
+      related_ground_pin : VGND ;
+    }
+    pin (start) {
+      direction : input ;
+      capacitance : 0.00336 ;
+      related_power_pin : VPWR ;
+      related_ground_pin : VGND ;
+      timing () {
+        related_pin : "clk" ;
+        timing_type : setup_rising ;
+        rise_constraint (scalar) { values ("0.2087") ; }
+        fall_constraint (scalar) { values ("0.2087") ; }
+      }
+      timing () {
+        related_pin : "clk" ;
+        timing_type : hold_rising ;
+        rise_constraint (scalar) { values ("0.0500") ; }
+        fall_constraint (scalar) { values ("0.0500") ; }
+      }
+    }
+    bus (x_bits) {
+      bus_type : x_bits_t ;
+      direction : input ;
+      capacitance : 0.00336 ;
+      related_power_pin : VPWR ;
+      related_ground_pin : VGND ;
+      timing () {
+        related_pin : "clk" ;
+        timing_type : setup_rising ;
+        rise_constraint (scalar) { values ("0.2087") ; }
+        fall_constraint (scalar) { values ("0.2087") ; }
+      }
+      timing () {
+        related_pin : "clk" ;
+        timing_type : hold_rising ;
+        rise_constraint (scalar) { values ("0.0500") ; }
+        fall_constraint (scalar) { values ("0.0500") ; }
+      }
+    }
+    pin (w_en) {
+      direction : input ;
+      capacitance : 0.00336 ;
+      related_power_pin : VPWR ;
+      related_ground_pin : VGND ;
+      timing () {
+        related_pin : "clk" ;
+        timing_type : setup_rising ;
+        rise_constraint (scalar) { values ("0.2087") ; }
+        fall_constraint (scalar) { values ("0.2087") ; }
+      }
+      timing () {
+        related_pin : "clk" ;
+        timing_type : hold_rising ;
+        rise_constraint (scalar) { values ("0.0500") ; }
+        fall_constraint (scalar) { values ("0.0500") ; }
+      }
+    }
+    bus (w_addr) {
+      bus_type : w_addr_t ;
+      direction : input ;
+      capacitance : 0.00336 ;
+      related_power_pin : VPWR ;
+      related_ground_pin : VGND ;
+      timing () {
+        related_pin : "clk" ;
+        timing_type : setup_rising ;
+        rise_constraint (scalar) { values ("0.2087") ; }
+        fall_constraint (scalar) { values ("0.2087") ; }
+      }
+      timing () {
+        related_pin : "clk" ;
+        timing_type : hold_rising ;
+        rise_constraint (scalar) { values ("0.0500") ; }
+        fall_constraint (scalar) { values ("0.0500") ; }
+      }
+    }
+    bus (w_data) {
+      bus_type : w_data_t ;
+      direction : input ;
+      capacitance : 0.00336 ;
+      related_power_pin : VPWR ;
+      related_ground_pin : VGND ;
+      timing () {
+        related_pin : "clk" ;
+        timing_type : setup_rising ;
+        rise_constraint (scalar) { values ("0.2087") ; }
+        fall_constraint (scalar) { values ("0.2087") ; }
+      }
+      timing () {
+        related_pin : "clk" ;
+        timing_type : hold_rising ;
+        rise_constraint (scalar) { values ("0.0500") ; }
+        fall_constraint (scalar) { values ("0.0500") ; }
+      }
+    }
+    bus (y) {
+      bus_type : y_t ;
+      direction : output ;
+      related_power_pin : VPWR ;
+      related_ground_pin : VGND ;
+      timing () {
+        related_pin : "clk" ;
+        timing_type : rising_edge ;
+        cell_rise (scalar) { values ("0.4349") ; }
+        cell_fall (scalar) { values ("0.4349") ; }
+        rise_transition (scalar) { values ("0.15") ; }
+        fall_transition (scalar) { values ("0.15") ; }
+      }
+    }
+    pin (valid) {
+      direction : output ;
+      related_power_pin : VPWR ;
+      related_ground_pin : VGND ;
+      timing () {
+        related_pin : "clk" ;
+        timing_type : rising_edge ;
+        cell_rise (scalar) { values ("0.4349") ; }
+        cell_fall (scalar) { values ("0.4349") ; }
+        rise_transition (scalar) { values ("0.15") ; }
+        fall_transition (scalar) { values ("0.15") ; }
+      }
+    }
+  }
+}

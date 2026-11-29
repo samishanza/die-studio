@@ -8,6 +8,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+REPO_ROOT = Path(__file__).resolve().parents[1]
+
 from backend.flow.executor import ORFS_IMAGE, ApptainerExecutor, DockerExecutor
 from backend.flow.failures import FLOW_BUDGET_S, classify
 from backend.flow.stages import ORFS_STAGES, orfs_command
@@ -329,3 +331,36 @@ def test_batch_runner_passes_the_pre_registered_flow_budget(monkeypatch):
     batch_runner.run_item({"key": "k", "design": "designs/mac8", "set": {}}, "gr_label", slim=False)
     i = seen["cmd"].index("--flow-budget-min")
     assert float(seen["cmd"][i + 1]) == 300
+
+
+def test_items_may_skip_only_drc_and_lvs(monkeypatch):
+    from backend.explore import batch_runner
+
+    ok = batch_runner.check_items([{"key": "k", "design": "designs/mac8", "skip": ["drc", "lvs"]}])
+    assert ok[0]["skip"] == ["drc", "lvs"]
+    with pytest.raises(ValueError):
+        batch_runner.check_items([{"key": "k", "design": "designs/mac8", "skip": ["route"]}])
+    seen = {}
+    monkeypatch.setattr(batch_runner.subprocess, "run",
+                        lambda cmd, **k: seen.setdefault("cmd", cmd) and subprocess.CompletedProcess(cmd, 0, "", ""))
+    batch_runner.run_item(ok[0], "extract", slim=False)
+    assert seen["cmd"][seen["cmd"].index("--skip") + 1] == "sim,drc,lvs"
+
+
+def test_macro_dose_set_differs_only_in_macros():
+    import json as _json
+
+    from generators.macro_dose import PLACEMENTS, check_placements
+
+    check_placements()
+    folders = sorted((REPO_ROOT / "designs").glob("dr_k*_p*"))
+    assert len(folders) == 12
+    sdc = {(f / "constraint.sdc").read_text() for f in folders}
+    ports = {(f / "src" / "dr_top.v").read_text().split("module dr_top")[1].split(");")[0] for f in folders}
+    assert len(sdc) == 1 and len(ports) == 1  # same clock and the same top-level ports everywhere
+    for f in folders:
+        g = _json.loads((f / "design.json").read_text())["generator"]
+        mk = (f / "config.mk").read_text()
+        assert "DIE_AREA  = 0 0 560 560" in mk and ("MACRO_PLACEMENT_TCL" in mk) == (g["macros"] > 0)
+        assert (f / "macros.tcl").read_text().count("place_macro") == g["macros"]
+        assert [tuple(x) for x in g["locations"]] == PLACEMENTS[g["macros"]][g["placement"]]

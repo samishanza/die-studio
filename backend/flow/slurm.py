@@ -137,7 +137,7 @@ class Venue:
                 return t
             time.sleep(poll_s)
 
-    def fetch(self, repo: Path, tag: str) -> Path:
+    def fetch(self, repo: Path, tag: str, *, full_results: bool = False) -> Path:
         """Copy the batch results and the slim parts of each run folder into runs/farmshare/<tag>/."""
         require_free("copy run records back from FarmShare", path=repo)
         root = self.remote_root()
@@ -145,7 +145,7 @@ class Venue:
         dest.mkdir(parents=True, exist_ok=True)
         self.rsync([f"{self.host}:{root}/repo/runs/batch-{tag}/"], str(dest / "batch") + "/")
         folders = sorted({r["run_id"] for r in read_results(dest / "batch").values() if r.get("run_id")})
-        excl = [f"--exclude={x}" for x in SLIM_EXCLUDES]
+        excl = [f"--exclude={x}" for x in (("orfs/objects/",) if full_results else SLIM_EXCLUDES)]
         for f in folders:
             self.rsync([f"{self.host}:{root}/repo/runs/{f}/"], str(dest / f) + "/", excl)
         return dest
@@ -164,7 +164,8 @@ def git_commit(repo: Path) -> str:
 
 
 def run_batch(repo: Path, items: list[dict], tag: str, *, cpus: int = 2, mem_gb: int = 8, until: str = "gr_label",
-              minutes: int = TASK_MINUTES, venue: Venue | None = None, on_submit=None) -> tuple[Path, dict]:
+              minutes: int = TASK_MINUTES, venue: Venue | None = None, on_submit=None,
+              full_results: bool = False) -> tuple[Path, dict]:
     """Sync, submit, wait, fetch. Returns the local folder and provenance (commit, job id, per-task accounting)."""
     v = venue or Venue()
     commit = v.sync_code(repo)
@@ -173,7 +174,7 @@ def run_batch(repo: Path, items: list[dict], tag: str, *, cpus: int = 2, mem_gb:
     if on_submit:
         on_submit(job, commit)
     tasks = v.wait(job, len(items))
-    dest = v.fetch(repo, tag)
+    dest = v.fetch(repo, tag, full_results=full_results)
     prov = {"venue": "farmshare", "slurm_job": job, "commit": commit, "image": ORFS_IMAGE, "cpus": cpus,
             "minutes": minutes,
             "tasks": {items[k]["key"]: t for k, t in tasks.items() if k < len(items)}}
