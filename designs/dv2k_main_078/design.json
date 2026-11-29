@@ -1,0 +1,61 @@
+{
+ "name": "dv2k_main_078",
+ "top": "dv2_top",
+ "pdk": "sky130",
+ "library": "sky130_fd_sc_hd",
+ "clock_port": "clk",
+ "clock_period_ns": 10.0,
+ "sources": [
+  "src/dv2_top.v",
+  "src/ws8x8.v",
+  "src/sky130_sram_1kbyte_1rw1r_32x256_8_stub.v"
+ ],
+ "constraints": "constraint.sdc",
+ "orfs_config": "config.mk",
+ "generator": {
+  "module": "generators.macro_dose_v2",
+  "sha256": "17bc600a3c9a8745f7ef1853042ca5b2209145374ce039e556cb358b0ac8ba0c",
+  "arm": "cand",
+  "srams": [
+   [
+    324.76,
+    631.04
+   ],
+   [
+    171.12,
+    51.68
+   ]
+  ],
+  "cims": [],
+  "die_area": [
+   0,
+   0,
+   1200,
+   1200
+  ],
+  "core_area": [
+   10,
+   10,
+   1190,
+   1190
+  ],
+  "m4": [
+   1.6,
+   400.0
+  ],
+  "m5": [
+   1.6,
+   400.0
+  ],
+  "place_density": 0.6,
+  "gpl_seed": 0,
+  "cuts": false,
+  "pdn_def": true,
+  "note": "b1 candidate (k2)",
+  "vcd": null,
+  "bumps": {
+   "pitch_um": 280.0,
+   "edge_um": 20.0
+  }
+ }
+}

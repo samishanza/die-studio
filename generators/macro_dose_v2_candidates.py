@@ -37,7 +37,7 @@ def spans() -> list[tuple[float, float]]:
 
 def random_srams(rng: np.random.Generator, k: int, tries: int = 20000) -> list[tuple[float, float]]:
     for _ in range(tries):
-        pts = [G.snap(rng.uniform(G.CORE[0], G.CORE[2] - G.SRAM_W), rng.uniform(G.CORE[1], G.CORE[3] - G.SRAM_H))
+        pts = [G.snap(rng.uniform(G.CORE[0], G.CORE[2] - G.SRAM_W - 1.0), rng.uniform(G.CORE[1], G.CORE[3] - G.SRAM_H - 3.0))
                for _ in range(k)]
         try:
             G.check([(x, y, G.SRAM_W, G.SRAM_H) for x, y in pts])
@@ -60,6 +60,15 @@ def random_cuts(rng: np.random.Generator, n: int) -> list[tuple[float, float, fl
     return out
 
 
+def crossing_cuts(rng: np.random.Generator) -> list[tuple[float, float, float]]:
+    """One cut through a met5 crossing (it removes that met4-met5 via); kept only if the grid stays connected (b0 = 1
+    here, PSM's connectivity check in the full run)."""
+    x = float(rng.choice(VDD_M4_X))
+    yc = float(rng.choice(VDD_M5_Y))
+    lo, hi = rng.uniform(10.0, 390.0, 2)
+    return [(x, round(max(VDD_M4_Y[0] + MARGIN, yc - lo), 2), round(min(VDD_M4_Y[1] - MARGIN, yc + hi), 2))]
+
+
 def plan(which: str, seed: int) -> list[dict]:
     rng = np.random.default_rng(seed)
     four = [(19.78, 19.04), (690.0, 19.04), (19.78, 772.48), (690.0, 772.48)]
@@ -75,12 +84,13 @@ def plan(which: str, seed: int) -> list[dict]:
               {"kind": "cut", "srams": [], "cuts": [(VDD_M4_X[0], 420.0, 600.0), (VDD_M4_X[1], 100.0, 300.0)],
                **PDN}]
         return c
-    xs = np.linspace(G.CORE[0], G.CORE[2] - G.SRAM_W, 8)
-    ys = np.linspace(G.CORE[1], G.CORE[3] - G.SRAM_H, 8)
+    xs = np.linspace(G.CORE[0], G.CORE[2] - G.SRAM_W - 1.0, 8)
+    ys = np.linspace(G.CORE[1], G.CORE[3] - G.SRAM_H - 3.0, 8)
     c += [{"kind": "k1", "srams": [G.snap(x, y)], "cuts": [], **PDN} for y in ys for x in xs]
     for k, n in ((1, 10), (2, 25), (3, 10), (4, 25)):
         c += [{"kind": f"k{k}", "srams": random_srams(rng, k), "cuts": [], **PDN} for _ in range(n)]
     c += [{"kind": "cut", "srams": [], "cuts": random_cuts(rng, int(rng.integers(1, 7))), **PDN} for _ in range(30)]
+    c += [{"kind": "cut_cross", "srams": [], "cuts": crossing_cuts(rng), **PDN} for _ in range(10)]
     return c
 
 
