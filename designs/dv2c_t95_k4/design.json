@@ -1,0 +1,68 @@
+{
+ "name": "dv2c_t95_k4",
+ "top": "dv2_top",
+ "pdk": "sky130",
+ "library": "sky130_fd_sc_hd",
+ "clock_port": "clk",
+ "clock_period_ns": 9.5,
+ "sources": [
+  "src/dv2_top.v",
+  "src/ws8x8.v",
+  "src/sky130_sram_1kbyte_1rw1r_32x256_8_stub.v"
+ ],
+ "constraints": "constraint.sdc",
+ "orfs_config": "config.mk",
+ "generator": {
+  "module": "generators.macro_dose_v2",
+  "sha256": "caef652371f01204633b27d0250c9eba3a802a8364d592249eb8cbd0374e375a",
+  "arm": "calib",
+  "srams": [
+   [
+    19.78,
+    19.04
+   ],
+   [
+    690.0,
+    19.04
+   ],
+   [
+    19.78,
+    772.48
+   ],
+   [
+    690.0,
+    772.48
+   ]
+  ],
+  "cims": [],
+  "die_area": [
+   0,
+   0,
+   1200,
+   1200
+  ],
+  "core_area": [
+   10,
+   10,
+   1190,
+   1190
+  ],
+  "m4": [
+   1.6,
+   400.0
+  ],
+  "m5": [
+   1.6,
+   400.0
+  ],
+  "place_density": 0.6,
+  "gpl_seed": 0,
+  "cuts": false,
+  "note": "calibration C2: clock 9.5 ns, PDN 1.6,400 / 1.6,400 (C1 pick q4)",
+  "vcd": "/work/runs/vcd/k4_c0_t9.5/dv2.vcd",
+  "bumps": {
+   "pitch_um": 280.0,
+   "edge_um": 20.0
+  }
+ }
+}
