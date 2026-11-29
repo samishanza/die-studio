@@ -23,6 +23,8 @@ from pathlib import Path
 
 import numpy as np
 
+from backend.flow.pg_sources import pg_sources
+
 REPO = Path(__file__).resolve().parents[2]
 OUT = REPO / "runs" / "farmshare" / "strap-cut"
 BASES = {  # chip-tdl's request: (i) v1 macro-dose dr_k0_p0, (ii) ws4x4 GitHub run 46005759850
@@ -86,7 +88,28 @@ def plan() -> dict:
             "runs": runs, "reflow": reflow}
 
 
-def verify_cut(folder: Path, design: str, segs: list) -> dict:
+OUT2 = REPO / "runs" / "farmshare" / "strap-cut-v2"
+VARIANTS = ("segment", "whole")
+
+
+def plan2(first: dict) -> dict:
+    """The 2026-11-29 request: the same 24 jobs (bases, chosen segments, placement and routing) in two variants:
+    (i) `segment`, one met4 segment between two met5 crossings removed (a re-run of the first set), and (ii) `whole`,
+    the entire met4 strap that holds each chosen segment removed die-wide (once per strap)."""
+    runs = []
+    for v in VARIANTS:
+        for it in first["runs"]:
+            segs = it["segments"]
+            if v == "whole":
+                xs = sorted({x for x, _, _ in segs})
+                segs = [next(sg for sg in it["segments"] if sg[0] == x) for x in xs]
+            runs.append({**it, "key": f"{it['key']}_{v}", "of": it["key"], "variant": v, "segments": segs,
+                         "straps_removed": len({x for x, _, _ in segs}) if v == "whole" else None})
+    return {"rule": first["rule"] + "; variant segment = that segment only, variant whole = the whole strap holding "
+            "it (die-wide), once per strap", "runs": runs}
+
+
+def verify_cut(folder: Path, design: str, segs: list, whole: bool = False) -> dict:
     """After every stage: the final DEF still lacks each removed segment, and the GDS and the DRC report are newer
     than that DEF (so DRC checked the cut layout)."""
     res = folder / f"orfs/results/sky130hd/{design}/base"
@@ -95,7 +118,10 @@ def verify_cut(folder: Path, design: str, segs: list) -> dict:
     if not d.exists():
         return {"ok": False, "why": "no 6_final.def"}
     m4, _ = vdd_straps(d)
-    still = [s for s in segs if any(x == s[0] and a < s[1] and b > s[2] for x, a, b in m4)]
+    if whole:  # no met4 VDD stripe may remain at that x
+        still = [s for s in segs if any(x == s[0] for x, _, _ in m4)]
+    else:
+        still = [s for s in segs if any(x == s[0] and a < s[1] and b > s[2] for x, a, b in m4)]
     t = {p: (res / p).stat().st_mtime for p in ("6_final.def", "6_final.gds") if (res / p).exists()}
     lyr = rep / "6_drc.lyrdb"
     order = "6_final.gds" in t and t["6_final.gds"] >= t["6_final.def"] and lyr.exists() \
@@ -111,6 +137,8 @@ def one(plan_file: Path, index: int, executor_name: str) -> int:
     from backend.store.run import Run
 
     it = json.loads(plan_file.read_text())["runs"][index]
+    out = plan_file.resolve().parent
+    whole = it.get("variant") == "whole"
     base = REPO / it["base_run"]
     if not base.is_dir():  # on FarmShare the base runs sit directly under runs/
         base = REPO / "runs" / Path(it["base_run"]).name
@@ -125,7 +153,9 @@ def one(plan_file: Path, index: int, executor_name: str) -> int:
                                  "settings": bm["parameters"].get("settings"),
                                  "strap_cut": {"key": it["key"], "base_run": bm["run_id"], "dose": it["dose"],
                                                "seed": it["seed"], "segments_dbu": it["segments"],
-                                               "layer": "met4", "net": "VDD"}})
+                                               "variant": it.get("variant", "segment"),
+                                               "layer": "met4", "net": "VDD"},
+                                 "pg_sources": pg_sources(REPO / "designs" / it["base"] / "config.mk")})
     shutil.copytree(base / "orfs", run.folder / "orfs", symlinks=True)
     res = run.folder / f"orfs/reports/sky130hd/{it['base']}/base"
     for stale in ("die_extract", "die_pg", "6_drc.lyrdb", "6_drc_count.rpt"):
@@ -138,7 +168,7 @@ def one(plan_file: Path, index: int, executor_name: str) -> int:
                   f"orfs/results/sky130hd/{it['base']}/base/6_1_merged.gds"):
         (run.folder / stale).unlink(missing_ok=True)
     cuts = run.folder / "cuts.txt"
-    cuts.write_text("".join(f"{x} {a} {b}\n" for x, a, b in it["segments"]))
+    cuts.write_text("".join(f"{x} {a} {b}{' whole' if whole else ''}\n" for x, a, b in it["segments"]))
     cfg = f"/work/designs/{it['base']}/config.mk"
     work = f"/work/{(run.folder / 'orfs').relative_to(REPO).as_posix()}"
     over = {"DIE_STRAP_CUTS_FILE": f"/work/{cuts.relative_to(REPO).as_posix()}"}
@@ -162,7 +192,7 @@ def one(plan_file: Path, index: int, executor_name: str) -> int:
         print(f"{st.name:10} {rec.status:8} {rec.wall_s or 0:8.1f} s  {rec.log or rec.note}", flush=True)
         if rec.status != "ok":
             break
-    check = verify_cut(run.folder, it["base"], it["segments"])
+    check = verify_cut(run.folder, it["base"], it["segments"], whole)
     print("verify", check, flush=True)
     run.finish(None)
     ok = all(s.status == "ok" for s in run.manifest.stages) and len(run.manifest.stages) == len(stages)
@@ -170,8 +200,8 @@ def one(plan_file: Path, index: int, executor_name: str) -> int:
     result = {"key": it["key"], "run_id": run.manifest.run_id, "verify": check,
               "outcome": {"kind": "label_only" if ok else "refused", "code": None if ok else "stage_failed",
                           "detail": "" if ok else (run.manifest.stages[-1].name if check["ok"] else "verify")}}
-    (OUT / "batch").mkdir(parents=True, exist_ok=True)
-    (OUT / "batch" / f"{it['key']}.json").write_text(json.dumps(result))
+    (out / "batch").mkdir(parents=True, exist_ok=True)
+    (out / "batch" / f"{it['key']}.json").write_text(json.dumps(result))
     return 0 if ok else 1
 
 
@@ -182,11 +212,11 @@ FETCH = ["manifest.json", "cuts.txt", "logs", "orfs/results/*/*/base/6_final.def
 CHIP_TDL = Path.home() / "chip-tdl"
 
 
-def _fetch(v, run_id: str) -> Path:
+def _fetch(v, run_id: str, out: Path = OUT) -> Path:
     """Copy only the files chip-tdl needs (tar over ssh; this Mac's openrsync lacks rsync's filter rules)."""
     import subprocess
 
-    dest = OUT / run_id
+    dest = out / run_id
     dest.mkdir(parents=True, exist_ok=True)
     remote = f"cd {v.remote_root()}/repo/runs/{run_id} && tar czf - $(ls -d {' '.join(FETCH)} 2>/dev/null)"
     ssh = subprocess.Popen(["ssh", "-o", "BatchMode=yes", v.host, remote], stdout=subprocess.PIPE)
@@ -196,7 +226,7 @@ def _fetch(v, run_id: str) -> Path:
     return dest
 
 
-def collect() -> int:
+def collect(out: Path = OUT) -> int:
     """Fetch every finished strap-cut run (and re-flow) and write index.json. Numbers come from tool outputs and
     exact solves of PSM's own exported network; b1 from chip-tdl's rule, called read-only."""
     import gzip
@@ -206,23 +236,24 @@ def collect() -> int:
     from backend.parsers import pg_spice as P
 
     v = Venue()
-    pl = json.loads((OUT / "plan.json").read_text())
-    v.rsync([f"{v.host}:{v.remote_root()}/repo/runs/farmshare/strap-cut/batch/"], str(OUT / "batch") + "/")
+    pl = json.loads((out / "plan.json").read_text())
+    v.rsync([f"{v.host}:{v.remote_root()}/repo/{out.relative_to(REPO).as_posix()}/batch/"], str(out / "batch") + "/")
     rows = []
     for it in pl["runs"] + pl.get("reflow_done", []):
-        rec = OUT / "batch" / f"{it['key']}.json"
+        rec = out / "batch" / f"{it['key']}.json"
         if not rec.exists():
             rows.append({"key": it["key"], "status": "missing"})
             continue
         b = json.loads(rec.read_text())
-        d = _fetch(v, b["run_id"])
+        d = _fetch(v, b["run_id"], out)
         design = it.get("base") or it["key"].split("_s")[0]
         res = d / f"orfs/results/sky130hd/{design}/base"
         rep = d / f"orfs/reports/sky130hd/{design}/base"
         log = (d / "logs").glob("*strap_cut*.log")
         cutlog = next(iter(sorted(log)), None)
         cuttext = cutlog.read_text() if cutlog else ""
-        row = {**{k: it[k] for k in ("key", "base", "base_run", "dose", "rep", "seed") if k in it},
+        row = {**{k: it[k] for k in ("key", "of", "variant", "straps_removed", "base", "base_run", "dose", "rep",
+                                     "seed") if k in it},
                "run_id": b["run_id"], "outcome": b["outcome"],
                "segments_removed": [{"layer": "met4", "net": "VDD", "x_um": x / 1000, "y0_um": a / 1000,
                                      "y1_um": c / 1000} for x, a, c in it.get("segments", [])],
@@ -274,7 +305,7 @@ def collect() -> int:
         print(row["key"], row.get("outcome", {}).get("kind"), "drc", row.get("drc_violations"),
               row.get("check_power_grid"), "b1", row.get("b1", {}).get("b1"),
               "worst", row.get("ir", {}).get("psm_worst_drop_v"), flush=True)
-    (OUT / "index.json").write_text(json.dumps({"plan_rule": pl["rule"], "runs": rows}, indent=1))
+    (out / "index.json").write_text(json.dumps({"plan_rule": pl["rule"], "runs": rows}, indent=1))
     return 0
 
 
@@ -286,10 +317,19 @@ def main(argv: list[str] | None = None) -> int:
     o.add_argument("--plan", type=Path, required=True)
     o.add_argument("--index", type=int, required=True)
     o.add_argument("--executor", default="apptainer")
-    sub.add_parser("collect")
+    c = sub.add_parser("collect")
+    c.add_argument("--set", choices=["v1", "v2"], default="v1")
+    sub.add_parser("plan2")
     a = p.parse_args(argv)
     if a.cmd == "collect":
-        return collect()
+        return collect(OUT2 if a.set == "v2" else OUT)
+    if a.cmd == "plan2":
+        OUT2.mkdir(parents=True, exist_ok=True)
+        pl = plan2(json.loads((OUT / "plan.json").read_text()))
+        (OUT2 / "plan.json").write_text(json.dumps(pl, indent=1))
+        for r in pl["runs"]:
+            print(r["key"], r["segments"], r.get("straps_removed"))
+        return 0
     if a.cmd == "plan":
         OUT.mkdir(parents=True, exist_ok=True)
         pl = plan()
