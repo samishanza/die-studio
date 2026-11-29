@@ -94,7 +94,8 @@ SPACES = {
         "accv2_s0", ACCV2_S0_SPACE, ("pj_per_op", "ns_per_op", "die_area_um2"), np.full(3, np.nan),
         _accv2_split, _accv2_eval, "accelerator v2 as first pre-registered (clock 2.5-12 ns): the seed-0 pilot only"),
     "accv2": SearchSpace(
-        "accv2", ACCV2_SPACE, ("pj_per_op", "ns_per_op", "die_area_um2"), np.full(3, np.nan),
+        "accv2", ACCV2_SPACE, ("pj_per_op", "ns_per_op", "die_area_um2"),
+        np.array([4.5, 1.6, 1.1e6]),  # pre-registration Amendment 6, from the seed-100 pilot
         _accv2_split, _accv2_eval,
         "accelerator v2: array 2x2-6x6, weight- or output-stationary, INT4/INT8, 0-2 PE pipeline stages, clock "
         "period, utilisation, placement density, top routing layer, ABC script; objectives energy and time per "

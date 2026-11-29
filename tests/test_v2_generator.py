@@ -125,7 +125,7 @@ def test_accv2_space_points_name_committed_designs_and_allowed_knobs():
     assert over == {"MAX_ROUTING_LAYER": "met3", "ABC_AREA": "1", "MIN_CLK_ROUTING_LAYER": "met2"}
     with pytest.raises(ValueError):
         validate({"MAX_ROUTING_LAYER": 2})
-    assert not np.isfinite(sp.ref).any()  # fixed from the pilot by amendment, never before
+    assert list(sp.ref) == [4.5, 1.6, 1.1e6]  # Amendment 6: the seed-100 pilot's rule, never re-tuned
 
 
 def test_accv2_objectives():
@@ -134,6 +134,16 @@ def test_accv2_objectives():
     f = SPACES["accv2"].evaluate({"power.total": 2e-3, "design.die.area": 1e4}, {"ARRAY": 4}, 5.0)
     # 2 mW x 5 ns = 10 pJ per cycle over 32 operations
     assert f == {"pj_per_op": pytest.approx(10 / 32), "ns_per_op": 5 / 32, "die_area_um2": 1e4}
+
+
+def test_reference_point_is_the_seed_100_pilot_rule():
+    from backend.explore.pilot_report import report
+    from backend.explore.spaces import SPACES
+    from backend.explore.study import Study
+
+    r = report(Study.load(REPO / "explore/studies/accv2-pilot-s100.json"))
+    assert r["pass_20_50"] and r["refused"] == 12
+    assert [r["reference_point"][k] for k in SPACES["accv2"].objectives] == list(SPACES["accv2"].ref)
 
 
 def test_reference_point_rounds_up_to_two_significant_figures():

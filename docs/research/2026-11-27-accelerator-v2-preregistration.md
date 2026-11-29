@@ -220,3 +220,50 @@ they were run.
 100 --budget 48 --batch 48 --venue farmshare --minutes 90 --pilot`). The reference point (section 4) and the cost
 model come from that pilot. Section 2 gives no rule for a second miss; if the seed-100 pilot is also outside the band,
 the study goes ahead on this space and the miss is reported, because the bounds may change only once.
+
+### Amendment 6 (2026-11-29, after the seed-100 pilot, before any study round): reference point and cost model
+
+**Seed-0 pilot, final.** The r1-24 re-run under Amendment 4 first hit the 90-minute first-try Slurm limit and was not
+re-run, because the try cap counted the point's earlier recorded runs (fixed in `abf58c0`: the cap counts tries in
+one run). Re-run at the full 330-minute limit (`die explore-retry`, Slurm 2035924) it was admitted after a 118-minute
+flow. Seed 0 ends at 45 admitted, 3 refused (6.2%): outside the band, as Amendment 5 said.
+
+**Seed-100 pilot (section 2, space `accv2`, Slurm 2035511 and 2035857).** 48 points: 36 admitted, **12 refused
+(25%)**, no infrastructure failures counted. **Inside the 20-50% band: the pilot passes.** The rule Amendment 5 gave
+for a second miss does not apply.
+
+| key | configuration | clock (ns) | util (%) | top layer | refusal | detail |
+|---|---|---|---|---|---|---|
+| r1-3 | 3x3 WS INT4 p1 | 1.906 | 36 | met3 | timing_violated | setup WNS -1.174 ns |
+| r1-6 | 4x4 WS INT8 p0 | 4.574 | 26 | met4 | timing_violated | setup WNS -0.149 ns |
+| r1-11 | 6x6 WS INT4 p0 | 1.005 | 40 | met5 | timing_violated | setup WNS -2.341 ns |
+| r1-16 | 2x2 WS INT8 p1 | 1.507 | 66 | met5 | stage_failed | CTS: `DPL-0033` detailed placement check failed |
+| r1-18 | 3x3 WS INT8 p1 | 1.921 | 72 | met5 | stage_failed | CTS: `DPL-0033` detailed placement check failed |
+| r1-20 | 6x6 OS INT8 p1 | 2.52 | 51 | met5 | timing_violated | setup WNS -1.421 ns |
+| r1-23 | 3x3 OS INT4 p1 | 1.675 | 31 | met5 | timing_violated | setup WNS -1.354 ns |
+| r1-26 | 4x4 WS INT4 p0 | 3.008 | 64 | met5 | timing_violated | setup WNS -0.378 ns |
+| r1-31 | 4x4 OS INT4 p0 | 1.747 | 72 | met4 | stage_failed | CTS: `DPL-0038 Utilization greater than 100%` |
+| r1-36 | 2x2 OS INT8 p2 | 2.42 | 27 | met5 | timing_violated | setup WNS -0.770 ns |
+| r1-44 | 6x6 OS INT4 p1 | 1.625 | 25 | met4 | timing_violated | setup WNS -1.526 ns |
+| r1-45 | 2x2 WS INT4 p1 | 2.554 | 27 | met3 | timing_violated | setup WNS -0.526 ns |
+
+Eight points (r1-2, 32, 36, 37, 39, 40, 41, 45) hit the 90-minute first-try limit, six of them on one node (rye-02),
+and were re-run at 330 minutes as infrastructure failures; their second flows took 2-54 minutes.
+
+**Reference point (section 4).** Worst admitted values ×1.1, rounded up to two significant figures
+(`python -m backend.explore.pilot_report explore/studies/accv2-pilot-s100.json`):
+
+| objective | worst admitted | reference point |
+|---|---|---|
+| energy, pJ/op | 4.0472 | **4.5** |
+| time, ns/op | 1.4395 | **1.6** |
+| die area, um^2 | 949,641 | **1,100,000** |
+
+Fixed in `SPACES["accv2"].ref`. The five robustness points of section 7' scale this one.
+
+**Cost model.** Cost-aware BO's GP on log run time is fitted to each study's own runs as they come in (5'), not
+to the pilot. The pilot only sets the budget: flow minutes per point, mean 16.2, median 8.4 (by array size, median /
+max: 2x2 2.5 / 5.9, 3x3 5.7 / 10.7, 4x4 12.3 / 27.1, 6x6 35.6 / 64.5). The study is 10 x 12 shared + 10 x 5 x 36 =
+1,920 evaluations; at the pilot mean that is about 31,000 flow minutes (about 62,000 CPU-minutes at 2 CPUs per task),
+before re-runs. The first-try Slurm limit stays at 90 minutes (the largest admitted flow was 64.5 minutes; r1-24 of
+seed 0, at 118 minutes, shows a first try can time out, which is re-run, never refused).
