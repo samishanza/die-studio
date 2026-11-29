@@ -24,6 +24,7 @@ from backend.flow.collect import parser_for
 from backend.flow.design import Design
 from backend.flow.executor import ApptainerExecutor, DockerExecutor, LocalExecutor, RemoteExecutor
 from backend.flow.knobs import make_overrides, parse_settings, sdc_with_period
+from backend.flow.pg_sources import pg_sources
 from backend.flow.stages import ORFS_STAGES, budget_timeout, orfs_command, run_stage, sim_command
 from backend.gate.gate import check as gate_check
 from backend.store.diskguard import DiskSpaceError, free_gb, require_free
@@ -142,6 +143,7 @@ def cmd_run(args) -> int:
                      parameters={"clock_period_ns": settings.get("CLOCK_PERIOD", design.clock_period_ns),
                                  "skipped_stages": args.skip or None, "settings": settings or None,
                                  **({"post_pdn_cuts": args.post_pdn_cuts} if getattr(args, "post_pdn_cuts", None) else {}),
+                                 "pg_sources": pg_sources(folder / design.orfs_config),
                                  "runtime": runtime_info()})
     emit("start", f"run folder: {run.folder}", run_id=run.manifest.run_id,  # first, so a failed run can be found
          folder=str(run.folder))

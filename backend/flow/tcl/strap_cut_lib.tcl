@@ -7,6 +7,9 @@
 # piece keeps half the strap width past its via centre, so both vias stay fully enclosed by met4. Vias inside the
 # gap are left in place: their met3-met4 stacks stay connected to met1 below. Every removed and added box is printed
 # as "die-cut ..." for the record.
+#
+# A fourth field "whole" removes the entire stripe box that covers the segment (the strap die-wide) and adds nothing
+# back; vias are left in place exactly as in the segment case. Several cuts on one strap remove it once.
 
 proc die_cut_straps { cut_file net_name layer_name } {
   set block [ord::get_db_block]
@@ -17,7 +20,8 @@ proc die_cut_straps { cut_file net_name layer_name } {
   close $f
   set done 0
   foreach cut $cuts {
-    lassign $cut x y0 y1
+    lassign $cut x y0 y1 mode
+    set whole [expr { $mode eq "whole" }]
     set hit 0
     foreach sw [$net getSWires] {
       foreach box [$sw getWires] {
@@ -29,6 +33,11 @@ proc die_cut_straps { cut_file net_name layer_name } {
         set dir [$box getDirection]
         puts "die-cut remove $layer_name $bx0 $by0 $bx1 $by1"
         odb::dbSBox_destroy $box
+        if { $whole } {
+          set hit 1
+          incr done
+          break
+        }
         if { $y0 + $half > $by0 } {
           odb::dbSBox_create $sw $layer $bx0 $by0 $bx1 [expr { $y0 + $half }] $type $dir
           puts "die-cut add $layer_name $bx0 $by0 $bx1 [expr { $y0 + $half }]"
