@@ -99,7 +99,9 @@ def one(plan_file: Path, index: int, executor_name: str) -> int:
         base = REPO / "runs" / Path(it["base_run"]).name
     bm = json.loads((base / "manifest.json").read_text())
     ex = ApptainerExecutor(REPO, Path(os.environ["DIE_SIF"])) if executor_name == "apptainer" else None
-    run = Run.create(REPO / "runs", f"{it['base']}_cut", "sky130", library=bm.get("library"),
+    # The run keeps the base design's name: ORFS writes under that nickname and the parsers look for it. The cut
+    # is recorded in parameters.strap_cut and in the batch record.
+    run = Run.create(REPO / "runs", it["base"], "sky130", library=bm.get("library"),
                      design_hash=bm.get("design_hash"), executor=executor_name, image=getattr(ex, "image", None),
                      parameters={"clock_period_ns": bm["parameters"].get("clock_period_ns"),
                                  "skipped_stages": "lvs (placement and routing unchanged)",
