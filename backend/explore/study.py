@@ -8,6 +8,7 @@ run's manifest. A study resumes from its file after an interruption.
 from __future__ import annotations
 
 import json
+import re
 import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -242,11 +243,12 @@ def run_round_farmshare(study: Study, repo: Path, path: Path, *, cpus: int = 2) 
 
 
 def _run_evals(study: Study, repo: Path, path: Path, rnd: int, evals: list[Evaluation], *, cpus: int = 2,
-               label: str = "") -> None:
+               label: str = "", minutes: int | None = None) -> None:
     from backend.flow.slurm import TASK_MINUTES, Venue
 
     v = Venue()
-    minutes = study.task_minutes or TASK_MINUTES
+    minutes = minutes or study.task_minutes or TASK_MINUTES
+    first = {e.key: e.attempts for e in evals}  # MAX_INFRA_TRIES counts tries in this call, not earlier recorded runs
     while evals:
         attempt = max(e.attempts for e in evals)
         tag = f"{study.name}-r{rnd}{label}" + (f"-a{attempt}" if attempt > 1 else "")
@@ -257,7 +259,7 @@ def _run_evals(study: Study, repo: Path, path: Path, rnd: int, evals: list[Evalu
                              "keys": [e.key for e in evals], "venue": "farmshare", "minutes": minutes})
         study.save(path)
         infra = _collect_farmshare(study, repo, path, rnd, job, tag, evals)
-        evals = [e for e in infra if e.attempts < MAX_INFRA_TRIES]
+        evals = [e for e in infra if e.attempts - first[e.key] + 1 < MAX_INFRA_TRIES]
         if any(e.outcome["code"] == "job_timeout" for e in evals):
             minutes = TASK_MINUTES  # a short first-try limit never refuses a point: it is re-run at the full limit
         for e in evals:
@@ -275,8 +277,25 @@ def rerun_points(study: Study, repo: Path, path: Path, keys: list[str], reason: 
                           "refusal": e.refusal, "reason": reason})
         e.attempts += 1
         e.run_id, e.admitted, e.refusal, e.objectives, e.outcome = None, False, None, None, None
-    n = sum(1 for r in study.rounds if "-fix" in r.get("tag", "")) + 1
+    n = max((int(m.group(1)) for r in study.rounds if (m := re.search(r"-fix(\d+)", r.get("tag", "")))), default=0) + 1
     _run_evals(study, repo, path, evals[0].round, evals, label=f"-fix{n}")
+
+
+def retry_infra(study: Study, repo: Path, path: Path, keys: list[str]) -> None:
+    """Continue the infrastructure re-runs of points that ran out of tries (or were collected by a resume). A
+    job_timeout goes straight to the full Slurm limit, as it would have inside the round."""
+    from backend.flow.slurm import TASK_MINUTES
+
+    evals = [e for e in study.evaluations if e.key in set(keys)]
+    if len(evals) != len(set(keys)) or any(e.counts for e in evals):
+        raise ValueError("retry_infra takes only known keys whose last attempt was an infrastructure failure")
+    minutes = TASK_MINUTES if any(e.outcome["code"] == "job_timeout" for e in evals) else None
+    rnd = evals[0].round
+    last = next((r["tag"] for r in reversed(study.rounds) if set(keys) <= set(r["keys"])), "")
+    label = last[len(f"{study.name}-r{rnd}"):].split("-a")[0]
+    for e in evals:
+        e.attempts += 1
+    _run_evals(study, repo, path, rnd, evals, label=label, minutes=minutes)
 
 
 def resume_farmshare(study: Study, repo: Path, path: Path) -> None:

@@ -295,7 +295,7 @@ def test_rerun_points_keeps_the_point_and_records_the_earlier_attempt(tmp_path, 
                                    outcome={"kind": "refused", "code": "stage_failed", "detail": "floorplan"})]
     seen = {}
 
-    def fake(study, repo, path, rnd, evals, label=""):
+    def fake(study, repo, path, rnd, evals, label="", minutes=None):
         seen.update(rnd=rnd, label=label, keys=[e.key for e in evals], items=S._items(study, evals))
 
     monkeypatch.setattr(S, "_run_evals", fake)
@@ -306,6 +306,57 @@ def test_rerun_points_keeps_the_point_and_records_the_earlier_attempt(tmp_path, 
     assert e.refusal is None and e.u == [0.5] * 3 and e.settings == {"CLOCK_PERIOD": 5.0}
     with pytest.raises(ValueError):
         S.rerun_points(st, tmp_path, tmp_path / "t.json", ["nope"], "x")
+
+
+def test_infra_try_cap_counts_this_run_not_earlier_recorded_runs(tmp_path, monkeypatch):
+    """r1-24 of the seed-0 pilot: three recorded runs before a setup fix, then a first-try timeout. It must still be
+    re-run at the full limit, and retry_infra continues a point that ran out of tries."""
+    from backend.explore import study as S
+    from backend.flow import slurm
+
+    calls = []
+    states = iter(["TIMEOUT", "COMPLETED", "TIMEOUT", "TIMEOUT", "TIMEOUT", "COMPLETED"])
+
+    class V:
+        def sync_code(self, repo):
+            return "abc"
+
+        def ensure_env(self):
+            pass
+
+        def submit(self, items, tag, cpus=2, minutes=330):
+            calls.append((tag, [i["key"] for i in items], minutes))
+            return str(100 + len(calls))
+
+        def wait(self, job, n):
+            self.state = next(states)
+            return {0: {"state": self.state, "elapsed_s": 60, "cpus": 2}}
+
+        def fetch(self, repo, tag):
+            d = tmp_path / tag
+            (d / "batch").mkdir(parents=True, exist_ok=True)
+            if self.state == "COMPLETED":  # a timed-out task wrote nothing
+                (d / "batch" / f"{calls[-1][1][0]}.json").write_text(json.dumps(
+                    {"run_id": None, "outcome": {"kind": "refused", "code": "stage_failed", "detail": ""}}))
+            return d
+
+    monkeypatch.setattr(slurm, "Venue", V)
+    st = S.Study("t", "space:mac8", "random", 1, 1, 1, venue="farmshare", task_minutes=90)
+    st.evaluations = [S.Evaluation("r1-0", 1, {"CLOCK_PERIOD": 5.0}, [0.5] * 3, attempts=3,
+                                   outcome={"kind": "refused", "code": "budget", "detail": ""})]
+    path = tmp_path / "t.json"
+    S.rerun_points(st, tmp_path, path, ["r1-0"], "Amendment 4")
+    assert [c[2] for c in calls] == [90, 330] and calls[1][1] == ["r1-0-a5"]
+    assert st.evaluations[0].counts
+    calls.clear()
+    st.evaluations[0].outcome = {"kind": "refused", "code": "budget", "detail": ""}
+    with pytest.raises(ValueError):
+        S.retry_infra(st, tmp_path, path, ["r1-0"])  # only infrastructure failures are continued
+    S.rerun_points(st, tmp_path, path, ["r1-0"], "x")  # three timeouts: out of tries, recorded as infra
+    assert len(calls) == 3 and not st.evaluations[0].counts
+    calls.clear()
+    S.retry_infra(st, tmp_path, path, ["r1-0"])
+    assert calls == [("t-r1-fix2-a9", ["r1-0-a9"], 330)] and st.evaluations[0].counts
 
 
 def test_flow_budget_replaces_per_stage_limits():

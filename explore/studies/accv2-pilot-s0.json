@@ -1173,19 +1173,19 @@
     0.8688542943473193
    ],
    "github_run": null,
-   "run_id": "20261128T135445Z-v2_ws6x6_i8_p2-sky130",
+   "run_id": null,
    "admitted": false,
-   "refusal": "budget",
+   "refusal": "job_timeout",
    "objectives": null,
    "setup_wns": 6.19583,
    "flow_seconds": 5630.905000000001,
-   "slurm_job": "2034069",
+   "slurm_job": "2035510",
    "outcome": {
-    "kind": "refused",
-    "code": "budget",
-    "detail": "stage lvs timed out"
+    "kind": "infra",
+    "code": "job_timeout",
+    "detail": "Slurm state TIMEOUT"
    },
-   "attempts": 3,
+   "attempts": 4,
    "history": [
     {
      "attempts": 1,
@@ -1198,6 +1198,18 @@
      },
      "refusal": "stage_failed",
      "reason": "Amendment 3: met3 cap needs MIN_CLK_ROUTING_LAYER=met2 (ODB-0137 setup error)"
+    },
+    {
+     "attempts": 3,
+     "run_id": "20261128T135445Z-v2_ws6x6_i8_p2-sky130",
+     "slurm_job": "2034069",
+     "outcome": {
+      "kind": "refused",
+      "code": "budget",
+      "detail": "stage lvs timed out"
+     },
+     "refusal": "budget",
+     "reason": "Amendment 4: per-stage LVS limit is not the pre-registered whole-flow budget"
     }
    ]
   },
@@ -2434,6 +2446,23 @@
    "cpu_minutes": 376.3,
    "wall_minutes": 94.1,
    "infra": []
+  },
+  {
+   "round": 1,
+   "slurm_job": "2035510",
+   "tag": "accv2-pilot-s0-r1-fix3-a4",
+   "commit": "a4ea791c66fcd648bab4dc1a15d588b093ac28d0",
+   "status": "done",
+   "keys": [
+    "r1-24"
+   ],
+   "venue": "farmshare",
+   "minutes": 90,
+   "cpu_minutes": 360.4,
+   "wall_minutes": 90.1,
+   "infra": [
+    "r1-24"
+   ]
   }
  ],
  "space": "accv2_s0",

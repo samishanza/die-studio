@@ -221,6 +221,17 @@ def cmd_explore_rerun(args) -> int:
     return 0
 
 
+def cmd_explore_retry(args) -> int:
+    from backend.explore.study import Study, retry_infra
+
+    path = REPO / "explore" / "studies" / f"{args.name}.json"
+    study = Study.load(path)
+    if study.venue != "farmshare":
+        sys.exit("re-runs are implemented for FarmShare studies only")
+    retry_infra(study, REPO, path, args.keys)
+    return 0
+
+
 def cmd_fs_run(args) -> int:
     from backend.explore.batch_runner import check_items
     from backend.flow.slurm import NoSession, run_batch
@@ -310,6 +321,10 @@ def main(argv=None) -> int:
     xr.add_argument("--keys", nargs="+", required=True)
     xr.add_argument("--reason", required=True, help="why (cite the pre-registration amendment)")
     xr.set_defaults(fn=cmd_explore_rerun)
+    xi = sub.add_parser("explore-retry", help="continue the infrastructure re-runs of points that ran out of tries")
+    xi.add_argument("name")
+    xi.add_argument("--keys", nargs="+", required=True)
+    xi.set_defaults(fn=cmd_explore_retry)
     f.set_defaults(fn=cmd_gh_fetch)
     fs = sub.add_parser("fs-run", help="run designs on FarmShare (Slurm array, Apptainer) and fetch slim records")
     fs.add_argument("designs", nargs="+")
