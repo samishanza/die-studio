@@ -76,3 +76,6 @@ library distribution used by the flow image, any OpenRAM-generated SKY130 macros
 A scan of every installed package after install found only permissive licences, apart from three already present
 before this change: certifi (MPL-2.0, unmodified, used as a library), gdstk (BSL-1.0) and caniuse-lite (CC-BY-4.0,
 browser data used by the build tooling). None is GPL.
+
+2026-11-30: SciPy (BSD-3-Clause, already recorded above as a BoTorch dependency) is now declared directly in the
+`flow` extra, because `backend/parsers/pg_spice.py` and `backend/flow/strap_cut.py` use it for the sparse solve.
