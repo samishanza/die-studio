@@ -5,7 +5,9 @@ import { MetricChip } from "../components/MetricChip";
 import { Empty, ErrorBox, OutcomeBadge, PageSkeleton } from "../components/ui";
 import { metricOf, useRuns, type RunSummary } from "../data";
 
-export type RunsSearch = { q?: string; design?: string; outcome?: string; sort?: SortKey; dir?: "asc" | "desc" };
+export type RunsSearch = { q?: string; design?: string; outcome?: string; sort?: SortKey; dir?: "asc" | "desc"; sel?: string };
+export const MAX_COMPARE = 8;
+export const selected = (s: RunsSearch) => (s.sel ? s.sel.split(",").filter(Boolean) : []);
 export type SortKey = "started" | "run" | "design" | "outcome" | "wns" | "area" | "power";
 const SORTS: SortKey[] = ["started", "run", "design", "outcome", "wns", "area", "power"];
 
@@ -15,6 +17,7 @@ export function validateRunsSearch(s: Record<string, unknown>): RunsSearch {
     q: str(s.q), design: str(s.design), outcome: str(s.outcome),
     sort: SORTS.includes(s.sort as SortKey) ? (s.sort as SortKey) : undefined,
     dir: s.dir === "asc" || s.dir === "desc" ? s.dir : undefined,
+    sel: typeof s.sel === "string" && /^[\w.,-]{1,2000}$/.test(s.sel) ? s.sel.split(",").slice(0, MAX_COMPARE).join(",") : undefined,
   };
 }
 
@@ -66,7 +69,13 @@ export function RunsTable({ runs, search, onSearch, fixedDesign, height = "calc(
     onSearch({ ...search, sort: k, dir });
   };
   const arrow = (k: SortKey | null) => k && (search.sort ?? "started") === k ? ((search.dir ?? (k === "started" ? "desc" : "asc")) === "asc" ? " ↑" : " ↓") : "";
-  const cols = "minmax(250px, 2fr) minmax(100px, 0.9fr) minmax(140px, 1.1fr) 190px 190px 180px 130px";
+  const sel = selected(search);
+  const toggle = (id: string) => {
+    const next = sel.includes(id) ? sel.filter((x) => x !== id) : [...sel, id].slice(-MAX_COMPARE);
+    onSearch({ ...search, sel: next.length ? next.join(",") : undefined });
+  };
+  const navigate = useNavigate();
+  const cols = "36px minmax(250px, 2fr) minmax(100px, 0.9fr) minmax(140px, 1.1fr) 190px 190px 180px 130px";
   return (
     <div style={{ display: "grid", gap: 10 }}>
       <div className="row">
@@ -82,9 +91,17 @@ export function RunsTable({ runs, search, onSearch, fixedDesign, height = "calc(
           {outcomes.map(([k, n]) => <option key={k} value={k}>{k.replace(":", " · ")} ({n})</option>)}
         </select>
         <span className="muted" data-testid="runs-count">{rows.length.toLocaleString()} of {runs.length.toLocaleString()} runs</span>
+        <span style={{ flex: 1 }} />
+        {sel.length > 0 && <>
+          <button className="btn" onClick={() => onSearch({ ...search, sel: undefined })}>Clear selection</button>
+          <Link to="/compare" search={{ runs: sel.join(",") }} className="btn" data-testid="compare-selected"
+            aria-disabled={sel.length < 2} style={sel.length < 2 ? { opacity: 0.5, pointerEvents: "none" } : undefined}>
+            Compare {sel.length} run{sel.length === 1 ? "" : "s"}</Link>
+        </>}
       </div>
       <div className="vt" style={{ ["--cols" as string]: cols }} role="table" aria-rowcount={rows.length}>
         <div className="vt-head" role="row">
+          <div role="columnheader" aria-label="Select" />
           {COLS.map((c) => <div key={c.label} role="columnheader" aria-sort={c.key && (search.sort ?? "started") === c.key ? ((search.dir ?? (c.key === "started" ? "desc" : "asc")) === "asc" ? "ascending" : "descending") : "none"}>
             {c.key ? <button onClick={() => sortBy(c.key!)}>{c.label}{arrow(c.key)}</button> : <span style={{ padding: "8px 10px", display: "block" }}>{c.label}</span>}
           </div>)}
@@ -95,15 +112,17 @@ export function RunsTable({ runs, search, onSearch, fixedDesign, height = "calc(
               {v.getVirtualItems().map((it) => {
                 const r = rows[it.index];
                 return (
-                  <Link key={r.run_id} to="/runs/$runId" params={{ runId: r.run_id }} className="vt-row" role="row" style={{ transform: `translateY(${it.start}px)` }} data-testid="run-row">
-                    <div className="mono" title={r.run_id}>{r.run_id}</div>
+                  <div key={r.run_id} className={`vt-row${sel.includes(r.run_id) ? " selected" : ""}`} role="row" style={{ transform: `translateY(${it.start}px)` }} data-testid="run-row"
+                    onClick={(e) => { if ((e.target as HTMLElement).closest("input,a")) return; navigate({ to: "/runs/$runId", params: { runId: r.run_id } }); }}>
+                    <div><input type="checkbox" aria-label={`Select ${r.run_id} for comparison`} checked={sel.includes(r.run_id)} onChange={() => toggle(r.run_id)} /></div>
+                    <div className="mono" title={r.run_id}><Link to="/runs/$runId" params={{ runId: r.run_id }} style={{ color: "inherit" }}>{r.run_id}</Link></div>
                     <div>{r.design}</div>
                     <div><OutcomeBadge o={r.outcome} /></div>
                     <div><MetricChip m={metricOf(r, "timing.setup.ws")} /></div>
                     <div><MetricChip m={metricOf(r, "design.instance.area")} /></div>
                     <div><MetricChip m={metricOf(r, "power.total")} /></div>
                     <div className="muted">{r.started_at.slice(0, 16).replace("T", " ")}</div>
-                  </Link>);
+                  </div>);
               })}
             </div>
           </div>)}
@@ -115,6 +134,7 @@ export function RunsTable({ runs, search, onSearch, fixedDesign, height = "calc(
 export function RunsPage({ search }: { search: RunsSearch }) {
   const runs = useRuns();
   const navigate = useNavigate();
+  // the table's own navigate covers row clicks; this one keeps filters in the URL
   if (runs.error) return <ErrorBox error={runs.error} what="runs" />;
   if (!runs.data) return <PageSkeleton />;
   return (

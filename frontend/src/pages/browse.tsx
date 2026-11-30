@@ -2,6 +2,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { Fragment, useMemo } from "react";
 import { Empty, ErrorBox, OutcomeBadge, PageSkeleton, Stat } from "../components/ui";
 import { designNames, useDesigns, useResearch, useRuns, useStudies, type Evaluation, type Outcome, type Study } from "../data";
+import { ParetoChart } from "../components/ParetoChart";
 import { RunsTable, type RunsSearch } from "./runs";
 
 const enc = encodeURIComponent;
@@ -94,7 +95,8 @@ export function DesignPage({ design, search }: { design: string; search: RunsSea
     <div style={{ display: "grid", gap: 16 }}>
       <div>
         <h1 className="mono">{design}</h1>
-        {info ? <div className="row muted">top <code>{info.top}</code><span>·</span>clock {info.clock_period_ns} ns<span>·</span><code>{info.path}</code></div>
+        {info ? <div className="row muted">top <code>{info.top}</code><span>·</span>clock {info.clock_period_ns} ns<span>·</span><code>{info.path}</code>
+          <span style={{ flex: 1 }} /><Link to="/runs/new" search={{ design }} className="btn">New run of {design}</Link></div>
           : <div className="muted">No design.json on this machine; runs only.</div>}
       </div>
       {related.length > 0 && <div className="row"><span className="muted">Studies:</span>{related.map((s) => <Link key={s.name} to="/studies/$study" params={{ study: s.name }}>{s.name}</Link>)}</div>}
@@ -156,6 +158,7 @@ export function StudyPage({ study }: { study: string }) {
         <div className="card"><Stat label="Final hypervolume">{hv.length ? <>{fmtObj(hv[hv.length - 1])} <span className="badge neutral">{st.fidelity.hypervolume}</span></> : "—"}</Stat></div>
         <div className="card"><Stat label="Objectives">{st.objectives.join(", ")}</Stat></div>
       </div>
+      <ParetoChart study={st.name} evaluations={st.evaluations} objectives={st.objectives} />
       <h2 style={{ margin: 0 }}>Points</h2>
       <p className="muted" style={{ margin: 0, fontSize: 13 }}>Select a point to see its settings, objectives and run.</p>
       <div style={{ overflow: "auto" }}>

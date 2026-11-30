@@ -14,6 +14,9 @@ export function load<T>(key: string, fetcher: () => Promise<T>): Promise<T> {
   return cache.get(key) as Promise<T>;
 }
 
+/** Drop a cached key so the next use refetches (e.g. the runs list after a new run). */
+export function forget(key: string) { cache.delete(key); done.delete(key); }
+
 export type Resource<T> = { data: T | undefined; error: string | null; loading: boolean };
 
 export function useResource<T>(key: string | null, fetcher: () => Promise<T>): Resource<T> {

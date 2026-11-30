@@ -9,10 +9,11 @@ const NAV = [
   { to: "/designs", label: "Designs" },
   { to: "/studies", label: "Studies" },
   { to: "/runs", label: "Runs" },
+  { to: "/compare", label: "Compare runs" },
   { to: "/research", label: "Research" },
 ] as const;
 const TOOLS = [
-  { tool: "compare", label: "Compare & Roofline" },
+  { tool: "accelerators", label: "Accelerators & Roofline" },
   { tool: "design-space", label: "Design Space" },
   { tool: "rtl", label: "RTL Editor" },
 ] as const;
@@ -31,6 +32,7 @@ export function Shell() {
       <nav className="side" aria-label="Main">
         <div className="brand"><Link to="/" style={{ color: "inherit" }}>Die Studio</Link>
           <button className="kbd" onClick={() => setOpen(true)} aria-label="Open command palette" title="Search (⌘K)">⌘K</button></div>
+        <Link to="/runs/new" className="new-run" activeProps={{ className: "new-run active" }}>+ New run</Link>
         {NAV.map((n) => (
           <Link key={n.to} to={n.to} activeOptions={{ exact: "exact" in n }} activeProps={{ className: "active" }}>{n.label}</Link>
         ))}
@@ -68,6 +70,10 @@ export function crumbsFor(pathname: string, search: Record<string, unknown>): Cr
     c.push({ label: "Studies", href: "/studies" });
     if (seg[1]) c.push({ label: seg[1], href: `/studies/${enc(seg[1])}` });
     if (seg[2] === "points" && seg[3]) c.push({ label: `point ${seg[3]}`, href: `/studies/${enc(seg[1])}/points/${enc(seg[3])}` });
+  } else if (seg[0] === "compare") {
+    c.push({ label: "Runs", href: "/runs" }, { label: "Compare" });
+  } else if (seg[0] === "runs" && seg[1] === "new") {
+    c.push({ label: "Runs", href: "/runs" }, { label: "New run" });
   } else if (seg[0] === "runs") {
     const study = typeof search.study === "string" ? search.study : null;
     const point = typeof search.point === "string" ? search.point : null;

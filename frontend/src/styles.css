@@ -120,3 +120,10 @@ a.btn:hover { text-decoration: none; filter: brightness(1.1); }
 .md th { background: var(--panel); }
 .md blockquote { margin: 12px 0; padding: 4px 14px; border-left: 3px solid var(--line-strong); color: var(--muted); }
 .md section.highlight { border: 1px solid #d2992266; background: #d299220a; border-radius: var(--radius); padding: 4px 16px; margin: 16px 0; }
+.vt-row { cursor: pointer; }
+.vt-row.selected { background: var(--accent-weak); }
+.vt-row input[type=checkbox] { accent-color: var(--accent); cursor: pointer; }
+.best { color: var(--good); font-weight: 600; }
+.worst { color: var(--muted); }
+.side a.new-run { border: 1px solid var(--line-strong); text-align: center; margin: 0 4px 10px; color: var(--text); }
+.side a.new-run:hover { border-color: var(--accent); }

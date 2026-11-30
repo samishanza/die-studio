@@ -9,7 +9,10 @@ type Pick =
 
 const isFillOrTap = (macro: string) => /__(fill|decap|tapvpwrvgnd|tap)_/.test(macro);
 
-export function Layout2D({ runId }: { runId: string | null }) {
+export type LayoutLink = { cx?: number; cy?: number; s?: number; overlay?: string };
+
+/** `link` restores a shared view (centre in um, um per pixel, overlay); `onLink` reports changes (debounced). */
+export function Layout2D({ runId, link, onLink }: { runId: string | null; link?: LayoutLink; onLink?: (l: LayoutLink) => void }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rendererRef = useRef<LayoutRenderer | null>(null);
   const cellsRef = useRef<{ buf: WebGLBuffer; count: number } | null>(null);
@@ -35,12 +38,23 @@ export function Layout2D({ runId }: { runId: string | null }) {
       setOn(Object.fromEntries(m.layers.map((l) => [l.key, l.on])));
       setMeta(m);
       const c = canvasRef.current!, [x0, y0, x1, y1] = m.die;
-      setView({ cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, umPerPx: Math.max((x1 - x0) / c.width, (y1 - y0) / c.height) * 1.08 });
+      const fit = { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, umPerPx: Math.max((x1 - x0) / c.width, (y1 - y0) / c.height) * 1.08 };
+      const ok = link && link.cx !== undefined && link.cy !== undefined && link.s !== undefined && link.s > 0;
+      setView(ok ? { cx: link!.cx!, cy: link!.cy!, umPerPx: link!.s! } : fit);
+      if (link?.overlay) setOverlay(link.overlay);
     }).catch((e) => setError(String(e)));
-    setHeatmaps({}); setCellMetrics(null); setOverlay("none");
+    setHeatmaps({}); setCellMetrics(null); setOverlay(link?.overlay ?? "none");
     api3.heatmaps(runId).then(setHeatmaps).catch(() => {});  // runs before Phase 3 have none
     api3.instanceMetrics(runId).then(setCellMetrics).catch(() => {});
   }, [runId]);
+
+  // Report the camera and overlay so the page can keep them in the URL (replace, not push: pans are not history).
+  useEffect(() => {
+    if (!onLink || !meta) return;
+    const t = setTimeout(() => onLink({ cx: +view.cx.toFixed(2), cy: +view.cy.toFixed(2), s: +view.umPerPx.toPrecision(4), overlay: overlay === "none" ? undefined : overlay }), 400);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view.cx, view.cy, view.umPerPx, overlay, meta]);
 
   // Heatmap / per-cell overlay.
   useEffect(() => {

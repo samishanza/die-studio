@@ -6,6 +6,8 @@ import { useResearchDoc } from "./data";
 import { DesignPage, DesignsPage, Home, PointPage, ResearchPage, StudiesPage, StudyPage } from "./pages/browse";
 import { ALL_TABS, RunLayout, validateRunSearch, type TabId } from "./pages/run";
 import { RunsPage, validateRunsSearch } from "./pages/runs";
+import { ComparePage, validateCompareSearch } from "./pages/compare";
+import { NewRunPage } from "./pages/newrun";
 import { Shell } from "./shell";
 import { Compare } from "./views/Compare";
 import { DesignSpace } from "./views/DesignSpace";
@@ -57,6 +59,16 @@ const runTab = createRoute({
   },
 });
 
+const compare = createRoute({
+  getParentRoute: () => root, path: "/compare", validateSearch: validateCompareSearch,
+  component: function C() { return <ComparePage search={compare.useSearch()} />; },
+});
+const newRun = createRoute({
+  getParentRoute: () => root, path: "/runs/new",
+  validateSearch: (s: Record<string, unknown>): { design?: string } => ({ design: typeof s.design === "string" && /^[\w-]{1,80}$/.test(s.design) ? s.design : undefined }),
+  component: function N() { return <NewRunPage design={newRun.useSearch().design} />; },
+});
+
 const research = createRoute({ getParentRoute: () => root, path: "/research", component: ResearchPage });
 const researchDoc = createRoute({
   getParentRoute: () => root, path: "/research/$",
@@ -82,7 +94,7 @@ function ResearchDoc({ name }: { name: string }) {
 }
 
 const TOOLS: Record<string, () => JSX.Element> = {
-  compare: () => <><h1>Compare &amp; Roofline</h1><Compare /></>,
+  accelerators: () => <><h1>Accelerators &amp; Roofline</h1><Compare /></>,
   "design-space": () => <><h1>Design Space</h1><DesignSpace /></>,
   rtl: () => <><h1>RTL Editor</h1><Suspense fallback={<PageSkeleton rows={12} />}><RtlEditor /></Suspense></>,
 };
@@ -92,7 +104,7 @@ const tool = createRoute({
   component: function T() { const View = TOOLS[tool.useParams().tool]; return <View />; },
 });
 
-const routeTree = root.addChildren([index, designs, design, studies, study, point, runs, run, runTab, research, researchDoc, tool]);
+const routeTree = root.addChildren([index, designs, design, studies, study, point, runs, newRun, run, runTab, compare, research, researchDoc, tool]);
 
 export const router = createRouter({ routeTree, defaultPreload: "intent", scrollRestoration: true });
 

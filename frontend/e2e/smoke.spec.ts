@@ -20,7 +20,9 @@ const ROUTES: [string, string][] = [
     .map((t) => [`run-${t}`, `/runs/${RUN}/${t}`] as [string, string]),
   ["research", "/research"],
   ["research-note", "/research/2026-11-29-macro-dose-v2-calibration#known-limitation-openroad-s-ir-numbers-snap-vias-added-2026-11-29"],
-  ["tool-compare", "/tools/compare"],
+  ["tool-accelerators", "/tools/accelerators"],
+  ["new-run", "/runs/new?design=mac8"],
+  ["compare", `/compare?runs=${RUN},${process.env.SMOKE_RUN2 ?? "20261127T102650Z-mac8-sky130"}`],
   ["tool-design-space", "/tools/design-space"],
   ["tool-rtl", "/tools/rtl"],
   ["not-found", "/no/such/page"],
@@ -109,4 +111,45 @@ test("⌘K palette opens a run", async ({ page }) => {
   await page.keyboard.press("Meta+k");
   await page.getByPlaceholder(/Search designs/).fill(STUDY);
   await page.screenshot({ path: `${SHOTS}/palette.png` });
+});
+
+test("select two runs in the table and compare them", async ({ page }) => {
+  const errors = watch(page);
+  await page.goto("/runs?q=mac8&outcome=admitted");
+  await settled(page);
+  const boxes = page.getByRole("checkbox", { name: /Select .* for comparison/ });
+  await boxes.nth(0).check();
+  await boxes.nth(1).check();
+  await expect(page).toHaveURL(/sel=/);
+  await page.getByTestId("compare-selected").click();
+  await expect(page).toHaveURL(/\/compare\?runs=/);
+  await expect(page.getByTestId("compare-table")).toBeVisible();
+  await expect(page.getByTestId("compare-table").locator("thead th")).toHaveCount(3);
+  await page.screenshot({ path: `${SHOTS}/compare-selected.png` });
+  expect(errors, errors.join("\n")).toEqual([]);
+});
+
+test("study chart: points open on click", async ({ page }) => {
+  await page.goto(`/studies/${STUDY}`);
+  await settled(page);
+  const chart = page.getByTestId("pareto-chart");
+  await expect(chart).toBeVisible();
+  await chart.locator("g[style*='cursor']").first().click();
+  await expect(page).toHaveURL(new RegExp(`/studies/${STUDY}/points/`));
+});
+
+test("layout 2D view is kept in the URL and restored on reload", async ({ page }) => {
+  const errors = watch(page);
+  await page.goto(`/runs/${RUN}/layout2d?cx=20&cy=20&s=0.05`);
+  await settled(page);
+  await expect(page.locator("canvas").first()).toBeVisible();
+  await page.waitForTimeout(800);
+  expect(page.url()).toContain("cx=20");
+  expect(page.url()).toContain("s=0.05");
+  await page.screenshot({ path: `${SHOTS}/layout2d-deeplink.png` });
+  await page.reload();
+  await settled(page);
+  await page.waitForTimeout(800);
+  expect(page.url()).toContain("cx=20");
+  expect(errors, errors.join("\n")).toEqual([]);
 });

@@ -16,10 +16,11 @@ const Layout3D = lazy(() => import("../views/Layout3D").then((m) => ({ default: 
 const Stack3D = lazy(() => import("../views/Stack3D").then((m) => ({ default: m.Stack3D })));
 const Engines = lazy(() => import("../views/Engines").then((m) => ({ default: m.Engines })));
 
-export type RunSearch = { study?: string; point?: string; stage?: string };
+export type RunSearch = { study?: string; point?: string; stage?: string; cx?: number; cy?: number; s?: number; overlay?: string };
 export function validateRunSearch(s: Record<string, unknown>): RunSearch {
   const str = (v: unknown) => (typeof v === "string" && /^[\w.:-]{1,120}$/.test(v) ? v : undefined);
-  return { study: str(s.study), point: str(s.point), stage: str(s.stage) };
+  const num = (v: unknown) => { const n = typeof v === "number" ? v : typeof v === "string" ? Number(v) : NaN; return Number.isFinite(n) ? n : undefined; };
+  return { study: str(s.study), point: str(s.point), stage: str(s.stage), cx: num(s.cx), cy: num(s.cy), s: num(s.s), overlay: str(s.overlay) };
 }
 
 export const TABS = [
@@ -156,7 +157,8 @@ function TabBody({ m, tab, search }: { m: Manifest; tab: TabId; search: RunSearc
   }
   const id = m.run_id;
   switch (tab) {
-    case "layout2d": return <Layout2D runId={id} />;
+    case "layout2d": return <Layout2D runId={id} link={{ cx: search.cx, cy: search.cy, s: search.s, overlay: search.overlay }}
+      onLink={(l) => navigate({ to: "/runs/$runId/$tab", params: { runId: id, tab: "layout2d" }, search: (p: RunSearch) => ({ ...p, ...l }), replace: true })} />;
     case "layout3d": return <Layout3D runId={id} path={flyPath} />;
     case "timing": return <Timing runId={id} onFly={(p) => { flyPath = p; navigate({ to: "/runs/$runId/$tab", params: { runId: id, tab: "layout3d" }, search: { study: search.study, point: search.point } }); }} />;
     case "power": return <Power runId={id} />;

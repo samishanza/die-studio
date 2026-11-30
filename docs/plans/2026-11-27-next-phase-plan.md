@@ -272,10 +272,19 @@ hash, batch and Slurm recovery from a failed or pre-empted run.
 - **API fixes found by the smoke test.**
   - `/api/explore/studies` returned 500 on NaN objectives; they are now sent as null.
   - `/api/accel/compare` returned 500 on non-array generators.
-- **Cut.**
-  - The old Dashboard job launcher ("Run on GitHub runner" / dry run). Runs start from `die run`.
-  - Not built: Layout camera deep links, Compare selection from the runs table, the sidebar tree, the models view,
-    Core Web Vitals measurement, pixel-diff screenshot comparisons.
+- **Added after the freeze (user: "continue, make the best app").**
+  - Compare runs: tick 2–8 runs in the runs table (selection kept in the URL), then `/compare?runs=…`. It shows
+    side-by-side metrics with fidelity tags, the change from the baseline, the best value where better is defined,
+    and all metrics behind a toggle.
+  - New run page (`/runs/new`, also from each design page): the job launcher restored, with a live log and a link to
+    the new run.
+  - Study page: an SVG scatter of admitted points on any two objectives. Front and dominated points have their own
+    colour and shape (palette checked with the dataviz validator). Hover shows values; a click opens the point.
+  - Layout 2D: the camera (centre, scale) and the overlay live in the URL (replace, not push), so a link reproduces
+    the view.
+  - Smoke test: 33 tests, all passing.
+- **Still not built.** The sidebar tree, the models view, Core Web Vitals measurement, pixel-diff screenshot
+  comparisons, and a camera link for Layout 3D.
 
 ## Pending after freeze
 1. **`runs/github` → FarmShare** (`/scratch/users/shasami/die-studio/backup/runs/github`).
