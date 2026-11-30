@@ -1,0 +1,353 @@
+{
+ "rule": "docs/research/2026-11-29-github-pdn-export-sample.md",
+ "seed": 20261129,
+ "population": {
+  "file": "/Users/shanzasami/chip-tdl/data/v2/index.json",
+  "sha256": "dac8fd9bb28a16dcc39fc12f89af294c143fbc1a8f43a81c1a84c22d4b66c26c",
+  "units": 549,
+  "per_design": {
+   "array4x4": 1,
+   "cim16x4": 1,
+   "mac8": 328,
+   "ws16x16": 1,
+   "ws2x2": 77,
+   "ws3x3": 84,
+   "ws4x4": 56,
+   "ws8x8": 1
+  }
+ },
+ "allocation": {
+  "array4x4": 1,
+  "cim16x4": 1,
+  "mac8": 15,
+  "ws16x16": 1,
+  "ws2x2": 4,
+  "ws3x3": 4,
+  "ws4x4": 3,
+  "ws8x8": 1
+ },
+ "runs": [
+  {
+   "key": "cim16x4_45980869012",
+   "design": "cim16x4",
+   "unit_run": "45980869012",
+   "parent": "github/45980869012/20261127T102214Z-cim16x4-sky130",
+   "settings": {
+    "CLOCK_PERIOD": 20.0
+   }
+  },
+  {
+   "key": "array4x4_45937713085",
+   "design": "array4x4",
+   "unit_run": "45937713085",
+   "parent": "github/45937713085/20261127T040750Z-array4x4-sky130",
+   "settings": {
+    "CLOCK_PERIOD": 20.0
+   }
+  },
+  {
+   "key": "mac8_45973956607__20261127T093056Z-mac8-sky130",
+   "design": "mac8",
+   "unit_run": "45973956607__20261127T093056Z-mac8-sky130",
+   "parent": "github/45973956607/20261127T093056Z-mac8-sky130",
+   "settings": {
+    "CLOCK_PERIOD": 7.154,
+    "CORE_UTILIZATION": 49,
+    "PLACE_DENSITY": 0.698
+   }
+  },
+  {
+   "key": "mac8_45980962676__20261127T102313Z-mac8-sky130",
+   "design": "mac8",
+   "unit_run": "45980962676__20261127T102313Z-mac8-sky130",
+   "parent": "github/45980962676/20261127T102313Z-mac8-sky130",
+   "settings": {
+    "CLOCK_PERIOD": 3.785,
+    "CORE_UTILIZATION": 39,
+    "PLACE_DENSITY": 0.542
+   }
+  },
+  {
+   "key": "mac8_45980962676__20261127T102615Z-mac8-sky130",
+   "design": "mac8",
+   "unit_run": "45980962676__20261127T102615Z-mac8-sky130",
+   "parent": "github/45980962676/20261127T102615Z-mac8-sky130",
+   "settings": {
+    "CLOCK_PERIOD": 3.785,
+    "CORE_UTILIZATION": 54,
+    "PLACE_DENSITY": 0.817
+   }
+  },
+  {
+   "key": "mac8_45981103816__20261127T102646Z-mac8-sky130",
+   "design": "mac8",
+   "unit_run": "45981103816__20261127T102646Z-mac8-sky130",
+   "parent": "github/45981103816/20261127T102646Z-mac8-sky130",
+   "settings": {
+    "CLOCK_PERIOD": 9.986,
+    "CORE_UTILIZATION": 24,
+    "PLACE_DENSITY": 0.398
+   }
+  },
+  {
+   "key": "mac8_45981322939__20261127T102737Z-mac8-sky130",
+   "design": "mac8",
+   "unit_run": "45981322939__20261127T102737Z-mac8-sky130",
+   "parent": "github/45981322939/20261127T102737Z-mac8-sky130",
+   "settings": {
+    "CLOCK_PERIOD": 8.219,
+    "CORE_UTILIZATION": 64,
+    "PLACE_DENSITY": 0.914
+   }
+  },
+  {
+   "key": "mac8_45982464401__20261127T103211Z-mac8-sky130",
+   "design": "mac8",
+   "unit_run": "45982464401__20261127T103211Z-mac8-sky130",
+   "parent": "github/45982464401/20261127T103211Z-mac8-sky130",
+   "settings": {
+    "CLOCK_PERIOD": 6.785,
+    "CORE_UTILIZATION": 24,
+    "PLACE_DENSITY": 0.517
+   }
+  },
+  {
+   "key": "mac8_45982666594__20261127T103923Z-mac8-sky130",
+   "design": "mac8",
+   "unit_run": "45982666594__20261127T103923Z-mac8-sky130",
+   "parent": "github/45982666594/20261127T103923Z-mac8-sky130",
+   "settings": {
+    "CLOCK_PERIOD": 14.446,
+    "CORE_UTILIZATION": 53,
+    "PLACE_DENSITY": 0.622
+   }
+  },
+  {
+   "key": "mac8_45982928489__20261127T103811Z-mac8-sky130",
+   "design": "mac8",
+   "unit_run": "45982928489__20261127T103811Z-mac8-sky130",
+   "parent": "github/45982928489/20261127T103811Z-mac8-sky130",
+   "settings": {
+    "CLOCK_PERIOD": 7.606,
+    "CORE_UTILIZATION": 49,
+    "PLACE_DENSITY": 0.699
+   }
+  },
+  {
+   "key": "mac8_45983955662__20261127T104209Z-mac8-sky130",
+   "design": "mac8",
+   "unit_run": "45983955662__20261127T104209Z-mac8-sky130",
+   "parent": "github/45983955662/20261127T104209Z-mac8-sky130",
+   "settings": {
+    "CLOCK_PERIOD": 6.892,
+    "CORE_UTILIZATION": 62,
+    "PLACE_DENSITY": 0.698
+   }
+  },
+  {
+   "key": "mac8_45984200981__20261127T104758Z-mac8-sky130",
+   "design": "mac8",
+   "unit_run": "45984200981__20261127T104758Z-mac8-sky130",
+   "parent": "github/45984200981/20261127T104758Z-mac8-sky130",
+   "settings": {
+    "CLOCK_PERIOD": 3.767,
+    "CORE_UTILIZATION": 37,
+    "PLACE_DENSITY": 0.665
+   }
+  },
+  {
+   "key": "mac8_45984481252__20261127T104959Z-mac8-sky130",
+   "design": "mac8",
+   "unit_run": "45984481252__20261127T104959Z-mac8-sky130",
+   "parent": "github/45984481252/20261127T104959Z-mac8-sky130",
+   "settings": {
+    "CLOCK_PERIOD": 9.257,
+    "CORE_UTILIZATION": 39,
+    "PLACE_DENSITY": 0.665
+   }
+  },
+  {
+   "key": "mac8_45985016084__20261127T105239Z-mac8-sky130",
+   "design": "mac8",
+   "unit_run": "45985016084__20261127T105239Z-mac8-sky130",
+   "parent": "github/45985016084/20261127T105239Z-mac8-sky130",
+   "settings": {
+    "CLOCK_PERIOD": 12.785,
+    "CORE_UTILIZATION": 39,
+    "PLACE_DENSITY": 0.667
+   }
+  },
+  {
+   "key": "mac8_45985315899__20261127T105505Z-mac8-sky130",
+   "design": "mac8",
+   "unit_run": "45985315899__20261127T105505Z-mac8-sky130",
+   "parent": "github/45985315899/20261127T105505Z-mac8-sky130",
+   "settings": {
+    "CLOCK_PERIOD": 14.415,
+    "CORE_UTILIZATION": 47,
+    "PLACE_DENSITY": 0.709
+   }
+  },
+  {
+   "key": "mac8_45985540823__20261127T110012Z-mac8-sky130",
+   "design": "mac8",
+   "unit_run": "45985540823__20261127T110012Z-mac8-sky130",
+   "parent": "github/45985540823/20261127T110012Z-mac8-sky130",
+   "settings": {
+    "CLOCK_PERIOD": 6.414,
+    "CORE_UTILIZATION": 64,
+    "PLACE_DENSITY": 0.936
+   }
+  },
+  {
+   "key": "mac8_45987970440__20261127T111554Z-mac8-sky130",
+   "design": "mac8",
+   "unit_run": "45987970440__20261127T111554Z-mac8-sky130",
+   "parent": "github/45987970440/20261127T111554Z-mac8-sky130",
+   "settings": {
+    "CLOCK_PERIOD": 7.214,
+    "CORE_UTILIZATION": 29,
+    "PLACE_DENSITY": 0.465
+   }
+  },
+  {
+   "key": "ws16x16_45949646942",
+   "design": "ws16x16",
+   "unit_run": "45949646942",
+   "parent": "github/45949646942/20261127T060848Z-ws16x16-sky130",
+   "settings": {
+    "CLOCK_PERIOD": 10.0
+   }
+  },
+  {
+   "key": "ws2x2_45996696235__20261127T121700Z-ws2x2-sky130",
+   "design": "ws2x2",
+   "unit_run": "45996696235__20261127T121700Z-ws2x2-sky130",
+   "parent": "github/45996696235/20261127T121700Z-ws2x2-sky130",
+   "settings": {
+    "CLOCK_PERIOD": 9.331,
+    "CORE_UTILIZATION": 39,
+    "PLACE_DENSITY": 0.48
+   }
+  },
+  {
+   "key": "ws2x2_46000886217__20261127T125248Z-ws2x2-sky130",
+   "design": "ws2x2",
+   "unit_run": "46000886217__20261127T125248Z-ws2x2-sky130",
+   "parent": "github/46000886217/20261127T125248Z-ws2x2-sky130",
+   "settings": {
+    "CLOCK_PERIOD": 14.902,
+    "CORE_UTILIZATION": 57,
+    "PLACE_DENSITY": 0.623
+   }
+  },
+  {
+   "key": "ws2x2_46001344825__20261127T124840Z-ws2x2-sky130",
+   "design": "ws2x2",
+   "unit_run": "46001344825__20261127T124840Z-ws2x2-sky130",
+   "parent": "github/46001344825/20261127T124840Z-ws2x2-sky130",
+   "settings": {
+    "CLOCK_PERIOD": 9.791,
+    "CORE_UTILIZATION": 59,
+    "PLACE_DENSITY": 0.684
+   }
+  },
+  {
+   "key": "ws2x2_46006537892",
+   "design": "ws2x2",
+   "unit_run": "46006537892",
+   "parent": "github/46006537892/20261127T132541Z-ws2x2-sky130",
+   "settings": {
+    "CLOCK_PERIOD": 9.765,
+    "CORE_UTILIZATION": 44,
+    "PLACE_DENSITY": 0.505
+   }
+  },
+  {
+   "key": "ws3x3_45996623994__20261127T122000Z-ws3x3-sky130",
+   "design": "ws3x3",
+   "unit_run": "45996623994__20261127T122000Z-ws3x3-sky130",
+   "parent": "github/45996623994/20261127T122000Z-ws3x3-sky130",
+   "settings": {
+    "CLOCK_PERIOD": 11.693,
+    "CORE_UTILIZATION": 37,
+    "PLACE_DENSITY": 0.578
+   }
+  },
+  {
+   "key": "ws3x3_46003074365__20261127T130516Z-ws3x3-sky130",
+   "design": "ws3x3",
+   "unit_run": "46003074365__20261127T130516Z-ws3x3-sky130",
+   "parent": "github/46003074365/20261127T130516Z-ws3x3-sky130",
+   "settings": {
+    "CLOCK_PERIOD": 5.843,
+    "CORE_UTILIZATION": 58,
+    "PLACE_DENSITY": 0.816
+   }
+  },
+  {
+   "key": "ws3x3_46003144688__20261127T131010Z-ws3x3-sky130",
+   "design": "ws3x3",
+   "unit_run": "46003144688__20261127T131010Z-ws3x3-sky130",
+   "parent": "github/46003144688/20261127T131010Z-ws3x3-sky130",
+   "settings": {
+    "CLOCK_PERIOD": 13.389,
+    "CORE_UTILIZATION": 60,
+    "PLACE_DENSITY": 0.868
+   }
+  },
+  {
+   "key": "ws3x3_46006368354__20261127T132410Z-ws3x3-sky130",
+   "design": "ws3x3",
+   "unit_run": "46006368354__20261127T132410Z-ws3x3-sky130",
+   "parent": "github/46006368354/20261127T132410Z-ws3x3-sky130",
+   "settings": {
+    "CLOCK_PERIOD": 8.158,
+    "CORE_UTILIZATION": 59,
+    "PLACE_DENSITY": 0.885
+   }
+  },
+  {
+   "key": "ws4x4_45996767994__20261127T123311Z-ws4x4-sky130",
+   "design": "ws4x4",
+   "unit_run": "45996767994__20261127T123311Z-ws4x4-sky130",
+   "parent": "github/45996767994/20261127T123311Z-ws4x4-sky130",
+   "settings": {
+    "CLOCK_PERIOD": 14.29,
+    "CORE_UTILIZATION": 27,
+    "PLACE_DENSITY": 0.472
+   }
+  },
+  {
+   "key": "ws4x4_45996835251__20261127T121639Z-ws4x4-sky130",
+   "design": "ws4x4",
+   "unit_run": "45996835251__20261127T121639Z-ws4x4-sky130",
+   "parent": "github/45996835251/20261127T121639Z-ws4x4-sky130",
+   "settings": {
+    "CLOCK_PERIOD": 13.079,
+    "CORE_UTILIZATION": 41,
+    "PLACE_DENSITY": 0.531
+   }
+  },
+  {
+   "key": "ws4x4_46008929973",
+   "design": "ws4x4",
+   "unit_run": "46008929973",
+   "parent": "github/46008929973/20261127T134414Z-ws4x4-sky130",
+   "settings": {
+    "CLOCK_PERIOD": 13.367,
+    "CORE_UTILIZATION": 53,
+    "PLACE_DENSITY": 0.687
+   }
+  },
+  {
+   "key": "ws8x8_45939800362",
+   "design": "ws8x8",
+   "unit_run": "45939800362",
+   "parent": "github/45939800362/20261127T042737Z-ws8x8-sky130",
+   "settings": {
+    "CLOCK_PERIOD": 10.0
+   }
+  }
+ ]
+}
