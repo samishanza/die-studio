@@ -19,8 +19,6 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
-import scipy.sparse as sp
-import scipy.sparse.linalg as spla
 
 
 @dataclass
@@ -79,6 +77,9 @@ def read(path: Path) -> PGNetwork:
 def solve(net: PGNetwork) -> tuple[np.ndarray, np.ndarray]:
     """Node voltages and branch currents (u -> v). A sink of I amps draws I from its node to ground, as in SPICE's
     `I node 0 DC I`. Source nodes are held at their voltage. Raises if a node is not connected to a source."""
+    import scipy.sparse as sp  # here, so reading a network needs only numpy (FarmShare's venv has no scipy)
+    import scipy.sparse.linalg as spla
+
     n = len(net.names)
     g = 1.0 / net.ohms
     G = sp.coo_matrix((np.r_[g, g, -g, -g], (np.r_[net.r_u, net.r_v, net.r_u, net.r_v],
