@@ -19,6 +19,15 @@ PSM_DEFAULT = {"model": "psm_default_bumps", "pitch_um": 140.0, "bump_um": 70.0,
                        "instead (count of V sources in pg_VDD.sp)"}
 
 
+def pg_sources_file(vsrc: Path) -> dict:
+    """The same record for an explicit -vsrc CSV given on the command line."""
+    rows = [tuple(map(float, r[:4])) for r in csv.reader(vsrc.read_text().splitlines()) if r]
+    xs = sorted({r[0] for r in rows})
+    pitch = min(b - a for a, b in itertools.pairwise(xs)) if len(xs) > 1 else None
+    return {"model": "vsrc_bumps", "file": vsrc.name, "sites": len(rows), "pitch_um": pitch,
+            "rule_pitch_um": 280.0, "bump_edge_um": rows[0][2] if rows else None, "volts": rows[0][3] if rows else None}
+
+
 def pg_sources(config_mk: Path) -> dict:
     if not config_mk.exists():
         return {"model": "unknown", "note": f"{config_mk} not found"}

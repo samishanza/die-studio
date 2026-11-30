@@ -23,7 +23,7 @@ from pathlib import Path
 
 import numpy as np
 
-from backend.flow.pg_sources import pg_sources
+from backend.flow.pg_sources import pg_sources, pg_sources_file
 
 REPO = Path(__file__).resolve().parents[2]
 OUT = REPO / "runs" / "farmshare" / "strap-cut"
@@ -107,6 +107,64 @@ def plan2(first: dict) -> dict:
                          "straps_removed": len({x for x, _, _ in segs}) if v == "whole" else None})
     return {"rule": first["rule"] + "; variant segment = that segment only, variant whole = the whole strap holding "
             "it (die-wide), once per strap", "runs": runs}
+
+
+OUT3 = REPO / "runs" / "farmshare" / "strap-cut-v2-bumps"
+BUMPS = {b: f"backend/flow/bumps/{b}_vdd_280.csv" for b in BASES}
+
+
+def plan_ir(v2_batch: Path) -> dict:
+    """2026-11-29 request: re-run only PSM's IR analysis on each finished strap-cut v2 run, with VDD bumps on the v2
+    macro-dose rule (280 um pitch from 140 um, 20 um edge, kept inside each die). The layout is the parent run's, as
+    is; only pg_export runs. The parent keeps its own export (met5 pins as sources)."""
+    first = json.loads((OUT2 / "plan.json").read_text())
+    runs = []
+    for it in first["runs"]:
+        rec = v2_batch / f"{it['key']}.json"
+        if not rec.exists():
+            continue
+        b = json.loads(rec.read_text())
+        if b["outcome"]["kind"] != "label_only":
+            continue
+        runs.append({**it, "key": f"{it['key']}_bump", "of_run": b["run_id"], "vsrc": BUMPS[it["base"]]})
+    return {"rule": first["rule"] + "; IR only, with bumps " + json.dumps(BUMPS), "runs": runs}
+
+
+def one_ir(plan_file: Path, index: int, executor_name: str) -> int:
+    """Copy the parent strap-cut run's results into a new run and run pg_export with -vsrc. Never edits the parent."""
+    from backend.flow.collect import parser_for
+    from backend.flow.executor import ApptainerExecutor
+    from backend.flow.stages import Stage, orfs_command, run_stage
+    from backend.store.run import Run
+
+    it = json.loads(plan_file.read_text())["runs"][index]
+    out = plan_file.resolve().parent
+    parent = REPO / "runs" / it["of_run"]
+    pm = json.loads((parent / "manifest.json").read_text())
+    ex = ApptainerExecutor(REPO, Path(os.environ["DIE_SIF"])) if executor_name == "apptainer" else None
+    run = Run.create(REPO / "runs", it["base"], "sky130", library=pm.get("library"), design_hash=pm.get("design_hash"),
+                     executor=executor_name, image=getattr(ex, "image", None),
+                     parameters={**pm["parameters"], "ir_only_of": pm["run_id"],
+                                 "skipped_stages": "everything but pg_export (layout is the parent run's)",
+                                 "pg_sources": pg_sources_file(REPO / it["vsrc"])})
+    shutil.copytree(parent / "orfs", run.folder / "orfs", symlinks=True)
+    rep = run.folder / f"orfs/reports/sky130hd/{it['base']}/base/die_pg"
+    if rep.exists():
+        shutil.rmtree(rep)  # the parent's export stays in the parent run
+    cfg = f"/work/designs/{it['base']}/config.mk"
+    work = f"/work/{(run.folder / 'orfs').relative_to(REPO).as_posix()}"
+    over = {"DIE_VSRC_FILE": f"/work/{it['vsrc']}", "PG_SOURCE_TYPES": "BUMPS"}
+    st = Stage("pg_export", "run", needs_gb=2.0, timeout_s=1800, script="pg_export.tcl")
+    rec = run_stage(run, st, orfs_command(st, cfg, work, overrides=over), ex, REPO, parser_for(st.name))
+    print(f"{st.name:10} {rec.status:8} {rec.wall_s or 0:8.1f} s  {rec.log or rec.note}", flush=True)
+    run.finish(None)
+    ok = rec.status == "ok"
+    result = {"key": it["key"], "run_id": run.manifest.run_id, "of_run": it["of_run"],
+              "outcome": {"kind": "label_only" if ok else "refused", "code": None if ok else "stage_failed",
+                          "detail": "" if ok else "pg_export"}}
+    (out / "batch").mkdir(parents=True, exist_ok=True)
+    (out / "batch" / f"{it['key']}.json").write_text(json.dumps(result))
+    return 0 if ok else 1
 
 
 def verify_cut(folder: Path, design: str, segs: list, whole: bool = False) -> dict:
@@ -319,12 +377,20 @@ def main(argv: list[str] | None = None) -> int:
     o.add_argument("--plan", type=Path, required=True)
     o.add_argument("--index", type=int, required=True)
     o.add_argument("--executor", default="apptainer")
+    o.add_argument("--ir-only", action="store_true", help="plan from plan-ir: pg_export with bumps on a copy")
+    sub.add_parser("plan-ir")
     c = sub.add_parser("collect")
-    c.add_argument("--set", choices=["v1", "v2"], default="v1")
+    c.add_argument("--set", choices=["v1", "v2", "v2-bumps"], default="v1")
     sub.add_parser("plan2")
     a = p.parse_args(argv)
     if a.cmd == "collect":
-        return collect(OUT2 if a.set == "v2" else OUT)
+        return collect({"v1": OUT, "v2": OUT2, "v2-bumps": OUT3}[a.set])
+    if a.cmd == "plan-ir":
+        OUT3.mkdir(parents=True, exist_ok=True)
+        pl = plan_ir(OUT2 / "batch")
+        (OUT3 / "plan.json").write_text(json.dumps(pl, indent=1))
+        print(len(pl["runs"]), "IR-only runs")
+        return 0
     if a.cmd == "plan2":
         OUT2.mkdir(parents=True, exist_ok=True)
         pl = plan2(json.loads((OUT / "plan.json").read_text()))
@@ -339,6 +405,8 @@ def main(argv: list[str] | None = None) -> int:
         for r in pl["runs"]:
             print(r["key"], r["seed"], r["segments"], f"of {r['candidates']}")
         return 0
+    if a.ir_only:
+        return one_ir(a.plan, a.index, a.executor)
     return one(a.plan, a.index, a.executor)
 
 
