@@ -98,3 +98,10 @@ def test_lvs_unsigned_is_label_only():
     from backend.flow.failures import classify
     o = classify([{"event": "start"}, {"event": "gate", "admitted": False, "code": "lvs_unsigned", "reason": "r"}])
     assert o.kind == "label_only" and o.code == "lvs_unsigned" and not o.counts
+
+def test_cdl_masters_read_from_config(tmp_path):
+    from backend.cli import cdl_masters
+    (tmp_path / "config.mk").write_text("export A = 1\nexport DIE_CDL_MASTERS = /work/m/a.lvs.sp /work/m/b.sp\n")
+    assert cdl_masters(tmp_path / "config.mk") == ["/work/m/a.lvs.sp", "/work/m/b.sp"]
+    (tmp_path / "none.mk").write_text("export A = 1\n")
+    assert cdl_masters(tmp_path / "none.mk") == []
