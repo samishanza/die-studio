@@ -30,6 +30,7 @@ SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15"]
 ROOT = "/scratch/users/$USER/die-studio"
 SIF = f"{ROOT}/sif/orfs-{ORFS_IMAGE.split(':')[1][:8]}.sif"
 # What the cluster copy needs: code, designs, packaging. Never runs/, frontend/, explore/ or local environments.
+FETCH_MIN_FREE_GB = 15.0
 SYNC = ["backend", "designs", "generators", "macros", "pyproject.toml", "README.md"]
 SYNC_EXCLUDES = ["__pycache__", "*.pyc", ".pytest_cache"]
 POLL_S = 60
@@ -139,7 +140,8 @@ class Venue:
 
     def fetch(self, repo: Path, tag: str, *, full_results: bool = False) -> Path:
         """Copy the batch results and the slim parts of each run folder into runs/farmshare/<tag>/."""
-        require_free("copy run records back from FarmShare", path=repo)
+        # User rule (2026-11-29): large records stay on FarmShare until this Mac has at least 15 GB free.
+        require_free("copy run records back from FarmShare", needed_gb=FETCH_MIN_FREE_GB, path=repo)
         root = self.remote_root()
         dest = repo / "runs" / "farmshare" / tag
         dest.mkdir(parents=True, exist_ok=True)

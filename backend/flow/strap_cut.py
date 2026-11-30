@@ -232,9 +232,11 @@ def collect(out: Path = OUT) -> int:
     import gzip
     import subprocess
 
-    from backend.flow.slurm import Venue
+    from backend.flow.slurm import FETCH_MIN_FREE_GB, Venue
     from backend.parsers import pg_spice as P
+    from backend.store.diskguard import require_free
 
+    require_free("copy strap-cut records back from FarmShare", needed_gb=FETCH_MIN_FREE_GB, path=REPO)
     v = Venue()
     pl = json.loads((out / "plan.json").read_text())
     v.rsync([f"{v.host}:{v.remote_root()}/repo/{out.relative_to(REPO).as_posix()}/batch/"], str(out / "batch") + "/")

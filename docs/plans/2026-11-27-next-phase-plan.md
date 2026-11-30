@@ -257,3 +257,9 @@ hash, batch and Slurm recovery from a failed or pre-empted run.
 - **SRAM.** The image's `sky130ram` macros were generated inside ORFS (2021), not taken from VLSIDA, so they are not
   used. VLSIDA's `sky130_sram_1kbyte_1rw1r_32x256_8` (Apache-2.0) was downloaded and blob-verified to
   `macros/vlsida/`.
+
+## Backlog
+- **(low) Black-box SRAM LVS.** Compare the top level and the SRAM's pins with the macro black-boxed on both the
+  layout and schematic sides, so SRAM runs get top-level LVS. Today they are recorded LVS-unsigned because the
+  sky130hd deck cannot extract the bitcells' special devices (`docs/solutions/2026-11-29-sram-lvs-cdl-and-special-devices.md`).
+  Added 2026-11-29 at the user's request.
