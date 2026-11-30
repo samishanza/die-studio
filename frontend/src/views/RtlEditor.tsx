@@ -18,7 +18,7 @@ export function RtlEditor() {
     if (!f) return;
     await api3.saveSource(design, f.path, draft[f.path]);
     setFiles((xs) => xs.map((x) => (x.path === f.path ? { ...x, text: draft[f.path] } : x)));
-    setMsg(`saved ${f.path}. Start a run from the Dashboard to see its effect; nothing here changes a finished run.`);
+    setMsg(`saved ${f.path}. Start a run (die run) to see its effect; nothing here changes a finished run.`);
   };
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 8, height: "calc(100vh - 110px)" }}>

@@ -6,6 +6,7 @@ Binds to localhost only by default. Every path parameter is resolved against the
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
@@ -311,6 +312,16 @@ def create_app(repo: Path = REPO, pool: JobPool | None = None) -> FastAPI:
     # --- design-space exploration (Phase 6) ----------------------------------------------------------------------
     studies_dir = repo / "explore" / "studies"
 
+    def finite(x):
+        """JSON has no NaN or infinity: a missing or unbounded objective goes out as null."""
+        if isinstance(x, float):
+            return x if math.isfinite(x) else None
+        if isinstance(x, dict):
+            return {k: finite(v) for k, v in x.items()}
+        if isinstance(x, list | tuple):
+            return [finite(v) for v in x]
+        return x
+
     def study_summary(path):
         from backend.explore.study import Study
         st = Study.load(path)
@@ -322,9 +333,35 @@ def create_app(repo: Path = REPO, pool: JobPool | None = None) -> FastAPI:
                 "fidelity": {"objectives": "signoff-tool", "hypervolume": "educational"},
                 "source": "objectives from each run's finish report (OpenROAD/OpenSTA); admitted by the gate"}
 
+    # --- research notes (rendered read-only in the Research page) ---------------------------------------------------
+    research_dir = repo / "docs" / "research"
+
+    def research_files() -> dict[str, Path]:
+        """Markdown notes under docs/research (and docs/research/external, copies of other projects' summaries).
+        Names are looked up here, never joined from the request."""
+        files = sorted(research_dir.glob("*.md")) + sorted((research_dir / "external").glob("*.md"))
+        return {(f"external/{f.stem}" if f.parent.name == "external" else f.stem): f for f in files}
+
+    @app.get("/api/research")
+    def research():
+        out = []
+        for name, f in research_files().items():
+            title = next((ln.lstrip("# ").strip() for ln in f.read_text(errors="replace").splitlines()
+                          if ln.startswith("# ")), name)
+            out.append({"name": name, "title": title, "external": name.startswith("external/"),
+                        "date": name.split("/")[-1][:10] if name.split("/")[-1][:4].isdigit() else None})
+        return sorted(out, key=lambda d: (d["date"] or "", d["name"]), reverse=True)
+
+    @app.get("/api/research/{name:path}", response_class=PlainTextResponse)
+    def research_doc(name: str):
+        f = research_files().get(name)
+        if f is None:
+            raise HTTPException(404, f"no research note {name}")
+        return PlainTextResponse(f.read_text(errors="replace"))
+
     @app.get("/api/explore/studies")
     def studies():
-        return [study_summary(p) for p in sorted(studies_dir.glob("*.json"))] if studies_dir.exists() else []
+        return [finite(study_summary(p)) for p in sorted(studies_dir.glob("*.json"))] if studies_dir.exists() else []
 
     @app.get("/api/explore/summary")
     def explore_summary(space: str = "mac8"):

@@ -51,6 +51,8 @@ def compare(repo: Path) -> list[dict]:
     rows = []
     for name, (m, d) in admitted_array_runs(repo, include_unsigned=True).items():
         g = d["generator"]
+        if not all(k in g for k in ("rows", "cols", "dataflow")):
+            continue  # other generators (macro dose, accelerator v2 spaces) are not single systolic arrays
         finish = next(s for s in m.stages if s.name == "finish")
         metrics = {FINISH_KEYS[x.name]: x.model_dump() for x in finish.metrics if x.name in FINISH_KEYS}
         period = d["clock_period_ns"]

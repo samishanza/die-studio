@@ -17,3 +17,5 @@ __pycache__/
 runs/.cache/
 *.tsbuildinfo
 designs/*/test/*.vcd
+frontend/test-results/
+frontend/playwright-report/
