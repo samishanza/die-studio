@@ -31,3 +31,25 @@ which sources PSM used (pins, BUMPS or FULL).
 
 PSM's via snapping is a discretisation of PSM itself, and it is recorded as such. The physically placed model is
 chip-tdl's v1 one.
+
+## Node-by-node check on two v1 runs (added 2026-11-29)
+The two runs are dr_k4_p1 (chip-tdl/PSM 1.131) and dr_k0_p0 (1.060).
+- **Method.** chip-tdl's saved network (`data/pdn/macro-dose__<run>.npz`, read-only) is matched against PSM's
+  exported `pg_VDD.sp` by (layer, x, y). Scripts: `scripts/pdn_mismatch/nodewise.py`; output:
+  `runs/farmshare/macro-dose/mismatch_nodewise.json`. No labels were changed.
+
+| component | dr_k4_p1 | dr_k0_p0 | verdict |
+|---|---|---|---|
+| source nodes | chip 419, PSM 1,026, 152 in common; **every met5 node is a source in both** (1.8 V) | chip 399, PSM 1,026, 152 common; same | same physics (met5 held at VDD in both). The set differs only because the models put nodes in different places (see vias). Not the cause |
+| wire resistance (matched met1, met4 pieces) | 969 + 1,171 edges, max relative difference 2.6e-7 | 863 + 1,501, 2.6e-7 | identical; not the cause |
+| via/contact resistance (matched vias, all 4 layers) | 0.9 / 0.8422 / 0.09416 / 0.0029 Ω, max difference 1e-16 | same | identical; not the cause |
+| **via attachment** | met1-met2: 696 of 1,351 chip vias land elsewhere in PSM (lower end moved, median 0.92 µm, max 1.61 µm). met4-met5: 351 of 381 moved 2.72 µm | met1-met2: 755 of 1,881 (0.92 / 1.61 µm). met4-met5: 361 of 361 (2.72 µm) | **the cause** |
+| current total | PSM 2.394 mA, chip 1.948 mA: the 0.446 mA difference is the four CIM macros (chip-tdl omits them) | 1.4786 mA in both | worst-drop ratio unchanged (1.1306 → 1.1306 with the macro current added) |
+| current attachment | 55% of chip-tdl's current sits on nodes PSM also uses; there the per-node difference is 19% of the total. PSM attaches at the pin position (ITerm node, then 1 mΩ to met1) | 48%; 22% | different per node, but swapping in PSM's sinks moves the worst-drop ratio by ≤ 0.0002. Not the cause |
+| worst node | chip-tdl's worst node (met1 at 272.32, 236.64) has no PSM node; PSM's worst is the ITerm at 276.92, 236.64 | chip met1 (327.06, 340.00): chip 70.22 µV, PSM 66.22 µV at the same node | |
+| **after moving PSM's vias back to their DEF positions** | chip/PSM 1.131 → **0.994** | 1.060 → **1.002** | confirms via attachment |
+
+**Conclusion.** The v1 mismatch comes from via attachment in PSM, not from bumps, sources, resistances or current
+attachment. This matches the factor-swap result above.
+- Once the vias are moved back, about ±0.6% remains on these two runs (±1.6% over all 12).
+- That remainder is consistent with the per-node current-attachment differences. It has not been isolated further.
