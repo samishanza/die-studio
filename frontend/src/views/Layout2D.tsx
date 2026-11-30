@@ -189,6 +189,11 @@ export function Layout2D({ runId, link, onLink }: { runId: string | null; link?:
       <div style={{ flex: 1, position: "relative", border: "1px solid #21262d", borderRadius: 6, overflow: "hidden" }}>
         <canvas ref={canvasRef} style={{ width: "100%", height: "100%", display: "block", cursor: "crosshair" }}
           onMouseDown={onDown} onMouseMove={onMove} onMouseUp={onUp} onMouseLeave={() => (drag.current = null)} onWheel={onWheel} />
+        {error && !meta && (
+          <div role="status" data-testid="layout-missing" style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", textAlign: "center", padding: 24 }}>
+            <div><b>No layout for this run here</b><div className="muted" style={{ fontSize: 13, marginTop: 6, maxWidth: 460 }}>
+              {error.startsWith("Error: 404") ? "Its DEF/GDS isn't on this machine (many sweep runs keep them on FarmShare only)." : error}</div></div>
+          </div>)}
         <div style={{ position: "absolute", left: 8, bottom: 6, fontSize: 11, opacity: 0.7 }}>
           {meta ? `${meta.design} · ${meta.rect_count.toLocaleString()} rects · ${(view.umPerPx * 1000 * window.devicePixelRatio).toFixed(0)} nm/px` : error || "loading…"}
         </div>

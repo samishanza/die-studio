@@ -318,3 +318,8 @@ hash, batch and Slurm recovery from a failed or pre-empted run.
 - chip-tdl's freeze summary is copied to `docs/research/external/chip-tdl-2026-11-30-summary.md` and listed on the Research page.
 - Private Vercel preview (front end only, no data): https://die-studio-preview-mxt14iv6r-samishanzas-projects.vercel.app (Vercel login required).
   The first deploy briefly went to a public production alias with code only and no data. The alias is removed; see `docs/solutions/vercel-first-deploy-is-production.md`.
+- Preview with data (2026-11-30, approved): https://die-studio-preview-g3b6i2n4a-samishanzas-projects.vercel.app (Vercel login).
+  - A read-only snapshot of the local API covers all 468 local runs, the studies and the research notes.
+  - Full layouts are included for 5 runs (ws4x4 ×2, dr_k0_p0, dr_k2_p1, dr_k4_p2). Only 15 local runs have a layout at all.
+  - About 116 MB gzipped. Rebuild it with `scripts/snapshot_preview.py`, then `VITE_SNAPSHOT=1 vite build`, then `vercel deploy --target=preview`.
+- CI was red from 2026-11-29 to 2026-11-30 because scipy was not declared. Now fixed (446718e).

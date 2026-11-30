@@ -2,6 +2,7 @@ import { Link, Outlet, useLocation, useNavigate, useRouterState } from "@tanstac
 import { Command } from "cmdk";
 import { Fragment, useEffect, useState } from "react";
 import { api } from "./api";
+import { SNAPSHOT, snapshotMeta } from "./snapshot";
 import { designNames, useDesigns, useResearch, useResource, useRuns, useStudies } from "./data";
 import { OutcomeBadge } from "./components/ui";
 
@@ -56,6 +57,12 @@ export function Shell() {
  *  on every page. */
 function ApiBanner() {
   const probe = useResource<string[]>("stages", api.stages);
+  const meta = useResource(SNAPSHOT ? "snapshot-meta" : null, snapshotMeta);
+  if (SNAPSHOT) return (
+    <div role="status" data-testid="snapshot-banner" className="api-banner">
+      <b>Read-only snapshot</b>{meta.data ? <> taken {meta.data.taken_at.slice(0, 10)}: {meta.data.runs} runs, full layouts for {meta.data.layouts.length} of them</> : null}.
+      Nothing can be run or saved here. Runs without a layout show their other tabs.
+    </div>);
   if (!probe.error) return null;
   return (
     <div role="status" data-testid="api-banner" className="api-banner">

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { api, followJob, type Job } from "../api";
 import { Empty, ErrorBox, PageSkeleton } from "../components/ui";
 import { forget, useDesigns, useResource } from "../data";
+import { SNAPSHOT } from "../snapshot";
 
 /** Start a flow run: `die run` as a job on this machine's API, streamed here line by line. A GitHub-runner run
  *  uses GitHub Actions minutes; a dry run only prints what would run. */
@@ -21,6 +22,7 @@ export function NewRunPage({ design: initial }: { design?: string }) {
   useEffect(() => { logRef.current?.scrollTo(0, logRef.current.scrollHeight); }, [lines]);
   useEffect(() => { if (!design && designs.data?.length) setDesign(designs.data.find((d) => d.name === "mac8")?.path ?? designs.data[0].path); }, [designs.data, design]);
 
+  if (SNAPSHOT) return <Empty title="Runs can't be started from the preview">This is a read-only snapshot. Start runs from the app on the Mac.</Empty>;
   if (designs.error) return <ErrorBox error={designs.error} what="designs" />;
   if (!designs.data) return <PageSkeleton rows={4} />;
   const running = status === "running" || status === "queued";

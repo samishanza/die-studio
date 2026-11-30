@@ -10,6 +10,7 @@ import { Layout2D } from "../views/Layout2D";
 import { Power } from "../views/Power";
 import { Timing } from "../views/Timing";
 import { Waves } from "../views/Waves";
+import { SNAPSHOT, snapshotMeta } from "../snapshot";
 
 // three.js views and the engines page load on demand, so the first page stays small
 const Layout3D = lazy(() => import("../views/Layout3D").then((m) => ({ default: m.Layout3D })));
@@ -156,7 +157,9 @@ function TabBody({ m, tab, search }: { m: Manifest; tab: TabId; search: RunSearc
     return <Empty title={`${t.label} isn't available for this run`}>It needs the <code>{t.needs}</code> stage, which this run {m.stages.some((s) => s.name === t.needs) ? "did not complete" : "did not reach"}.</Empty>;
   }
   const id = m.run_id;
-  switch (tab) {
+  if (SNAPSHOT && (tab === "layout2d" || tab === "layout3d")) return <SnapshotLayout id={id}>{body()}</SnapshotLayout>;
+  return body();
+  function body() { switch (tab) {
     case "layout2d": return <Layout2D runId={id} link={{ cx: search.cx, cy: search.cy, s: search.s, overlay: search.overlay }}
       onLink={(l) => navigate({ to: "/runs/$runId/$tab", params: { runId: id, tab: "layout2d" }, search: (p: RunSearch) => ({ ...p, ...l }), replace: true })} />;
     case "layout3d": return <Layout3D runId={id} path={flyPath} />;
@@ -168,7 +171,19 @@ function TabBody({ m, tab, search }: { m: Manifest; tab: TabId; search: RunSearc
     case "dataflow": return <Dataflow runId={id} />;
     case "engines": return <Engines runId={id} />;
     case "stack3d": return <Stack3D runId={id} />;
-  }
+  } }
+}
+
+/** In the static preview only some runs carry their full layout (about 23 MB each); say so instead of failing. */
+function SnapshotLayout({ id, children }: { id: string; children: React.ReactNode }) {
+  const meta = useResource("snapshot-meta", snapshotMeta);
+  if (!meta.data) return <Skeleton h={400} />;
+  if (meta.data.layouts.includes(id)) return <>{children}</>;
+  return <Empty title="Layout not included in this snapshot">
+    The preview carries full layouts for {meta.data.layouts.length} runs (most sweep runs keep their layouts on FarmShare). This run's other tabs are here;
+    its layout opens in the local app.{" "}
+    {meta.data.layouts.length > 0 && <>Runs with a layout: {meta.data.layouts.map((r, i) => <span key={r}>{i ? ", " : ""}<Link to="/runs/$runId/$tab" params={{ runId: r, tab: "layout2d" }}>{r}</Link></span>)}.</>}
+  </Empty>;
 }
 
 const MAX_LINES = 20000;
