@@ -313,3 +313,8 @@ hash, batch and Slurm recovery from a failed or pre-empted run.
   layout and schematic sides, so SRAM runs get top-level LVS. Today they are recorded LVS-unsigned because the
   sky130hd deck cannot extract the bitcells' special devices (`docs/solutions/2026-11-29-sram-lvs-cdl-and-special-devices.md`).
   Added 2026-11-29 at the user's request.
+
+#### Handoff 2026-11-30 (after freeze)
+- chip-tdl's freeze summary is copied to `docs/research/external/chip-tdl-2026-11-30-summary.md` and listed on the Research page.
+- Private Vercel preview (front end only, no data): https://die-studio-preview-mxt14iv6r-samishanzas-projects.vercel.app (Vercel login required).
+  The first deploy briefly went to a public production alias with code only and no data. The alias is removed; see `docs/solutions/vercel-first-deploy-is-production.md`.
