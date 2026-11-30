@@ -1,7 +1,8 @@
 import { Link, Outlet, useLocation, useNavigate, useRouterState } from "@tanstack/react-router";
 import { Command } from "cmdk";
 import { Fragment, useEffect, useState } from "react";
-import { designNames, useDesigns, useResearch, useRuns, useStudies } from "./data";
+import { api } from "./api";
+import { designNames, useDesigns, useResearch, useResource, useRuns, useStudies } from "./data";
 import { OutcomeBadge } from "./components/ui";
 
 const NAV = [
@@ -43,9 +44,23 @@ export function Shell() {
       </nav>
       <div className="main">
         <header className="topbar"><Breadcrumbs /></header>
+        <ApiBanner />
         <main className="content" id="content"><Outlet /></main>
       </div>
       {open && <Palette onClose={() => setOpen(false)} />}
+    </div>
+  );
+}
+
+/** Shown when the backend can't be reached (e.g. a static preview build): one plain notice instead of a raw error
+ *  on every page. */
+function ApiBanner() {
+  const probe = useResource<string[]>("stages", api.stages);
+  if (!probe.error) return null;
+  return (
+    <div role="status" data-testid="api-banner" className="api-banner">
+      <b>No data here.</b> This page can't reach the Die Studio API, so runs, studies and layouts don't load.
+      Run the API on the Mac (<code>uvicorn backend.api.app:app</code>) and open the app locally to see them.
     </div>
   );
 }

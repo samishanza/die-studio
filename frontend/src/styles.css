@@ -127,3 +127,6 @@ a.btn:hover { text-decoration: none; filter: brightness(1.1); }
 .worst { color: var(--muted); }
 .side a.new-run { border: 1px solid var(--line-strong); text-align: center; margin: 0 4px 10px; color: var(--text); }
 .side a.new-run:hover { border-color: var(--accent); }
+
+.api-banner { margin: 12px 24px 0; padding: 10px 14px; border: 1px solid var(--line); border-left: 3px solid #d29922;
+  border-radius: 6px; background: var(--bg-sunk); font-size: 13px; }
