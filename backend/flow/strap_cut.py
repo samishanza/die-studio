@@ -328,15 +328,15 @@ def collect(out: Path = OUT) -> int:
         row["drc_violations"] = int(drc.read_text().split()[0]) if drc.exists() else None
         row["drc_legal"] = row["drc_violations"] == 0 if drc.exists() else None
         if (res / "6_final.def").exists():
-            out = subprocess.run([str(CHIP_TDL / ".venv/bin/python"), "-m", "chiptdl.beta1", "--def",
+            proc = subprocess.run([str(CHIP_TDL / ".venv/bin/python"), "-m", "chiptdl.beta1", "--def",
                                   str(res / "6_final.def"), "--holes"], cwd=CHIP_TDL, capture_output=True, text=True,
                                  check=False)
             try:
-                bb = json.loads(out.stdout)
+                bb = json.loads(proc.stdout)
                 row["b1"] = {k: bb[k] for k in ("rule", "b1", "b0", "b1_skel", "filled", "planar_gap", "lift_failed")}
                 row["holes"] = bb.get("holes")
             except (json.JSONDecodeError, KeyError):
-                row["b1"] = {"error": out.stderr[-400:]}
+                row["b1"] = {"error": proc.stderr[-400:]}
         sp = rep / "die_pg/BUMPS/pg_VDD.sp"
         if sp.exists():
             n = P.read(sp)
