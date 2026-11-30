@@ -258,6 +258,49 @@ hash, batch and Slurm recovery from a failed or pre-empted run.
   used. VLSIDA's `sky130_sram_1kbyte_1rw1r_32x256_8` (Apache-2.0) was downloaded and blob-verified to
   `macros/vlsida/`.
 
+### Freeze (2026-11-30): app shipped, jobs left running
+- **Shipped (Phase 6 core).** Commit 62311fe.
+  - TanStack Router gives stable URLs for designs, studies, points, runs and run tabs, with breadcrumbs.
+    Reload, Back and Forward work.
+  - Runs table: searchable, sortable, filterable and virtualised, with its state in the URL.
+  - Run page: a summary card (PPA with fidelity tags, gate outcome including `label_only` and `lvs_unsigned`),
+    then tabs. Layout 2D, Layout 3D, Timing, Power and Logs, plus Floorplan, Waves, Dataflow, Engines and Stacked 3D.
+  - ⌘K palette over pages, designs, studies, runs and research notes.
+  - Research page, which highlights the via-snapping limitation.
+  - Playwright smoke test (`frontend/e2e/smoke.spec.ts`, 28 tests, all passing) with screenshots and a GIF of study
+    → point → run → layout (3 clicks), in `docs/handoff/tonight/`.
+- **API fixes found by the smoke test.**
+  - `/api/explore/studies` returned 500 on NaN objectives; they are now sent as null.
+  - `/api/accel/compare` returned 500 on non-array generators.
+- **Cut.**
+  - The old Dashboard job launcher ("Run on GitHub runner" / dry run). Runs start from `die run`.
+  - Not built: Layout camera deep links, Compare selection from the runs table, the sidebar tree, the models view,
+    Core Web Vitals measurement, pixel-diff screenshot comparisons.
+
+## Pending after freeze
+1. **`runs/github` → FarmShare** (`/scratch/users/shasami/die-studio/backup/runs/github`).
+   - The rsync was cut twice by FarmShare session expiry. Resume it, then verify the file count (82,482), every
+     sha256 (scratchpad `runs-github.sha256`) and the run names. Delete the local copy only if all pass (approved),
+     and write the path into chip-tdl's message file.
+   - After deletion, the mac8 study runs (GitHub runs) are no longer local. The app shows "moved to FarmShare" for
+     them. The smoke test's fixture run is one of them (override it with `SMOKE_RUN` / `SMOKE_STUDY` / `SMOKE_POINT`).
+2. **Release Slurm job 2041901** (30-run GitHub export, cim16x4 first, as committed in 629a533/c011b50) after step 1.
+3. **Jobs 2041836 (IR-only, bump model) and 2041877 (via/macro export).** Report β₁, DRC legality and connectivity
+   for the 48 strap-removal runs.
+   - chip-tdl's checker can't run unmodified on FarmShare: it imports scipy, which FarmShare's venv lacks.
+   - So run it on the Mac once it has 15 GB free. Deliver the exports to chip-tdl's message file.
+4. **chip-tdl's `2026-11-30-summary.md`.** Copy it into `docs/research/external/` once its path arrives. The
+   Research page lists it automatically.
+5. **Mac disk.** 3.1 GB free at freeze, which is below the 5 GB flow guard. Flows are refused until runs are pruned.
+6. **Deploy.** Not deployed. The options are with the user.
+7. **Earlier items, unchanged.**
+   - arm (b) waits for chip-tdl's D3, then the 39-run main set;
+   - activity pilot (not approved);
+   - Phase 1 noise floor;
+   - Phase 6a remainder (the cut list above);
+   - black-box SRAM LVS (backlog);
+   - `pdn.npz` / `node_voltage.npz` for the new exports, derived at collection.
+
 ## Backlog
 - **(low) Black-box SRAM LVS.** Compare the top level and the SRAM's pins with the macro black-boxed on both the
   layout and schematic sides, so SRAM runs get top-level LVS. Today they are recorded LVS-unsigned because the
