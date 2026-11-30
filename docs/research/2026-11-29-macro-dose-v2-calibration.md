@@ -89,3 +89,20 @@ default input activity outward.
    - Run options 1 and 2 on dv2c_t95_k4 and report the annotated fraction, the simulation time and the change in
      worst IR drop.
    - About 1-2 task-hours. Option 1 is chosen if its coverage gain is large; otherwise option 2.
+
+## Known limitation: OpenROAD's IR numbers snap vias (added 2026-11-29)
+- **What PSM does.** OpenROAD's PSM does not create a lower-layer node at each via. It attaches the via to a nearby
+  existing node:
+  - met1-met2 vias move to the nearest cell-pin tap (median 0.92 um, up to 1.61 um);
+  - met4-met5 vias move to the nearest met3-met4 stack (2.72 um).
+- **Size of the error.** On the v1 macro-dose grids (27 um straps), worst IR drop with vias at their true DEF
+  positions differs from PSM's by −3.5% to +13% (chip-tdl/PSM 0.965-1.131, 12 runs). The two runs checked node by node
+  were +6% (dr_k0_p0) and +13% (dr_k4_p1).
+- **Confirmation.** Moving PSM's vias back to their true positions brings the ratio to 0.989-1.016.
+- **Not the cause.** Sources, wire and via resistances, and current attachment were ruled out
+  (`docs/solutions/2026-11-29-psm-via-snapping.md`).
+- **Consequence.** PSM's worst drop and node voltages are a discretisation of PSM's own network. Every Die Studio IR
+  label is solved from PSM's exported network, so it carries this discretisation.
+- **Not yet measured.** The size of the effect on the sparse v2 grid (400 um straps).
+- **Mitigation.** Every v2 and strap-removal run also exports the DEF via positions (`vias_VDD.csv`) and per-macro
+  current (`macro_current.csv`). chip-tdl can then build labels at real via positions, with macro currents included.

@@ -111,6 +111,7 @@ def plan2(first: dict) -> dict:
 
 OUT3 = REPO / "runs" / "farmshare" / "strap-cut-v2-bumps"
 BUMPS = {b: f"backend/flow/bumps/{b}_vdd_280.csv" for b in BASES}
+MIN_BUMPS = 4  # user rule 2026-11-29: fewer bump sites than this -> limited_sources (the pitch is never changed)
 
 
 def plan_ir(v2_batch: Path) -> dict:
@@ -142,11 +143,14 @@ def one_ir(plan_file: Path, index: int, executor_name: str) -> int:
     parent = REPO / "runs" / it["of_run"]
     pm = json.loads((parent / "manifest.json").read_text())
     ex = ApptainerExecutor(REPO, Path(os.environ["DIE_SIF"])) if executor_name == "apptainer" else None
+    src = pg_sources_file(REPO / it["vsrc"])
+    src["limited_sources"] = src["sites"] < MIN_BUMPS
     run = Run.create(REPO / "runs", it["base"], "sky130", library=pm.get("library"), design_hash=pm.get("design_hash"),
                      executor=executor_name, image=getattr(ex, "image", None),
                      parameters={**pm["parameters"], "ir_only_of": pm["run_id"],
                                  "skipped_stages": "everything but pg_export (layout is the parent run's)",
-                                 "pg_sources": pg_sources_file(REPO / it["vsrc"])})
+                                 "pg_sources": src,
+                                 "limited_sources": src["sites"] < MIN_BUMPS})
     shutil.copytree(parent / "orfs", run.folder / "orfs", symlinks=True)
     rep = run.folder / f"orfs/reports/sky130hd/{it['base']}/base/die_pg"
     if rep.exists():

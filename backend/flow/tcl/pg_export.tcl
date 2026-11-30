@@ -5,6 +5,7 @@
 #   pg_VDD.sp          PSM's network (write_pg_spice): resistors, current sinks per instance terminal, V sources
 #   inst_voltage.csv   PSM's per-instance-terminal voltages (analyze_power_grid -voltage_file)
 #   branch_current.csv PSM's per-connection currents (analyze_power_grid -enable_em -em_outfile)
+# and into $REPORTS_DIR/die_pg/: vias_VDD.csv (DEF via positions) and macros.csv (via_export_lib.tcl).
 # PSM's IR summary for each type is in the log, after "die-pg <type> begin".
 # Every command was checked with `help` in the pinned build (OpenROAD 93e80ffb); a failure is recorded in status.txt.
 
@@ -49,5 +50,10 @@ foreach t $types {
   flush $status
 }
 report_power -digits 8 > $root/power.txt
+# True via positions and the hard macros, so labels can be built at real via positions with macro currents
+source /work/backend/flow/tcl/via_export_lib.tcl
+if { [catch { die_export_vias VDD $root/vias_VDD.csv; die_export_macros $root/macros.csv } err] } {
+  puts "die-pg via/macro export FAIL: $err"
+}
 close $status
 puts "die-pg done"

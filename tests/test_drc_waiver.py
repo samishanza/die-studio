@@ -105,3 +105,13 @@ def test_cdl_masters_read_from_config(tmp_path):
     assert cdl_masters(tmp_path / "config.mk") == ["/work/m/a.lvs.sp", "/work/m/b.sp"]
     (tmp_path / "none.mk").write_text("export A = 1\n")
     assert cdl_masters(tmp_path / "none.mk") == []
+
+
+def test_macro_current_sums_psm_sinks(tmp_path):
+    from backend.flow.pdn_export import macro_current
+    (tmp_path / "pg.sp").write_text("R0 a b R=1\n* Sink for u_m/vccd1\nI0 a 0 DC 2e-3\n* Sink for u_m/vccd2\n"
+                                    "I1 b 0 DC 1e-3\n* Sink for c1/VPWR\nI2 b 0 DC 5e-6\nV0 a 0 DC 1.8\n")
+    (tmp_path / "macros.csv").write_text("instance,master,x_um,y_um,w_um,h_um,orient\nu_m,SRAM,1,2,3,4,R0\n")
+    assert macro_current(tmp_path / "pg.sp", tmp_path / "macros.csv", tmp_path / "out.csv") == 1
+    row = (tmp_path / "out.csv").read_text().splitlines()[1].split(",")
+    assert row[6] == "vccd1 vccd2" and abs(float(row[7]) - 3e-3) < 1e-12
