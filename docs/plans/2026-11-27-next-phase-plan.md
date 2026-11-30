@@ -287,20 +287,18 @@ hash, batch and Slurm recovery from a failed or pre-empted run.
   comparisons, and a camera link for Layout 3D.
 
 ## Pending after freeze
-1. **`runs/github` → FarmShare** (`/scratch/users/shasami/die-studio/backup/runs/github`).
-   - The rsync was cut twice by FarmShare session expiry. Resume it, then verify the file count (82,482), every
-     sha256 (scratchpad `runs-github.sha256`) and the run names. Delete the local copy only if all pass (approved),
-     and write the path into chip-tdl's message file.
-   - After deletion, the mac8 study runs (GitHub runs) are no longer local. The app shows "moved to FarmShare" for
-     them. The smoke test's fixture run is one of them (override it with `SMOKE_RUN` / `SMOKE_STUDY` / `SMOKE_POINT`).
-2. **Release Slurm job 2041901** (30-run GitHub export, cim16x4 first, as committed in 629a533/c011b50) after step 1.
-3. **Jobs 2041836 (IR-only, bump model) and 2041877 (via/macro export).** Report β₁, DRC legality and connectivity
-   for the 48 strap-removal runs.
-   - chip-tdl's checker can't run unmodified on FarmShare: it imports scipy, which FarmShare's venv lacks.
-   - So run it on the Mac once it has 15 GB free. Deliver the exports to chip-tdl's message file.
+1. **Done (2026-11-30).** `runs/github` → `farmshare:/scratch/users/shasami/die-studio/backup/runs/github`.
+   - Verified: 82,482 files, an identical file list, all sha256 matching, the same 621 run names. 11,468 copy
+     artifacts (macOS `._*` files and one rsync temp file) were removed from the backup first.
+   - The local copy is deleted. The path is in chip-tdl's message file.
+2. **Done.** Job 2041901: all 30 GitHub runs exported (array4x4 rerun as job 2043294 after a stuck NFS copy).
+3. **Done.** The 48 strap-removal runs: `runs/farmshare/strap-cut-v2/strap_removal_48.csv`.
+   - All are DRC-clean and connected.
+   - β₁ is 6 per segment in the segment variant and 0 in every whole-strap run.
+   - The bump-model set is collected. The exports are listed in chip-tdl's message file, section 6.
 4. **chip-tdl's `2026-11-30-summary.md`.** Copy it into `docs/research/external/` once its path arrives. The
    Research page lists it automatically.
-5. **Mac disk.** 3.1 GB free at freeze, which is below the 5 GB flow guard. Flows are refused until runs are pruned.
+5. **Mac disk.** 15 GB free after `runs/github` was moved.
 6. **Deploy.** Not deployed. The options are with the user.
 7. **Earlier items, unchanged.**
    - arm (b) waits for chip-tdl's D3, then the 39-run main set;
